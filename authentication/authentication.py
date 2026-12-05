@@ -1,43 +1,111 @@
-
-
 from user.user import User
-
+from exceptions.argument_exceptions import (
+    EmptyArgumentException,
+    InvalidTypeArgumentException,
+    ArgumentContainsWhiteSpacesException,
+)
 class Authentication:
-    login_counter: int = 0
-    username: str = ''
-    password: str = ''
-    file = File
-    user:list[User] = User(username, password)
+    """Handles user authentication, failed login tracking, and account locking."""
+    def __init__(self):
+        """Initializes Authentication with a User instance, login counter set to 0, and account unlocked."""
+        self.user = User()  
+        self.login_counter = 0
+        self.account_locked= False
 
-    def __init__(self,user:list[User]):
-        self.user = user
+
+    def _validate_inputs(self, username: str, password: str) -> None:
+        """
+        Validate that username and password are valid non-empty strings without null characters.
+
+        Args:
+            username (str): username input.
+            password (str): password input.
+
+        Raises:
+            EmptyArgumentException: If an input is None or an empty string.
+
+            InvalidTypeArgumentException: If an input is not a string.
+
+            ArgumentContainsWhiteSpacesException: If an input contains whitespaces (e.g. ' ' or 'user name').
+        """
+
+        for input in (username,password):
+             if input is None or input == '':
+                  raise EmptyArgumentException(f'{input} cannot be empty')
+             if not isinstance(input, str):
+                  raise InvalidTypeArgumentException(f'{input} must be a valid string')
+           
+             if any(char.isspace() for char in input) or input.isspace(): 
+                  raise ArgumentContainsWhiteSpacesException(f'{input} cannot contain whitespaces')
 
 
     def _validate_credentials(self,username,password)->bool:
         """
-           This functions queries the file with the credentials and validate whether the given credentials during login are valid or not
+             Validates username and password against the hardcoded username=user123 and password='Givemetheykey123'
+             Returns:
+                      True if credentials match
+                      False if credentials do not match
+
+             Calls the method _validate_inputs to validate arguments
         """
 
+        #raise error if username/password is null, contains whitespaces or is not a string
+        self._validate_inputs(username,password)
+        
+        if username != self.user.username or password != self.user.password:
+                    return False
+        return True        
 
-    def _set_user_to_logged_in(self)-> True:
+
+
+    def _set_user_to_logged_in(self)-> None:
         """ 
            Uses user object to set user.is_logged_in to True if login succeeds 
-           This function is used inside login function if login suceeds
+           This function will be called inside login function if login succeeds        
         """
 
-        return self.user.is_logged_in
+        self.user.is_logged_in = True
 
-    def login(username:str,password:str)->None:
+    def login(self,username:str,password:str)->bool:
         """
-           Performs a query in the file and retrieves the login credentials (username and passowrd).
-           If the given one match, it calls _set_user_to_logged_in to set logged in to true, otherwise it forces user to try again.
-           If login_counter = 3 it calls lock_account method to display a message to user indicating that user's account is locked due to security reasons.
+          Validates credentials and logs the user in if the account is not locked
+                    Locks the account after 3 consecutive failed attempts
+                    Calls _validate_inputs to validate arguments
+
+          Args:
+                    username (str): username input
+                    password (str): password input
+          
+
+        Returns:
+            bool: True if login succeeds, False otherwise
+        
         """
+        #raise error if username/password is null, contains whitespaces or is not a string
+        self._validate_inputs(username,password)
+
+        if not self.account_locked: #validate first that account is not locked
+            if self._validate_credentials(username,password):
+                self.login_counter = 0 # reset login counter
+                #set user_to_logged_in if username and password match user's hardcoded credentials
+                self._set_user_to_logged_in()
+                return True
+            else:
+                self.login_counter += 1
+                if self.login_counter == 3:
+                    self.lock_account() #call this method to set lock_account to False
+                    return False
+        return False
+
+    def lock_account(self)->None:
+         """
+            Sets account_locked to False if called after 3 failed login attempts
+         """
+         self.account_locked = True
 
 
     def logout(self)->None:
         """
-           This method returns user.is_logged_in = False if users decided to logout
+           This method returns user.is_logged_in = False when user logout
         """
-
-        return not self.user.is_logged_in
+        self.user.is_logged_in = False
