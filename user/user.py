@@ -1,21 +1,39 @@
 """
-User class module
+User class module.
+
+Defines the User entity along with input validation and unique ID generation.
 """
 import uuid
 #import value exceptions module
 from exceptions.argument_exceptions import ArgumentContainsWhiteSpacesException,InvalidTypeArgumentException,EmptyArgumentException
 class User:
+    """
+    Represents a system user with validated credentials and a unique identifier.
+
+    Attributes:
+        username (str): The user's username.
+        password (str): The user's password.
+        user_id (uuid.UUID): A unique UUID identifier generated upon initialization.
+        is_active (bool): Indicates whether the user account is active. Defaults to False.
+    """
     username:str = ''
     password:str = ''
     user_id: str = ''
     is_active: bool = False
     def __init__(self,username:str,password:str):
         """
-        Initializes the class's constructor and validates against missing or falsed arguments using validate_args_method
-        Args:
-             username: str
-             password: str
+        Represents a system user with validated credentials and a unique identifier.
 
+        Args:
+            username (str): The user's  username.
+
+            password (str): The user's password.
+
+            user_id (uuid.UUID): A unique UUID identifier generated upon initialization.
+
+            is_active (bool): Indicates whether the user account is active. Defaults to False.
+
+        Uses _validate_init_args to validate against falsed arguments
         
         """
         #validate against invalid argument inputs
@@ -28,16 +46,17 @@ class User:
 
     def _validate_init_args(self,*args:str)->None:
         """
-           Validates dynamic number of string arguments enabling scalability without changing validation method
+        Validates a dynamic number of string arguments for presence, type, and whitespace constraints.
 
-           Args:
-                dynamic number of string arguments -> str
+        Args:
+            *args (str): Variable length argument list of strings to validate.
 
-           Raises:
-                  ValueError: 
-                             If value isn't string.strip() or value is None
-                  TypeError:
-                             If value isn't string                            
+        Raises:
+            EmptyArgumentException: If any argument is None.
+
+            InvalidTypeArgumentException: If any argument is not an instance of str.
+
+            ArgumentContainsWhiteSpacesException: If any argument is an empty string or contains whitespace characters.                        
         
         """
 
@@ -55,11 +74,13 @@ class User:
 
             
     def _generate_id(self)->str:
-        """Generates a random id using uuid
-        
-           Args: None
-           Returns: user_id: str
         """
+        Generates a unique version 1 UUID for the user.
+
+        Returns:
+            uuid.UUID: The generated unique user identifier, or None if generation fails.
+        """
+        id:str = ''
         try:
             id = uuid.uuid1()
         except Exception as e:

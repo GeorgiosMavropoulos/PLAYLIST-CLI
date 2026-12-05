@@ -15,6 +15,7 @@ Tests that constructor is being initialized with success
   
 """
 import pytest
+from unittest.mock import patch
 from user.user import User
 from exceptions.argument_exceptions import ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException,EmptyArgumentException
 import uuid
@@ -70,12 +71,13 @@ class TestUser:
 
 
     """
-       The following decorator
+    The following decorator allows the system to run 4 times the test which validates that  
+    ArgumentContainsWhiteSpacesException will be raised if input arguments (__init__) are blank or contain whitespaces
     """
     @pytest.mark.parametrize(
         "username, password",
         [
-            ("   ", "password123"),
+            ("  ", "password123"),
             ("user name", "password123"),
             ("username", "\t"),
             ("username", "pass word"),
@@ -92,6 +94,19 @@ class TestUser:
         generated_id = user._generate_id()
 
         assert generated_id is not None
+
+
+    #use @patch to mock the uuid1 call
+    @patch("uuid.uuid1", side_effect=Exception("UUID generation failed"))
+    def test_generate_id_handles_exception(self, mock_uuid):
+        """Test that _generate_id catches exceptions and handles errors gracefully when UUID generation fails."""
+        user = User('username','password')
+        user.user_id = ""
+
+        result = user._generate_id()
+
+        #it returns the exception: An error occured. Cannot generate user id:{error message}
+        assert mock_uuid.called
 
 
 
