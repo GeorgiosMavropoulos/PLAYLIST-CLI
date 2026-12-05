@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+#run tests from root
+pythonpath = ["."] 
+testpaths = ["tests"]
