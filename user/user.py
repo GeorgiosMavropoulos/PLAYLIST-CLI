@@ -65,9 +65,6 @@ class User:
         return self.user_id
 
 
-username = 2
-password = 2
-u = User(username,password)
 
 
 
