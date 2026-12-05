@@ -9,6 +9,7 @@ Tests:
 import uuid
 from unittest.mock import patch
 from user.user import User
+import pytest
 
 
 class TestUser:
@@ -33,10 +34,13 @@ class TestUser:
         assert isinstance(generated_id, uuid.UUID)
 
     @patch("uuid.uuid1", side_effect=Exception("UUID generation failed"))
-    def test_generate_id_handles_exception(self, mock_uuid):
-        """Test that _generate_id catches exceptions and handles errors gracefully when UUID generation fails."""
-        #since user's __init__ calls _generate_id(), the patched exception triggers during instantiation
-        user = User()
+    def test_generate_id_handles_exception(self, mock_uuid, capsys):
+        """Test that _generate_id prints the error message and re-raises the exception."""
+        with pytest.raises(Exception, match="UUID generation failed"):
+            User()
+
+        #capture everything printed to terminal
+        captured = capsys.readouterr()
 
         assert mock_uuid.called
-        assert user.user_id is None
+        assert "An error occured. Cannot generate user id:UUID generation failed" in captured.out
