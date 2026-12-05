@@ -1,3 +1,6 @@
 #ignore pycache_
 
 __pycache__/
+
+*.pytest_cache
+.venv
