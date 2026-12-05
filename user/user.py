@@ -24,7 +24,7 @@ class User:
         self.username = username
         self.password = password
 
-        self.user_id = self._generate_id
+        self.user_id = self._generate_id()
 
     def _validate_init_args(self,*args:str)->None:
         """
@@ -48,7 +48,7 @@ class User:
             if not isinstance(arg,str):
                             raise InvalidTypeArgumentException('Username and password must be a string')
 
-            if not arg.strip():
+            if not arg or any(char.isspace() for char in arg): #is space catches both ' ' and 'exa mple' (spaces in the middle)
                   raise ArgumentContainsWhiteSpacesException('Username and password cannot contain whitespaces')
 
             
@@ -60,9 +60,14 @@ class User:
            Args: None
            Returns: user_id: str
         """
+        try:
+            id = uuid.uuid1()
+        except Exception as e:
+              print(f'An error occured. Cannot generate user id:{e}') 
+        return id
 
-        self.user_id = uuid.uuid1()
-        return self.user_id
+
+
 
 
 
