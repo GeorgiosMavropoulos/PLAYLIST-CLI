@@ -74,3 +74,45 @@ class TestAuthenticationClass:
         """Test that _validate_inputs raises ArgumentContainsWhiteSpacesException when inputs contain spaces."""
         with pytest.raises(ArgumentContainsWhiteSpacesException):
             self.auth._validate_inputs(username, password)
+
+
+
+    #Test validate credentials function
+
+    #use this paremeters to validate that validate_credentials will triggers _validate_inputs function
+    @pytest.mark.parametrize(
+        "username, password",
+        [
+            (None, "Givemetheykey123"),
+            (123, "Givemetheykey123"),
+            ("user 123", "Givemetheykey123"),
+        ],
+    )
+    def test_validate_credentials_calls_validate_inputs_on_invalid_data(self, username, password):
+        """Test that _validate_credentials triggers _validate_inputs and propagates validation errors."""
+        with patch.object(self.auth, "_validate_inputs", wraps=self.auth._validate_inputs) as mock_validate:
+            with pytest.raises((EmptyArgumentException, InvalidTypeArgumentException, ArgumentContainsWhiteSpacesException)):
+                self.auth._validate_credentials(username, password)
+            mock_validate.assert_called_once_with(username, password)
+
+
+    #use these paremeters to validate that _validate_credentials will return false if username is wrong but password is correct
+    #username is correct but password is wrong
+    #both are wrong
+    @pytest.mark.parametrize(
+        "username, password",
+        [
+            ("wrong_user", "Givemetheykey123"),
+            ("user123", "wrong_password"),
+            ("wrong_user", "wrong_password"),
+        ],
+    )
+    def test_validate_credentials_returns_false_on_mismatch(self, username, password):
+        """Test that _validate_credentials returns False when credentials do not match user123 / Givemetheykey123."""
+        assert self.auth._validate_credentials(username, password) is False
+
+        
+
+    def test_validate_credentials_returns_true_on_match(self):
+        """Test that _validate_credentials returns True when credentials match the user's constants."""
+        assert self.auth._validate_credentials("user123", "Givemetheykey123") is True
