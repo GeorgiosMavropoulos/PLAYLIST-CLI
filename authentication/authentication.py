@@ -1,3 +1,13 @@
+"""
+    Authentication module.
+
+    The Authentication class is responsible for managing user login/logout,
+    validating input credentials, tracking  failed login attempts, and locking
+    the user account after three failed attempts.
+
+Classes:
+    Authentication: Handles credential verification, session state, and account locking.
+"""
 from user.user import User
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
