@@ -19,7 +19,7 @@ class User:
     username:str = ''
     password:str = ''
     user_id: str = ''
-    is_active: bool = False
+    is_logged_in: bool = False
     def __init__(self,username:str,password:str):
         """
         Represents a system user with validated credentials and a unique identifier.
