@@ -9,6 +9,7 @@ Classes:
     Authentication: Handles credential verification, session state, and account locking.
 """
 from user.user import User
+from exceptions.locked_account_exception import LockedAccountException
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
@@ -105,6 +106,8 @@ class Authentication:
                 if self.login_counter == 3:
                     self.lock_account() #call this method to set lock_account to False
                     return False
+        else:
+             raise LockedAccountException('Your account is locked. Please contact support')
         return False
 
     def lock_account(self)->None:
