@@ -59,6 +59,12 @@ class File:
 
            Raises:
                      FileDoesNotExistException if file does not exist
+
+                     EmptyArgumentException if argument is None  or it's: "" 
+                                         
+                     InvalidTypeArgumentException if variable type is not string
+                                         
+                     ArgumentContainsWhiteSpacesException if input contains whitespaces
             
                
 
@@ -72,11 +78,26 @@ class File:
 
         return True
 
-    def load_playlist(self,filename:str)->None:
+    def load_playlist(self,filename:str)->str:
           """
                  Reads the given filename and loads the playlist be reading the file if file exists
                  Calls validate_filename_argument() to validate filename input argument
                  Calls _file_exists() to validate whther file exists or not
+
+                 Returns:
+                          PLAYLIST object
+
+                 Raises:
+                
+                        FileDoesNotExistException if file does not exist
+                 
+                        EmptyArgumentException if argument is None  or it's: "" 
+                                                          
+                        InvalidTypeArgumentException if variable type is not string
+                                                          
+                        ArgumentContainsWhiteSpacesException if input contains whitespaces
+                          
+
           """
 
           #validate input argument
@@ -94,10 +115,78 @@ class File:
 
           except (IOError) as e: 
                 raise IOError(f'Error cannot load the file: {e}')
+
+    #add playlist object
+    def export_playlist(self,filename:str,data:str)->None:
+          """
+            Writes a playlist into the given filename
+            Calls validate_filename_argument() to validate filename input argument
           
 
+            Args:
+                   filename: filename to write playlist (str)
 
-filname = "C:/Users/Overkill/Desktop/dei_college/year_3/S.E/assignment_2/bi89qc_system_source_code/PLAYLIST-CLI/HOW_TO_RUN.txt"
-file = File()
+            Returns:
+                   None
 
-print(file.load_playlist(filname))
+            Raises:
+                            
+                    FileDoesNotExistException if file does not exist
+                             
+                    EmptyArgumentException if argument is None  or it's: "" 
+                                                                      
+                    InvalidTypeArgumentException if variable type is not string
+                                                                      
+                    ArgumentContainsWhiteSpacesException if input contains whitespaces
+                    
+          """
+
+          #validate input argument
+          self.validate_filename_argument(filename)
+          
+      
+
+          try:
+                with open(filename, 'a',encoding='utf-8') as file:
+                      file.write(data)
+                      print("Saved here:", os.path.abspath(filename))
+          except IOError as e:
+                raise IOError(f'Error, cannot write the data: {e}')
+
+
+    def delete_file(self,filename:str)->None:
+          """
+             Delete the given playlist
+             Calls validate_filename_argument() to validate filename input argument
+             Calls _file_exists() to validate whther file exists or not
+
+             Returns:
+                      None
+            
+            Raises:
+                                        
+                    FileDoesNotExistException if file does not exist
+                                         
+                    EmptyArgumentException if argument is None  or it's: "" 
+                                                                                  
+                    InvalidTypeArgumentException if variable type is not string
+                                                                                  
+                    ArgumentContainsWhiteSpacesException if input contains whitespaces
+
+          """
+
+          #validate input argument
+          self.validate_filename_argument(filename)
+          
+          #search if file exists
+          self._file_exists(filename)
+
+          try:
+                os.remove(filename)
+                print('File deleted!')
+
+          except IOError as e:
+                raise IOError(f'Error, cannot delete the file')          
+
+
+
