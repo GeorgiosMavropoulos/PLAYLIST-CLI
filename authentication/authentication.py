@@ -2,11 +2,11 @@
     Authentication module.
 
     The Authentication class is responsible for managing user login/logout,
-    validating input credentials, tracking  failed login attempts, and locking
+    validating input credentials, tracking failed login attempts, and locking
     the user account after three failed attempts.
 
-Classes:
-    Authentication: Handles credential verification, session state, and account locking.
+    Classes:
+        Authentication: Handles credential verification, session state, and account locking.
 """
 from user.user import User
 from exceptions.locked_account_exception import LockedAccountException
@@ -26,7 +26,7 @@ class Authentication:
 
     def _validate_inputs(self, username: str, password: str) -> None:
         """
-        Validate that username and password are valid non-empty strings without null characters.
+        Validate that username and password are valid non-empty strings without whitespace characters.
 
         Args:
             username (str): username input.
@@ -53,11 +53,15 @@ class Authentication:
     def _validate_credentials(self,username,password)->bool:
         """
              Validates username and password against the hardcoded username=user123 and password='Givemetheykey123'
+             Args:
+                        username (str): username input.
+                        password (str): password input.
              Returns:
-                      True if credentials match
-                      False if credentials do not match
-
-             Calls the method _validate_inputs to validate arguments
+                        True if credentials match
+                        False if credentials do not match
+            
+            Raises:
+                    Declared exceptions through the method _validate_inputs
         """
 
         #raise error if username/password is null, contains whitespaces or is not a string
@@ -77,7 +81,7 @@ class Authentication:
 
         self.user.is_logged_in = True
 
-    def login(self,username:str,password:str)->bool:
+    def login_user(self,username:str,password:str)->bool:
         """
           Validates credentials and logs the user in if the account is not locked
                     Locks the account after 3 consecutive failed attempts
@@ -89,10 +93,13 @@ class Authentication:
           
 
         Returns:
-            bool: True if login succeeds, False otherwise
+                bool: True if login succeeds, False otherwise
+
+        Raises:
+                Declared exceptions through the method _validate_inputs
         
         """
-        #raise error if username/password is null, contains whitespaces or is not a string
+        #raise error if username/password is null, contains whitespaces or is not a string. Using it twice for security in depth
         self._validate_inputs(username,password)
 
         if not self.account_locked: #validate first that account is not locked
@@ -112,7 +119,7 @@ class Authentication:
 
     def lock_account(self)->None:
          """
-            Sets account_locked to False if called after 3 failed login attempts
+            Sets account_locked to True if called after 3 failed login attempts
          """
          self.account_locked = True
 
