@@ -40,14 +40,14 @@ class Authentication:
             ArgumentContainsWhiteSpacesException: If an input contains whitespaces (e.g. ' ' or 'user name').
         """
 
-        for input in (username,password):
-             if input is None or input == '':
-                  raise EmptyArgumentException(f'{input} cannot be empty')
-             if not isinstance(input, str):
-                  raise InvalidTypeArgumentException(f'{input} must be a valid string')
+        for field_name, value in (("username", username), ("password", password)):
+             if value is None or value == '':
+                  raise EmptyArgumentException(f'{field_name} cannot be empty')
+             if not isinstance(value, str):
+                  raise InvalidTypeArgumentException(f'{field_name} must be a valid string')
            
-             if any(char.isspace() for char in input) or input.isspace(): 
-                  raise ArgumentContainsWhiteSpacesException(f'{input} cannot contain whitespaces')
+             if any(char.isspace() for char in value) or value.isspace(): 
+                  raise ArgumentContainsWhiteSpacesException(f'{field_name} cannot contain whitespaces')
 
 
     def _validate_credentials(self,username,password)->bool:
