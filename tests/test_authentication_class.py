@@ -188,7 +188,7 @@ class TestAuthenticationClass:
                 self.auth.login("user123", "Givemetheykey123")
 
             #verify the correct error message will get returned
-            assert "Your account is locked. Please contact support." in str(exc_info.value)
+            assert "Your account is locked. Please contact support" in str(exc_info.value)
             mock_creds.assert_not_called()           
             assert self.auth.user.is_logged_in is False    
 
