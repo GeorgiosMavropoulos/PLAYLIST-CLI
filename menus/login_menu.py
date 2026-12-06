@@ -4,14 +4,21 @@ Login menu displays a menu which allows users to insert username and password or
 After user inserts username and password via authentication module, 
 login menu validates whether the credentials are correct and user's account is unlocked. If both are True user can login.
 """
-import sys
-import time
-import getpass
-class LoginMenu:
-    def __init__(self,username:str,password:str):
-        self.username = username
-        self.password = password
+from authentication.authentication import Authentication
+import pwinput #import this to hide login
 
+#import the exceptions
+from exceptions.locked_account_exception import LockedAccountException
+from exceptions.argument_exceptions import (
+    EmptyArgumentException,
+    InvalidTypeArgumentException,
+    ArgumentContainsWhiteSpacesException,
+)
+class LoginMenu:
+    def __init__(self):
+
+        #initialize authentication object
+        self.authenticate = Authentication()      
         #ANSI codes for colourfull CLI
         self.CYAN = "\033[96m"
         self.GREEN = "\033[92m"
@@ -40,7 +47,26 @@ class LoginMenu:
         print(f"{self.BOLD}  HERE YOU CAN SAVE AND LISTEN YOUR PLAYLISTS{self.RESET}")
         print(f"{self.MAGENTA}====================================================\n{self.RESET}")
                 
-        #request user's credentials       
-        self.username= str(input('Please insert your username: '))
-        
-        self.password = str(input('Please insert your password: '))
+        while True:
+            try:
+                #request user's credentials       
+                username= str(input('Please insert your username: '))
+
+                #hide password from screen for security reasons!
+                password = pwinput.pwinput(prompt="Please insert your password: ", mask="*")
+
+                #validate against input credentials
+                if self.authenticate.login(username=username,password=password):
+                    print('You have been logged in.')
+                    break
+                else:              
+                    print('Wrong credentials')
+            except (LockedAccountException,EmptyArgumentException,InvalidTypeArgumentException,ArgumentContainsWhiteSpacesException) as e:
+                print(e)
+
+        if self.authenticate.account_locked == True:
+         print('Your account has been locked. You exceeded your login tries.')
+
+
+
+
