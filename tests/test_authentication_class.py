@@ -135,7 +135,7 @@ class TestAuthenticationClass:
         """Test that login calls _validate_inputs first and raises the appropriate exception for all invalid inputs."""
         with patch.object(self.auth, "_validate_inputs", wraps=self.auth._validate_inputs) as mock_validate:
             with pytest.raises((EmptyArgumentException, InvalidTypeArgumentException, ArgumentContainsWhiteSpacesException)):
-                self.auth.login(username, password)
+                self.auth.login_user(username, password)
             mock_validate.assert_called_once_with(username, password)
 
 
@@ -146,7 +146,7 @@ class TestAuthenticationClass:
         with patch.object(self.auth, "_validate_credentials", wraps=self.auth._validate_credentials) as mock_creds, \
              patch.object(self.auth, "_set_user_to_logged_in", wraps=self.auth._set_user_to_logged_in) as mock_set_login:
             
-            result = self.auth.login("user123", "Givemetheykey123")
+            result = self.auth.login_user("user123", "Givemetheykey123")
 
             assert result is True
             mock_creds.assert_called_once_with("user123", "Givemetheykey123")
@@ -156,7 +156,7 @@ class TestAuthenticationClass:
 
     def test_login_failure_increments_counter(self):
         """Test that a failed login attempt increments login_counter by 1 and returns False."""
-        result = self.auth.login("user123", "wrong_pass")
+        result = self.auth.login_user("user123", "wrong_pass")
 
         assert result is False
         assert self.auth.login_counter == 1
@@ -167,13 +167,13 @@ class TestAuthenticationClass:
     def test_login_locks_account_on_third_failure(self):
         """Test that 3 consecutive failed attempts increment counter to 3 and call lock_account."""
         with patch.object(self.auth, "lock_account", wraps=self.auth.lock_account) as mock_lock:
-            assert self.auth.login("user123", "wrong1") is False
+            assert self.auth.login_user("user123", "wrong1") is False
             assert self.auth.login_counter == 1
 
-            assert self.auth.login("user123", "wrong2") is False
+            assert self.auth.login_user("user123", "wrong2") is False
             assert self.auth.login_counter == 2
 
-            assert self.auth.login("user123", "wrong3") is False
+            assert self.auth.login_user("user123", "wrong3") is False
             assert self.auth.login_counter == 3
             mock_lock.assert_called_once()
             assert self.auth.account_locked is True
@@ -185,7 +185,7 @@ class TestAuthenticationClass:
 
         with patch.object(self.auth, "_validate_credentials") as mock_creds:
             with pytest.raises(LockedAccountException) as exc_info:
-                self.auth.login("user123", "Givemetheykey123")
+                self.auth.login_user("user123", "Givemetheykey123")
 
             #verify the correct error message will get returned
             assert "Your account is locked. Please contact support" in str(exc_info.value)
