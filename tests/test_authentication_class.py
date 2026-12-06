@@ -13,6 +13,7 @@ Contains:
 import pytest
 from unittest.mock import patch
 from authentication.authentication import Authentication
+from exceptions.locked_account_exception import LockedAccountException
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
@@ -179,14 +180,16 @@ class TestAuthenticationClass:
 
 
     def test_login_blocked_when_account_is_locked(self):
-        """Test that login skips credential checks and returns False if account_locked is True."""
+        """Test that login skips credential checks, returns False if account_locked is True and raises LockedAccountException."""
         self.auth.account_locked = True
 
         with patch.object(self.auth, "_validate_credentials") as mock_creds:
-            result = self.auth.login("user123", "Givemetheykey123")
+            with pytest.raises(LockedAccountException) as exc_info:
+                self.auth.login("user123", "Givemetheykey123")
 
-            assert result is False
-            mock_creds.assert_not_called()
+            #verify the correct error message will get returned
+            assert "Your account is locked. Please contact support." in str(exc_info.value)
+            mock_creds.assert_not_called()           
             assert self.auth.user.is_logged_in is False    
 
 
