@@ -9,3 +9,5 @@
 5. Για την εκτέλεση των tests αρκεί να τρέξετε από το φάκελο PLAYLIST-CLI την εντολή pytest και όλα τα tests θα τρέξουν αυτόματα (ΣΗΜΑΝΤΙΚΟ: Μη τροποποιήσετε το φάκελο pyproject.toml διότι περιέχει τις εντολές και τα path για να τρέξουν τα tests).
 6. Σε περίπτωση που θέλετε να τρέξετε τα test μεμονωμένα μπορείτε να εκτελέσετε τις παρακάτω εντολές:
  α. pytest tests/test_user_class.py Για την εκτέλεση των tests που ελέγχουν τη κλάση User
+ β. pytest tests/test_authentication_class.py Για την εκτέλεση των tests που ελέγχουν τη κλάση Authentication
+ γ. pytest tests/test_login_menu.py Για την εκτέλεση των tests που ελέγχουν τη κλάση LoginMenu
