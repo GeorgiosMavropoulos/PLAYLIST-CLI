@@ -17,11 +17,14 @@ from exceptions.argument_exceptions import (
 )
 class Authentication:
     """Handles user authentication, failed login tracking, and account locking."""
+    
     def __init__(self):
         """Initializes Authentication with a User instance, login counter set to 0, and account unlocked."""
         self.user = User()  
         self.login_counter = 0
         self.account_locked= False
+
+   
 
 
     def _validate_inputs(self, username: str, password: str) -> None:

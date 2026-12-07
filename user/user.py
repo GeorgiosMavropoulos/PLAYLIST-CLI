@@ -7,15 +7,17 @@ import uuid
 from typing import Final
 
 class User:
-    # Constants as required by the system
-    username: Final[str] = 'user123'
-    password: Final[str] = 'Givemetheykey123'
-
 
     def __init__(self) -> None:
         """Initializes the hardcoded User instance with a unique ID and logged-out state."""
         self.user_id: uuid.UUID = self._generate_id()
         self.is_logged_in: bool = False
+        
+        #constants as required by the system
+        self.username: Final[str] = 'user123'
+        self.password: Final[str] = 'Givemetheykey123'
+
+
 
     def _generate_id(self) -> uuid.UUID:
         """Generates a unique version 1 UUID for the user."""
