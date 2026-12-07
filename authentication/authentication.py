@@ -17,12 +17,18 @@ from exceptions.argument_exceptions import (
 )
 class Authentication:
     """Handles user authentication, failed login tracking, and account locking."""
+
+    ##define __slots__ in order to protect the classes from sb who may create variables outside the class by mistate.
+    ##additionally it does not require the class to create the __dict__ which consumes less space in memory
+    __slots__ = ('user', 'login_counter', 'account_locked')
+
     def __init__(self):
         """Initializes Authentication with a User instance, login counter set to 0, and account unlocked."""
         self.user = User()  
         self.login_counter = 0
         self.account_locked= False
 
+   
 
     def _validate_inputs(self, username: str, password: str) -> None:
         """
