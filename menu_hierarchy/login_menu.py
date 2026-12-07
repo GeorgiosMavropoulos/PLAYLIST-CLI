@@ -27,11 +27,7 @@ class LoginMenu:
             authenticate (Authentication): Shared Authentication instance managing user session and lock state.
     
     """
-    
-    ##define __slots__ in order to protect the classes from sb who may create variables outside the class by mistate.
-    ##additionally it does not require the class to create the __dict__ which consumes less space in memory
-    __slots__ = ('authentication')
-    
+
     def __init__(self,authentication: Authentication):
         """
             Initializes LoginMenu with an external Authentication instance and CLI styling attributes.

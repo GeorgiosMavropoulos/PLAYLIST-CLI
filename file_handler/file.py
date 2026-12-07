@@ -11,12 +11,6 @@ from exceptions.argument_exceptions import (
 )
 class File:
     filename: str = ''
-
-    
-    ##define __slots__ in order to protect the classes from sb who may create variables outside the class by mistate.
-    ##additionally it does not require the class to create the __dict__ which consumes less space in memory
-    __slots__=('filename')
-    
     def __init__(self):
 
         pass
