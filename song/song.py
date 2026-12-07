@@ -14,6 +14,7 @@ from exceptions.argument_exceptions import (
 )
 import math
 import uuid
+from datetime import date
 
 class Song:
     """
@@ -92,7 +93,7 @@ class Song:
 
         
         """
-
+        
         for field_name, value in (("song_name", song_name), ("singer_name", singer_name),("genre",genre),("release_time",release_time)):
                      if value is None or value == '':
                           raise EmptyArgumentException(f'{field_name} cannot be empty')
@@ -102,6 +103,15 @@ class Song:
                      #allow whitespaces in the middle since a singer's name can contain e.g. Freddy Mercury
                      if value != value.strip():
                           raise ArgumentContainsWhiteSpacesException(f'{field_name} cannot contain whitespaces')
+
+        #validate that given date is not a future date
+        date_in_date_format = date.fromisoformat(release_time)
+
+        if date_in_date_format > date.today():
+              raise ValueError('Release date cannot be a future date')
+        
+                          
+        
 
         if isinstance(duration,bool) or not isinstance(duration,int):
               raise InvalidTypeArgumentException('Duration must be a valid integer and not a boolean')

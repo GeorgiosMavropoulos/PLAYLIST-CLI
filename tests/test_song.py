@@ -4,11 +4,12 @@ Test suite for the Song class functionality.
 Tests:
     - Successful constructor initialization with valid attributes and UUID generation.
     - Argument validation (_validate_init_args) for empty strings, None values, non-string types, and whitespaces.
+    - Release date validation for future dates.
     - Duration validation for invalid types, non-finite numbers, and non-positive values.
     - Unique ID generation via _generate_id and graceful error handling when UUID generation fails.
 """
 import uuid
-import math
+
 import pytest
 from unittest.mock import patch
 from song.song import Song
@@ -80,6 +81,11 @@ class TestSong:
         """Test that initialization raises ArgumentContainsWhiteSpacesException when string arguments contain leading or trailing whitespaces."""
         with pytest.raises(ArgumentContainsWhiteSpacesException):
             Song(song_name, singer_name, genre, duration, release_time)
+
+    def test_constructor_future_release_date_raises_value_error(self):
+        """Test that initialization raises ValueError when release_time is a future date."""
+        with pytest.raises(ValueError, match="Release date cannot be a future date"):
+            Song("Future Song", "Artist", "Pop", 200, "2099-01-01")
 
     @pytest.mark.parametrize(
         "duration",
