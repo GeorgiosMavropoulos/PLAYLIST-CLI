@@ -3,10 +3,12 @@ Test suite for the Song class functionality.
 
 Tests:
     - Successful constructor initialization with valid attributes and UUID generation.
-    - Argument validation (_validate_init_args) for empty strings, None values, non-string types, and whitespaces.
+    - Argument validation for empty strings, None values, non-string types, and whitespaces.
     - Release date validation for future dates.
     - Duration validation for invalid types, non-finite numbers, and non-positive values.
     - Unique ID generation via _generate_id and graceful error handling when UUID generation fails.
+    - Successful metadata updates via update_song method.
+    - Validation checks for update_song method (empty arguments, invalid types, whitespaces, future dates, invalid duration).
 """
 import uuid
 
@@ -135,3 +137,105 @@ class TestSong:
 
         assert mock_uuid.called
         assert "An error occured. Cannot generate user id:UUID generation failed" in captured.out
+
+    def test_update_song_success(self):
+        """Test that update_song successfully updates song metadata attributes when valid arguments are provided."""
+        # Initialize a song instance with initial values
+        song = Song("Old Song", "Old Artist", "Pop", 200, "2000-01-01")
+
+        # Update song details with new valid values
+        song.update_song("New Song", "New Artist", "Pop", 250, "2020-05-15")
+
+        # Verify that all attributes updated by update_song have been successfully updated
+        assert song.song_name == "New Song"
+        assert song.singer_name == "New Artist"
+        assert song.duration == 250
+        assert song.release_time == "2020-05-15"
+
+    @pytest.mark.parametrize(
+        "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
+        [
+            (None, "New Artist", "Pop", 250, "2020-05-15"),
+            ("", "New Artist", "Pop", 250, "2020-05-15"),
+            ("New Song", None, "Pop", 250, "2020-05-15"),
+            ("New Song", "", "Pop", 250, "2020-05-15"),
+            ("New Song", "New Artist", None, 250, "2020-05-15"),
+            ("New Song", "New Artist", "", 250, "2020-05-15"),
+            ("New Song", "New Artist", "Pop", 250, None),
+            ("New Song", "New Artist", "Pop", 250, ""),
+        ],
+    )
+    def test_update_song_raises_empty_exception(self, new_song_name, new_singer_name, new_genre, new_duration, new_release_date):
+        """Test that update_song raises EmptyArgumentException when any string argument is None or empty."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(EmptyArgumentException):
+            song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
+
+    @pytest.mark.parametrize(
+        "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
+        [
+            (123, "New Artist", "Pop", 250, "2020-05-15"),
+            ("New Song", 456, "Pop", 250, "2020-05-15"),
+            ("New Song", "New Artist", ["Pop"], 250, "2020-05-15"),
+            ("New Song", "New Artist", "Pop", 250, 2020),
+        ],
+    )
+    def test_update_song_raises_invalid_type_exception(self, new_song_name, new_singer_name, new_genre, new_duration, new_release_date):
+        """Test that update_song raises InvalidTypeArgumentException when string arguments are not of type str."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(InvalidTypeArgumentException):
+            song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
+
+    @pytest.mark.parametrize(
+        "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
+        [
+            (" New Song", "New Artist", "Pop", 250, "2020-05-15"),
+            ("New Song ", "New Artist", "Pop", 250, "2020-05-15"),
+            ("New Song", "\tNew Artist", "Pop", 250, "2020-05-15"),
+            ("New Song", "New Artist", "Pop ", 250, "2020-05-15"),
+            ("New Song", "New Artist", "Pop", 250, " 2020-05-15"),
+        ],
+    )
+    def test_update_song_raises_whitespace_exception(self, new_song_name, new_singer_name, new_genre, new_duration, new_release_date):
+        """Test that update_song raises ArgumentContainsWhiteSpacesException when string arguments contain leading or trailing whitespaces."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ArgumentContainsWhiteSpacesException):
+            song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
+
+    def test_update_song_future_release_date_raises_value_error(self):
+        """Test that update_song raises ValueError when the new release date is in the future."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ValueError, match="Release date cannot be a future date"):
+            song.update_song("New Song", "New Artist", "Pop", 250, "2099-01-01")
+
+    @pytest.mark.parametrize(
+        "new_duration",
+        [
+            True,
+            False,
+            180.5,
+            "250",
+            None,
+            float('inf'),
+            float('-inf'),
+        ],
+    )
+    def test_update_song_duration_raises_invalid_type_exception(self, new_duration):
+        """Test that update_song raises InvalidTypeArgumentException when the new duration is not an integer or is a boolean."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(InvalidTypeArgumentException):
+            song.update_song("New Song", "New Artist", "Pop", new_duration, "2020-05-15")
+
+    @pytest.mark.parametrize(
+        "new_duration",
+        [
+            0,
+            -1,
+            -250,
+        ],
+    )
+    def test_update_song_duration_raises_value_exception(self, new_duration):
+        """Test that update_song raises ValueError when the new duration is non-positive."""
+        song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ValueError):
+            song.update_song("New Song", "New Artist", "Pop", new_duration, "2020-05-15")
