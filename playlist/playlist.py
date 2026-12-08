@@ -12,11 +12,13 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from typing import Optional
 from datetime import date
 class Playlist:
     def __init__(self,playlist_name:str,creation_date:str):
         """"""
 
+        self._validate_init_args(playlist_name,creation_date)
         self.playlist_name = playlist_name
         self.songs: list[Song] = [] #create an empty list of song objects
         self.creation_date = creation_date 
@@ -124,42 +126,36 @@ class Playlist:
                   if arg != arg.strip():
                                       raise ArgumentContainsWhiteSpacesException(f"{arg} cannot contain whitespaces")
 
-    def _song_exists(self,song_name:str)->bool:
-          """
-             Performs a lookup operation in memory to validate whether the given song exists or not.
-             It can also easily changed in order to lookup on files and in a database if the app expands in the future.
+  
+    def get_song(self,song_name:str)->  Optional[Song]:
+           """
+              Lookups for a song and if it finds it returns it
+              else it returns an error message
 
-             Args:
-                   song_name: song name (str).
+              Args:
+                   song_name: song's name (str)
 
-             
-             Returns:
-                     True if song exists.
-                     False If requested song does not exist.
+              Returns:
+                       Song
+              
+              Raises:
 
-             Raises:
-                      EmptyArgumentException: If song's name has not been provided.
+                      EmptyArgumentException: If song_name is empty
+                                   
+                      InvalidTypeArgumentException: If song_name is not string
+                      
+                      ArgumentContainsWhiteSpacesException: If song_name contains null or whitespaces
+                      
+           
+           """
+           #validate that song_name is a valid string and does not contain whitespaces  
+           self._validate_str_arguments(song_name)
 
-                      InvalidTypeArgumentException: If song's name is not a valid string.
-
-                      ArgumentContainsWhiteSpacesException: If song's name contains whitespaces.
-
-                      LookupError: If lookup operation fails.
-                    
-          """
-
-          #validate that song name is not null, does not contain whitespaces and it's a valid string
-          self._validate_str_arguments(song_name)
-
-
-          try:
-                 if not any(song.song_name == song_name for song in self.songs):
-                        return False
-                 else:
-                        return True
-          except LookupError as e:
-                 raise LookupError("Error while searching for the requested song. {e}") from e
-
+           for song in self.songs:
+                  if song.song_name == song:
+                         return song
+                  else:
+                         raise SongNotFoundException(f'{song} does not exist')
 
     def remove_all_songs(self,playlist_name: str)-> None:
            """
@@ -222,12 +218,13 @@ class Playlist:
             """
             #validate that playlist_name and song_name are valid strings with no whitespaces
             self._validate_str_arguments(song_name)
-
-            if self._song_exists():
-                    self.songs.remove(song_name)
-                    print(f'{song_name} has been deleted!')
-            else:
-                    raise SongNotFoundException(f'{song_name} does not exist')
+            for song in self.songs:
+                if song.song_name == song_name:
+                    self.songs.remove(song)
+                    print(f'{song } has been deleted!')
+                    return
+                else:
+                        raise SongNotFoundException(f'{song} does not exist')
 
 
 
@@ -296,20 +293,6 @@ class Playlist:
                    
 
 
-song1 = Song("Bohemian Rhapsody", "Queen", "Rock", 354, "1975-10-31")
-song2 = Song("Blinding Lights", "The Weeknd", "Pop", 200, "2019-11-29")
-
-my_playlist = Playlist("Roadtrip","1975-10-31")
-my_playlist.add_song(song1)
-my_playlist.add_song(song2)
-
-
-print(my_playlist)
-
-    
-
-
-          
                         
                         
                  
