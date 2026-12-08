@@ -47,7 +47,7 @@ class PLAYLIST:
             
             """
             #validate that playlist_name, creation_date are valid string inputs with no whitespaces
-            self.validate_str_arguments(playlist_name, creation_date)
+            self._validate_str_arguments(playlist_name, creation_date)
     
             #validate that given date is not a future date
             creation_date_in_date_format = date.fromisoformat(creation_date)
@@ -172,7 +172,7 @@ class PLAYLIST:
               
               Raises:
 
-                        Validates a dynamic number of string arguments and raises:
+               
                        
                         EmptyArgumentException: If argument name is empty
                                     
@@ -196,7 +196,7 @@ class PLAYLIST:
                    #raise an error if playlist is empty
                    raise  SongNotFoundException('This playlist has no songs')
 
-    def remove_song(self,playlist_name:str,song_name:str)-> None:
+    def remove_song(self,song_name:str)-> None:
             """
                Removes a requested song from a playlist.
 
@@ -208,18 +208,18 @@ class PLAYLIST:
                         None
 
                Raises:
-                        Validates a dynamic number of string arguments and raises:
+                       
                                       
-                        EmptyArgumentException: If argument name is empty
+                        EmptyArgumentException: If song_name is empty
                                                    
-                        InvalidTypeArgumentException: If argument is not string
+                        InvalidTypeArgumentException: If song_name is not a string
                                       
-                        ArgumentContainsWhiteSpacesException: If argument contains null or whitespaces                     
+                        ArgumentContainsWhiteSpacesException: If song_name contains null or whitespaces                     
 
             
             """
             #validate that playlist_name and song_name are valid strings with no whitespaces
-            self._validate_str_arguments(playlist_name,song_name)
+            self._validate_str_arguments(song_name)
 
             if self._song_exists():
                     self.songs.remove(song_name)
@@ -227,6 +227,37 @@ class PLAYLIST:
             else:
                     raise SongNotFoundException(f'{song_name} does not exist')
 
+
+
+    def sort_songs_by_name_ascendingly(self,playlist_name:str)-> list[SONG]:
+        """
+               Sorts songs by ascending order if more than one song exists
+
+               Else returns that there's only one song available
+               
+               Args:
+                      None
+               
+               Raises:
+                       SongNotFoundException: If no song found
+
+
+            
+        """
+        #validate that playlist_name is a valid string with no whitespaces
+        self._validate_str_arguments(playlist_name)
+
+        if self.count_songs() > 1:
+                #use a lambda expression to access list and sort by song name. sorting happens in lowercase
+                self.songs.sort(key=lambda s: s.song_name.lower()) 
+        elif self.count_songs == 1:
+                print(f"There's only one song in {playlist_name}")
+        else:
+                raise SongNotFoundException(f'Currently there are no songs in {playlist_name}')
+
+
+
+    
 
 
           
