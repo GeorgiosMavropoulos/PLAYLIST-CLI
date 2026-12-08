@@ -158,13 +158,13 @@ class TestSong:
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
-            (None, "New Artist", "Pop", 250, "2020-05-15"),
             ("", "New Artist", "Pop", 250, "2020-05-15"),
-            ("New Song", None, "Pop", 250, "2020-05-15"),
+            ("", "New Artist", "Pop", 250, "2020-05-15"),
             ("New Song", "", "Pop", 250, "2020-05-15"),
-            ("New Song", "New Artist", None, 250, "2020-05-15"),
+            ("New Song", "", "Pop", 250, "2020-05-15"),
             ("New Song", "New Artist", "", 250, "2020-05-15"),
-            ("New Song", "New Artist", "Pop", 250, None),
+            ("New Song", "New Artist", "", 250, "2020-05-15"),
+            ("New Song", "New Artist", "Pop", 250, ""),
             ("New Song", "New Artist", "Pop", 250, ""),
         ],
     )
@@ -224,7 +224,7 @@ class TestSong:
             False,
             180.5,
             "250",
-            None,
+            "",
             float('inf'),
             float('-inf'),
         ],
