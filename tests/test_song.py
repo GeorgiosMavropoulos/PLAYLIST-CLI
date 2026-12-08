@@ -89,6 +89,7 @@ class TestSong:
         with pytest.raises(ValueError, match="Release date cannot be a future date"):
             Song("Future Song", "Artist", "Pop", 200, "2099-01-01")
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "duration",
         [
@@ -106,6 +107,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             Song("Bohemian Rhapsody", "Queen", "Rock", duration, "1975-10-31")
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "duration",
         [
@@ -139,19 +141,20 @@ class TestSong:
         assert "An error occured. Cannot generate user id:UUID generation failed" in captured.out
 
     def test_update_song_success(self):
-        """Test that update_song successfully updates song metadata attributes when valid arguments are provided."""
-        # Initialize a song instance with initial values
+        """Test that update_song successfully updates song's attributes when valid arguments are provided."""
+        #initialize a song instance with initial values
         song = Song("Old Song", "Old Artist", "Pop", 200, "2000-01-01")
 
-        # Update song details with new valid values
+        #update song details with new valid values
         song.update_song("New Song", "New Artist", "Pop", 250, "2020-05-15")
 
-        # Verify that all attributes updated by update_song have been successfully updated
+        #verify that all attributes updated by update_song have been successfully updated
         assert song.song_name == "New Song"
         assert song.singer_name == "New Artist"
         assert song.duration == 250
         assert song.release_time == "2020-05-15"
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -171,6 +174,7 @@ class TestSong:
         with pytest.raises(EmptyArgumentException):
             song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -180,12 +184,15 @@ class TestSong:
             ("New Song", "New Artist", "Pop", 250, 2020),
         ],
     )
+
+    #use these parameters to run the test method below multiple times without re-writing it
     def test_update_song_raises_invalid_type_exception(self, new_song_name, new_singer_name, new_genre, new_duration, new_release_date):
         """Test that update_song raises InvalidTypeArgumentException when string arguments are not of type str."""
         song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
         with pytest.raises(InvalidTypeArgumentException):
             song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -202,12 +209,14 @@ class TestSong:
         with pytest.raises(ArgumentContainsWhiteSpacesException):
             song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
 
+    
     def test_update_song_future_release_date_raises_value_error(self):
         """Test that update_song raises ValueError when the new release date is in the future."""
         song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
         with pytest.raises(ValueError, match="Release date cannot be a future date"):
             song.update_song("New Song", "New Artist", "Pop", 250, "2099-01-01")
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "new_duration",
         [
@@ -226,6 +235,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             song.update_song("New Song", "New Artist", "Pop", new_duration, "2020-05-15")
 
+    #use these parameters to run the test method below multiple times without re-writing it
     @pytest.mark.parametrize(
         "new_duration",
         [
@@ -239,3 +249,68 @@ class TestSong:
         song = Song("Original Song", "Original Artist", "Pop", 200, "2000-01-01")
         with pytest.raises(ValueError):
             song.update_song("New Song", "New Artist", "Pop", new_duration, "2020-05-15")
+
+    def test_validate_release_date_valid(self):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        song._validate_release_date("2020-05-15")
+
+    #use these parameters to run the test method below multiple times without re-writing it
+    @pytest.mark.parametrize(
+        "invalid_date",
+        [
+            "1975-13-01",
+            "2023-02-30",
+            "invalid-date",
+            "1975/10/31",
+        ],
+    )
+    def test_validate_release_date_invalid_format(self, invalid_date):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ValueError, match="Release date must be in valid YYYY-MM-DD format"):
+            song._validate_release_date(invalid_date)
+
+    def test_validate_release_date_future(self):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ValueError, match="Release date cannot be a future date"):
+            song._validate_release_date("2099-01-01")
+
+    #use these parameters to run the test method below multiple times without re-writing it
+    @pytest.mark.parametrize(
+        "release_time",
+        [
+            None,
+            "",
+        ],
+    )
+    def test_validate_release_date_empty(self, release_time):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(EmptyArgumentException):
+            song._validate_release_date(release_time)
+
+    #use these parameters to run the test method below multiple times without re-writing it
+    @pytest.mark.parametrize(
+        "release_time",
+        [
+            1975,
+            20200101,
+            ["1975-10-31"],
+        ],
+    )
+    def test_validate_release_date_invalid_type(self, release_time):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(InvalidTypeArgumentException):
+            song._validate_release_date(release_time)
+
+    #use these parameters to run the test method below multiple times without re-writing it
+    @pytest.mark.parametrize(
+        "release_time",
+        [
+            " 1975-10-31",
+            "1975-10-31 ",
+            "	1975-10-31",
+        ],
+    )
+    def test_validate_release_date_whitespace(self, release_time):
+        song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
+        with pytest.raises(ArgumentContainsWhiteSpacesException):
+            song._validate_release_date(release_time)
