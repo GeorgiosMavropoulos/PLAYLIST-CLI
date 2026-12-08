@@ -3,8 +3,8 @@
 
 """
 import uuid
-from song.song import SONG
-
+from song.song import Song
+import random
 #import song exceptions
 from exceptions.song_exceptions import (SongNotFoundException)
 from exceptions.argument_exceptions import (
@@ -13,12 +13,12 @@ from exceptions.argument_exceptions import (
     ArgumentContainsWhiteSpacesException,
 )
 from datetime import date
-class PLAYLIST:
+class Playlist:
     def __init__(self,playlist_name:str,creation_date:str):
         """"""
 
         self.playlist_name = playlist_name
-        self.songs= list[SONG]
+        self.songs: list[Song] = [] #create an empty list of song objects
         self.creation_date = creation_date 
         self.playlist_id = self._generate_id()
 
@@ -67,7 +67,7 @@ class PLAYLIST:
             return id
 
 
-    def add_song(self,song: SONG)-> None:
+    def add_song(self,song: Song)-> None:
            """
            Adds a new song into the playlist.
            
@@ -85,8 +85,9 @@ class PLAYLIST:
 
                     
            """
-           if not isinstance(song, SONG):
+           if not isinstance(song, Song):
                   raise InvalidTypeArgumentException('Invalid song type.')
+           
 
            #on purpose I never check if song already exists since the assignments requires to perform a lookup operation 
            #for duplicate songs
@@ -112,7 +113,7 @@ class PLAYLIST:
            """
 
            for arg in args:
-                  if arg is None or arg is "":
+                  if arg is None or arg == "":
                           raise EmptyArgumentException(f"You have to input {arg}.")
 
                   if not isinstance(arg, str):
@@ -148,11 +149,11 @@ class PLAYLIST:
           """
 
           #validate that song name is not null, does not contain whitespaces and it's a valid string
-          self.validate_str_arguments(song_name)
+          self._validate_str_arguments(song_name)
 
 
           try:
-                 if not song_name in self.songs:
+                 if not any(song.song_name == song_name for song in self.songs):
                         return False
                  else:
                         return True
@@ -202,8 +203,7 @@ class PLAYLIST:
 
                Validates whether requested song actually exists.
 
-               Playlist 
-
+               
                Returns:
                         None
 
@@ -214,7 +214,9 @@ class PLAYLIST:
                                                    
                         InvalidTypeArgumentException: If song_name is not a string
                                       
-                        ArgumentContainsWhiteSpacesException: If song_name contains null or whitespaces                     
+                        ArgumentContainsWhiteSpacesException: If song_name contains null or whitespaces       
+
+                        SongNotFoundException: If song does not exist              
 
             
             """
@@ -229,7 +231,7 @@ class PLAYLIST:
 
 
 
-    def sort_songs_by_name_ascendingly(self,playlist_name:str)-> list[SONG]:
+    def sort_songs_by_name_ascendingly(self,playlist_name:str)-> list[Song]:
         """
                Sorts songs by ascending order if more than one song exists
 
@@ -250,12 +252,59 @@ class PLAYLIST:
         if self.count_songs() > 1:
                 #use a lambda expression to access list and sort by song name. sorting happens in lowercase
                 self.songs.sort(key=lambda s: s.song_name.lower()) 
-        elif self.count_songs == 1:
-                print(f"There's only one song in {playlist_name}")
+        elif self.count_songs() == 1:
+                print(f"There's only one song in {playlist_name}. Nothing to sort")
         else:
                 raise SongNotFoundException(f'Currently there are no songs in {playlist_name}')
 
+        return self.songs
 
+    
+    def shuffle_songs(self,songs:list[Song])-> list[Song]:
+            """
+               Shuffle songs in a playlist 
+               
+               Args:
+                    songs: object of a list from class SONG 
+               
+               Raises:
+                       
+            """
+
+            if not isinstance(songs, list) or not all(isinstance(song, Song) for song in songs):
+                raise InvalidTypeArgumentException('Invalid song list type.')
+
+            #if songs exist in the playlist, shuffle them
+
+            if len(songs) == 1:
+                   print("There's only one song in this playlist, nothing to shuffle")
+            elif len(songs) == 0:
+                print('No songs to shuffle in this playlist')
+            else:
+                   random.shuffle(songs)
+
+            return songs
+
+
+    def __str__(self) -> str:
+        if not self.songs:
+            return f"Playlist: {self.playlist_name} (0 songs)"
+        
+        songs_list = "\n".join(f"-{song}"  for song in self.songs)
+        return f"Playlist: {self.playlist_name} ({len(self.songs)} songs)\n{songs_list}"
+                   
+                   
+
+
+song1 = Song("Bohemian Rhapsody", "Queen", "Rock", 354, "1975-10-31")
+song2 = Song("Blinding Lights", "The Weeknd", "Pop", 200, "2019-11-29")
+
+my_playlist = Playlist("Roadtrip","1975-10-31")
+my_playlist.add_song(song1)
+my_playlist.add_song(song2)
+
+
+print(my_playlist)
 
     
 
