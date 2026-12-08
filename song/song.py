@@ -14,6 +14,7 @@ from exceptions.argument_exceptions import (
 )
 import math
 import uuid
+from typing import Optional
 from datetime import date
 
 class Song:
@@ -57,7 +58,9 @@ class Song:
         """
 
         #validate initializartion arguments
-        self._validate_init_args(song_name,singer_name,genre,duration,release_time)
+        self._validate_str_arguments(song_name,singer_name,genre)
+        self._validate_duration(duration)
+        self._validate_release_date(release_time)
         self.song_name = song_name
         self.singer_name = singer_name
         self.genre = genre
@@ -67,58 +70,92 @@ class Song:
         self.song_id = self._generate_id()
 
 
-    def _validate_init_args(self,song_name:str,singer_name:str,genre:str,duration:int,release_time:str)-> None:
+    
+    
+    def _validate_str_arguments(self,*args):
+               """
+                 Validates a dynamic number of string arguments and raises:
+    
+                 EmptyArgumentException: If argument name is empty
+                 
+                 InvalidTypeArgumentException: If argument is not string
+    
+                 ArgumentContainsWhiteSpacesException: If argument contains null or whitespaces
+    
+               """
+    
+               for arg in args:
+                      if arg is None or arg is "":
+                              raise EmptyArgumentException(f"You have to input {arg}.")
+    
+                      if not isinstance(arg, str):
+                                          raise InvalidTypeArgumentException(f"{arg} must be a valid string")
+    
+                      #allow whitespaces in the middle since an argument can contain spaces in the middle if is
+                      # song name. e.g. Sweet Symphony
+                      if arg != arg.strip():
+                                          raise ArgumentContainsWhiteSpacesException(f"{arg} cannot contain whitespaces")
+
+
+    def _validate_duration(self, duration: int) -> None:
         """
-          Validates the initialization arguments passed to the constructor.
+            Validates the duration argument of a song.
 
             Args:
-                song_name (str): The name of the song to validate.
-
-                singer_name (str): The name of the singer to validate.
-
-                genre (str): The genre of the song to validate.
-
                 duration (int): The duration of the song in seconds to validate.
 
-                release_time (str): The release time of the song to validate.
+            Returns:
+                None
 
             Raises:
-                EmptyArgumentException: If any string field is None or an empty string.
+                InvalidTypeArgumentException: If duration is a boolean or not a valid integer.
 
-                InvalidTypeArgumentException: If any string field is not of type str, or if duration is a boolean or not an integer.
-                    
-                ArgumentContainsWhiteSpacesException: If any string field contains whitespace characters.
-                    
-                ValueError: If duration is not a finite number or is <= 0.                 
-
-        
+                ValueError:
+                            If duration is not a finite number.
+                            If duration is less than or equal to 0.
         """
-        
-        for field_name, value in (("song_name", song_name), ("singer_name", singer_name),("genre",genre),("release_time",release_time)):
-                     if value is None or value == '':
-                          raise EmptyArgumentException(f'{field_name} cannot be empty')
-                     if not isinstance(value, str):
-                          raise InvalidTypeArgumentException(f'{field_name} must be a valid string')
-                     
-                     #allow whitespaces in the middle since a singer's name can contain e.g. Freddy Mercury
-                     if value != value.strip():
-                          raise ArgumentContainsWhiteSpacesException(f'{field_name} cannot contain whitespaces')
+        if isinstance(duration, bool) or not isinstance(duration, int):
+            raise InvalidTypeArgumentException('Duration must be a valid integer and not a boolean')
+        elif not math.isfinite(duration):
+            raise ValueError('Duration must be a valid finite number')
+        elif duration <= 0:
+            raise ValueError('Duration cannot be a negative or 0')
 
-        #validate that given date is not a future date
-        date_in_date_format = date.fromisoformat(release_time)
+
+        
+
+    def _validate_release_date(self, release_time: str) -> None:
+        """
+            Validates the release date argument of a song.
+
+            Args:
+                release_time (str): The release date of the song in ISO format (YYYY-MM-DD).
+
+            Returns:
+                None
+
+            Raises:
+                EmptyArgumentException: If release_time is None or an empty string.
+
+                InvalidTypeArgumentException: If release_time is not of type str.
+
+                ArgumentContainsWhiteSpacesException: If release_time contains leading or trailing whitespaces.
+
+                ValueError:
+                            If release_time is not in a valid ISO format (YYYY-MM-DD).
+                            If release_time is a future date.
+        """
+        self._validate_str_arguments(release_time)
+
+        try:
+            date_in_date_format = date.fromisoformat(release_time)
+        except ValueError:
+            raise ValueError('Release date must be in valid YYYY-MM-DD format')
 
         if date_in_date_format > date.today():
-              raise ValueError('Release date cannot be a future date')
-        
-                          
-        
+            raise ValueError('Release date cannot be a future date')
 
-        if isinstance(duration,bool) or not isinstance(duration,int):
-              raise InvalidTypeArgumentException('Duration must be a valid integer and not a boolean')
-        elif not math.isfinite(duration):
-              raise ValueError('Duration must be a valid finite number')
-        elif duration <= 0:
-              raise ValueError('Duration cannot be a negative or 0')
+        
 
 
     def _generate_id(self) -> uuid.UUID:
@@ -131,8 +168,56 @@ class Song:
                 raise
             return id
 
-        
-        
-        
 
-        
+    def update_song(self,new_song_name:Optional[str]= None, new_singer_name:Optional[str]= None, 
+                    new_genre:Optional[str]= None,new_duration:Optional[int]= None,
+                    new_release_date:Optional[str]= None,)-> None:
+            """
+                Updates song details. Searches song using old_song_name. 
+                This method will only be called if the song exists in the PLAYLIST, so PLAYLIST is responsible for the lookup
+                before this method will be called.
+
+                Args:
+                       
+                        
+                        new_song_name: new song's name (str or None)
+
+                        singer_name: new singer's name (str or None)
+
+                        genre: new genre (str or None)
+
+                        duration: new duration (integer or None)
+
+                        release_date: new release date (str or None)
+
+                Returns:
+                            None
+                
+                Raises:
+                       
+                        EmptyArgumentException: If any string field is None or an empty string.
+                      
+                        InvalidTypeArgumentException: If any string field is not of type str, or if duration is a boolean or not an integer.
+                                          
+                        ArgumentContainsWhiteSpacesException: If any string field contains whitespace characters.
+                                          
+                        ValueError: 
+                                    If duration is not a finite number or is <= 0.        
+                                    If date is a future date         
+                        
+            """
+
+            #validate that string arguments are actually strings, not None and they do not contain whitespaces
+            self._validate_str_arguments(new_song_name,new_singer_name,new_genre,new_release_date)
+
+            #validate new_duration input
+            self._validate_duration(new_duration)
+            #validate that given date is not a future date and format is correct           
+            self._validate_release_date(new_release_date)
+
+            #if  all ok update song's details
+            self.song_name = new_song_name
+            self.singer_name = new_singer_name
+            self.duration = new_duration
+            self.release_time = new_release_date
+            print('Song updated')
