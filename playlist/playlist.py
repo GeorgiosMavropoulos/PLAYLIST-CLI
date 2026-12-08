@@ -4,7 +4,9 @@
 """
 import uuid
 from song.song import SONG
-from exceptions.song_exceptions import SongNotFoundException
+
+#import song exceptions
+from exceptions.song_exceptions import (SongNotFoundException,SongAlreadyExists)
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
@@ -71,6 +73,22 @@ class PLAYLIST:
                 print(f'An error occured. Cannot generate user id:{e}') 
                 raise
             return id
+
+
+    def add_song(self,song: SONG)-> None:
+           """Add a new song into the playlist"""
+           if not isinstance(song, SONG):
+                  raise InvalidTypeArgumentException('Invalid song type.')
+
+           if not song in self.songs:
+                  self.songs.append(song)
+           raise SongAlreadyExists('Song already exists')
+
+
+    def count_songs(self) -> int:
+        """Returns the number of songs which belong in a specific playlist"""
+        return len(self.songs)
+                  
 
 
     def _song_exists(self,song_name:str)->bool:
