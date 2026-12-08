@@ -1,6 +1,8 @@
 """
- PLAYLIST MODULE
+Playlist Module.
 
+Provides the Playlist class, which manages a collection of Song objects.
+Supports adding, retrieving, removing, sorting, and shuffling songs.
 """
 import uuid
 from song.song import Song
@@ -15,8 +17,42 @@ from exceptions.argument_exceptions import (
 from typing import Optional
 from datetime import date
 class Playlist:
+    """
+       Represents a music playlist.
+
+        A Playlist maintains a collection of Song objects and provides        
+        operations for managing, searching, sorting, and shuffling songs.
+
+        Attributes:
+            playlist_name (str): The name of the playlist.
+
+            songs (list[Song]): The songs belonging to the playlist.
+
+            creation_date (str): The playlist creation date in ISO format.
+
+            playlist_id (uuid.UUID): The unique identifier of the playlist.
+    
+    """
     def __init__(self,playlist_name:str,creation_date:str):
-        """"""
+        """
+           Initializes a new Playlist instance.
+
+            Args:
+                playlist_name (str): The name of the playlist.
+
+                creation_date (str): The creation date in ISO format (YYYY-MM-DD).
+
+            Raises:
+                EmptyArgumentException: If an argument is None or empty.
+
+                InvalidTypeArgumentException: If an argument is not a string.
+
+                ArgumentContainsWhiteSpacesException: If an argument has leading or trailing whitespace.
+                
+                ValueError: If the date is invalid or represents a future date.
+        
+        
+        """
 
         self._validate_init_args(playlist_name,creation_date)
         self.playlist_name = playlist_name
