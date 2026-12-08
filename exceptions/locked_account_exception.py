@@ -1,4 +1,8 @@
-"""Contains an exception class to return to users when their account is locked and they are trying to login"""
+"""
+
+This module defines security-related exceptions for account access control.
+"""
 
 class LockedAccountException(Exception):
+    """Exception raised when a user attempts to log into an account that has been locked."""
     pass
