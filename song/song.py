@@ -44,6 +44,7 @@ class Song:
                     duration (int): The duration of the song in seconds (must be > 0).
 
                     release_time (str): The release date or time of the song.
+                    release_time should be inserted in ISO format, e.g. 2024-11-10
 
                 Raises:
                     EmptyArgumentException: If any string argument is None or empty.
@@ -127,6 +128,7 @@ class Song:
     def _validate_release_date(self, release_time: str) -> None:
         """
             Validates the release date argument of a song.
+            release_time should be inserted in ISO format, e.g. 2024-11-10
 
             Args:
                 release_time (str): The release date of the song in ISO format (YYYY-MM-DD).
@@ -221,3 +223,21 @@ class Song:
             self.duration = new_duration
             self.release_time = new_release_date
             print('Song updated')
+
+
+    def __str__(self) -> str:
+        """
+            Returns a human-readable string representation of the Song instance.
+
+            Returns:
+                str: Formatted details of the song.
+        """
+        return (
+            f"'{self.song_name}' by {self.singer_name} | "
+            f"Genre: {self.genre} | "
+            f"Duration: {self.duration}s | "
+            f"Released: {self.release_time}"
+        )
+
+
+
