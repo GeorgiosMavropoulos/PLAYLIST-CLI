@@ -209,13 +209,27 @@ class Song:
                         
             """
 
-            #validate that string arguments are actually strings, not None and they do not contain whitespaces
-            self._validate_str_arguments(new_song_name,new_singer_name,new_genre,new_release_date)
+            #only if arguments are not None run the validation methods 
+            if new_song_name is not None:
+                self._validate_str_arguments(new_song_name)
+                self.song_name = new_song_name
 
-            #validate new_duration input
-            self._validate_duration(new_duration)
-            #validate that given date is not a future date and format is correct           
-            self._validate_release_date(new_release_date)
+            if new_singer_name is not None:
+                self._validate_str_arguments(new_singer_name)
+                self.singer_name = new_singer_name
+
+            if new_genre is not None:
+                self._validate_str_arguments(new_genre)
+                self.genre = new_genre
+
+            if new_duration is not None:
+                self._validate_duration(new_duration)
+                self.duration = new_duration
+
+            if new_release_date is not None:
+                self._validate_release_date(new_release_date)
+                self.release_time = new_release_date
+
 
             #if  all ok update song's details
             self.song_name = new_song_name
