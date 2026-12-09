@@ -1,0 +1,360 @@
+"""
+Test suite for the Playlist_Manager class.
+
+Tests:
+    Initialization of Playlist_Manager and independent playlists dictionaries.
+    Object validation (_validate_objects) for expected types, None, and mixed types.
+    String validation (_validate_string_arguments) for valid strings, spaces, empty, None, whitespaces, and invalid types.
+    Adding playlists (add_playlist) for happy paths, duplicates, invalid types, and None.
+    Retrieving playlists (get_playlist) for existing/missing names and input validation.
+    Checking playlist existence (_playlist_exists) for valid and invalid inputs.
+    Renaming playlists (rename_playlist) for happy paths, missing playlists, duplicate names, and invalid inputs.
+    Deleting playlists (delete_playlist) for happy paths, missing playlists, and input validation.
+    Sorting playlists (sort_playlists_ascendingly) for alphabetical sorting, single playlist, and empty playlists.
+    Finding duplicate songs (find_duplicate_songs) across playlists, case-insensitivity, single playlist duplicates, and empty manager.
+    Displaying all playlists (display_all_playlists) for single/multiple playlists and empty manager.
+"""
+import pytest
+
+
+from playlist_manager.playlist_manager import Playlist_Manager
+from playlist.playlist import Playlist
+from song.song import Song
+from exceptions.playlist_exceptions import (
+    PlaylistNotFoundException,
+    DuplicatePlaylistException,
+    EmptyPlaylistException,
+)
+from exceptions.argument_exceptions import (
+    EmptyArgumentException,
+    InvalidTypeArgumentException,
+    ArgumentContainsWhiteSpacesException,
+)
+
+
+class TestPlaylistManager:
+    """Unit tests for the Playlist_Manager class."""
+
+    @pytest.fixture
+    def sample_manager(self):
+        """Fixture that provides a fresh Playlist_Manager populated with 2-3 Playlist objects and sample songs."""
+        manager = Playlist_Manager()
+        
+        p1 = Playlist("Workout", "2023-01-01")
+        p1.add_song(Song("Eye of the Tiger", "Survivor", "Rock", 240, "1982-05-01"))
+        p1.add_song(Song("Queen of the Night", "Mozart", "Classic", 310, "2007-07-31"))
+
+        p2 = Playlist("Chill Vibes", "2023-02-01")
+        p2.add_song(Song("Weightless", "Marconi Union", "Ambient", 480, "2011-10-01"))
+        p2.add_song(Song("Queen of the Night", "Mozart", "Classic", 310, "2007-07-31"))
+
+        p3 = Playlist("Roadtrip", "2023-03-01")
+        p3.add_song(Song("Life is a Highway", "Tom Cochrane", "Rock", 260, "1991-09-01"))
+
+        manager.add_playlist(p1)
+        manager.add_playlist(p2)
+        manager.add_playlist(p3)
+
+        return manager
+
+    def test_init_success(self):
+        """Test that a new Playlist_Manager initializes with an empty playlists dictionary."""
+        manager = Playlist_Manager()
+        assert manager.playlists == {}
+        assert isinstance(manager.playlists, dict)
+
+    def test_init_independence(self):
+        """Test that multiple Playlist_Manager instances have independent playlists dictionaries."""
+        m1 = Playlist_Manager()
+        m2 = Playlist_Manager()
+        p = Playlist("Test", "2023-01-01")
+        m1.add_playlist(p)
+
+        assert "Test" in m1.playlists
+        assert "Test" not in m2.playlists
+
+    #use these parameters in order to run the test bellow multiple times without rewriting it
+    @pytest.mark.parametrize(
+        "expected_type, args",
+        [
+            (Playlist, (Playlist("A", "2023-01-01"),)),
+            (Playlist, (Playlist("A", "2023-01-01"), Playlist("B", "2023-01-01"))),
+            (Song, (Song("S", "Ar", "G", 100, "2020-01-01"),)),
+        ],
+    )
+    def test_validate_objects_happy(self, expected_type, args):
+        """Test that _validate_objects accepts valid objects of the expected type."""
+        manager = Playlist_Manager()
+        manager._validate_objects(expected_type, *args)
+
+    #use these parameters in order to run the test bellow multiple times without rewriting it
+    @pytest.mark.parametrize(
+        "expected_type, args",
+        [
+            (Playlist, (None,)),
+            (Playlist, ("not a playlist",)),
+            (Playlist, (Playlist("A", "2023-01-01"), "invalid")),
+            (Song, (Playlist("A", "2023-01-01"),)),
+        ],
+    )
+    def test_validate_objects_failure(self, expected_type, args):
+        """Test that _validate_objects rejects invalid objects or None with InvalidTypeArgumentException."""
+        manager = Playlist_Manager()
+        with pytest.raises(InvalidTypeArgumentException):
+            manager._validate_objects(expected_type, *args)
+
+    #use these parameters in order to run the test bellow multiple times without rewriting it
+    @pytest.mark.parametrize(
+        "valid_string",
+        [
+            "Playlist",
+            "My Playlist",
+            "Workout 101",
+            "chill-vibes",
+        ],
+    )
+    def test_validate_string_arguments_happy(self, valid_string):
+        """Test that _validate_string_arguments accepts valid non-empty strings and strings with internal spaces."""
+        manager = Playlist_Manager()
+        manager._validate_string_arguments(valid_string)
+
+    #use these parameters in order to run the test bellow multiple times without rewriting it
+    @pytest.mark.parametrize(
+        "invalid_arg, expected_exception",
+        [
+            (None, EmptyArgumentException),
+            ("", EmptyArgumentException),
+            (" Playlist", ArgumentContainsWhiteSpacesException),
+            ("Playlist ", ArgumentContainsWhiteSpacesException),
+            ("  ", ArgumentContainsWhiteSpacesException),
+            ("\t", ArgumentContainsWhiteSpacesException),
+            ("\n", ArgumentContainsWhiteSpacesException),
+            (123, InvalidTypeArgumentException),
+            (['list'], InvalidTypeArgumentException),
+            (True, InvalidTypeArgumentException),
+        ],
+    )
+    def test_validate_string_arguments_invalid(self, invalid_arg, expected_exception):
+        """Test that _validate_string_arguments raises the appropriate exception for invalid inputs."""
+        manager = Playlist_Manager()
+        with pytest.raises(expected_exception):
+            manager._validate_string_arguments(invalid_arg)
+
+    def test_add_playlist_success(self):
+        """Test that add_playlist successfully adds a valid Playlist object and stores it under its name."""
+        manager = Playlist_Manager()
+        playlist = Playlist("Favorites", "2023-01-01")
+        manager.add_playlist(playlist)
+
+        assert "Favorites" in manager.playlists
+        assert manager.playlists["Favorites"] == playlist
+
+    def test_add_multiple_playlists_success(self):
+        """Test adding multiple playlists with different names successfully stores all of them."""
+        manager = Playlist_Manager()
+        p1 = Playlist("A", "2023-01-01")
+        p2 = Playlist("B", "2023-01-01")
+        manager.add_playlist(p1)
+        manager.add_playlist(p2)
+
+        assert len(manager.playlists) == 2
+        assert manager.playlists["A"] == p1
+        assert manager.playlists["B"] == p2
+
+    @pytest.mark.parametrize(
+        "invalid_input",
+        [
+            None,
+            "NotAPlaylist",
+            123,
+        ],
+    )
+    def test_add_playlist_invalid_type(self, invalid_input):
+        """Test that add_playlist rejects non-Playlist objects and None."""
+        manager = Playlist_Manager()
+        with pytest.raises(InvalidTypeArgumentException):
+            manager.add_playlist(invalid_input)
+
+    def test_add_playlist_duplicate_raises_exception(self):
+        """Test that adding a playlist with a duplicate name raises DuplicatePlaylistException and does not overwrite original."""
+        manager = Playlist_Manager()
+        
+        p1_original = Playlist("Workout", "2023-01-01")
+        p1_original.add_song(Song("Song1", "Artist", "Genre", 200, "2020-01-01"))
+
+        manager.add_playlist(p1_original)
+        
+        p_duplicate = Playlist("Workout", "2023-01-01")
+
+        with pytest.raises(DuplicatePlaylistException):
+            manager.add_playlist(p_duplicate)
+
+        assert manager.playlists["Workout"] == p1_original
+
+    def test_get_playlist_success(self, sample_manager):
+        """Test that get_playlist returns the correct Playlist object when its name exists."""
+        playlist = sample_manager.get_playlist("Workout")
+        assert playlist is not None
+        assert playlist.playlist_name == "Workout"
+
+    def test_get_playlist_not_found(self, sample_manager):
+        """Test that get_playlist raises PlaylistNotFoundException when the playlist name does not exist."""
+        with pytest.raises(PlaylistNotFoundException):
+            sample_manager.get_playlist("NonExistentName")
+
+    @pytest.mark.parametrize(
+        "invalid_name",
+        [
+            None,
+            "",
+            " Workout",
+            123,
+        ],
+    )
+    def test_get_playlist_validation_failures(self, sample_manager, invalid_name):
+        """Test that get_playlist correctly validates arguments and raises appropriate validation exceptions."""
+        with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+            sample_manager.get_playlist(invalid_name)
+
+    def test_playlist_exists_true_and_false(self, sample_manager):
+        """Test that _playlist_exists returns True for existing playlists and False for non-existing ones."""
+        assert sample_manager._playlist_exists("Workout") is True
+        assert sample_manager._playlist_exists("NonExistent") is False
+
+ 
+
+    def test_rename_playlist_success(self, sample_manager):
+        """Test that rename_playlist successfully renames an existing playlist, updates dictionary keys, and retains playlist object and songs."""
+        playlist_obj = sample_manager.get_playlist("Workout")
+        song_count = len(playlist_obj.songs)
+
+        sample_manager.rename_playlist("Workout", "Extreme Workout")
+
+        assert "Workout" not in sample_manager.playlists
+        assert "Extreme Workout" in sample_manager.playlists
+        assert sample_manager.playlists["Extreme Workout"] == playlist_obj
+        assert playlist_obj.playlist_name == "Extreme Workout"
+        assert len(playlist_obj.songs) == song_count
+
+    def test_rename_playlist_same_name(self, sample_manager):
+        """Test renaming a playlist to its own current name."""
+        sample_manager.rename_playlist("Workout", "Workout")
+        assert "Workout" in sample_manager.playlists
+
+    def test_rename_playlist_not_found(self, sample_manager):
+        """Test that rename_playlist raises PlaylistNotFoundException if the old name does not exist."""
+        with pytest.raises(PlaylistNotFoundException):
+            sample_manager.rename_playlist("GhostPlaylist", "NewName")
+
+    @pytest.mark.parametrize(
+        "old_name, new_name",
+        [
+            (None, "New"),
+            ("Workout", None),
+            ("", "New"),
+            ("Workout", ""),
+            (" Workout ", "New"),
+            ("Workout", " New "),
+            (123, "New"),
+            ("Workout", 456),
+        ],
+    )
+    def test_rename_playlist_validation_failures(self, sample_manager, old_name, new_name):
+        """Test that rename_playlist rejects invalid, empty, None, or whitespace-containing names with appropriate exceptions."""
+        with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+            sample_manager.rename_playlist(old_name, new_name)
+
+    def test_rename_playlist_duplicate_target(self, sample_manager):
+        """Test that renaming a playlist to a name already used by another playlist raises DuplicatePlaylistException."""
+        with pytest.raises(DuplicatePlaylistException):
+            sample_manager.rename_playlist("Workout", "Chill Vibes")
+
+    def test_delete_playlist_success(self, sample_manager):
+        """Test that delete_playlist successfully removes the playlist from the manager."""
+        sample_manager.delete_playlist("Workout")
+        assert "Workout" not in sample_manager.playlists
+        assert sample_manager._playlist_exists("Chill Vibes") is True
+
+    def test_delete_playlist_not_found(self, sample_manager):
+        """Test that delete_playlist raises PlaylistNotFoundException when the playlist does not exist."""
+        with pytest.raises(PlaylistNotFoundException):
+            sample_manager.delete_playlist("Missing")
+
+    @pytest.mark.parametrize(
+        "invalid_name",
+        [
+            None,
+            "",
+            " Workout ",
+            789,
+        ],
+    )
+    def test_delete_playlist_validation_failures(self, sample_manager, invalid_name):
+        """Test that delete_playlist rejects invalid argument types and formats with appropriate exceptions."""
+        with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+            sample_manager.delete_playlist(invalid_name)
+
+    def test_sort_playlists_ascendingly_success(self):
+        """Test that sort_playlists_ascendingly sorts multiple playlists alphabetically in a case-insensitive manner."""
+        manager = Playlist_Manager()
+        manager.add_playlist(Playlist("z", "2023-01-01"))
+        manager.add_playlist(Playlist("A", "2023-01-01"))
+        manager.add_playlist(Playlist("m", "2023-01-01"))
+
+        sorted_dict = manager.sort_playlists_ascendingly()
+        keys = list(sorted_dict.keys())
+
+        assert keys == ["A", "m", "z"]
+
+    def test_sort_playlists_ascendingly_single_playlist(self):
+        """Test sort_playlists_ascendingly when exactly one playlist exists does not sort the playlist."""
+        manager = Playlist_Manager()
+        manager.add_playlist(Playlist("OnlyOne", "2023-01-01"))
+        result = manager.sort_playlists_ascendingly()
+        assert result is None
+
+    def test_sort_playlists_ascendingly_empty(self):
+        """Test that sort_playlists_ascendingly raises PlaylistNotFoundException when no playlists exist."""
+        manager = Playlist_Manager()
+        with pytest.raises(PlaylistNotFoundException):
+            manager.sort_playlists_ascendingly()
+
+    def test_find_duplicate_songs_success(self, sample_manager):
+        """Test that find_duplicate_songs successfully detects song duplicates across playlists."""
+        duplicates = sample_manager.find_duplicate_songs()
+        assert "queen of the night" in duplicates
+        assert set(duplicates["queen of the night"]) == {"Workout", "Chill Vibes"}
+
+    def test_find_duplicate_songs_empty_playlist(self):
+        """Test that find_duplicate_songs raises PlaylistNotFoundException when no playlists exist."""
+        manager = Playlist_Manager()
+        with pytest.raises(PlaylistNotFoundException):
+            manager.find_duplicate_songs()
+
+    def test_find_duplicate_songs_no_duplicates(self):
+        """Test find_duplicate_songs when playlists exist but have no duplicate songs."""
+        manager = Playlist_Manager()
+        p1 = Playlist("P1", "2023-01-01")
+        p1.add_song(Song("SongA", "Artist1", "Genre", 200, "2020-01-01"))
+        p2 = Playlist("P2", "2023-01-01")
+        p2.add_song(Song("SongB", "Artist2", "Genre", 200, "2020-01-01"))
+        manager.add_playlist(p1)
+        manager.add_playlist(p2)
+
+        duplicates = manager.find_duplicate_songs()
+        assert duplicates == {}
+
+    def test_display_all_playlists_success(self, sample_manager):
+        """Test that display_all_playlists returns a formatted string containing all playlists and their songs."""
+        output = sample_manager.display_all_playlists()
+        assert isinstance(output, str)
+        assert "Workout" in output
+        assert "Chill Vibes" in output
+        assert "Roadtrip" in output
+        assert "Eye of the Tiger" in output
+
+    def test_display_all_playlists_empty(self):
+        """Test that display_all_playlists raises PlaylistNotFoundException when no playlists exist."""
+        manager = Playlist_Manager()
+        with pytest.raises(PlaylistNotFoundException):
+            manager.display_all_playlists()

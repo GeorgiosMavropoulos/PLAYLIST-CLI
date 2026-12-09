@@ -1,9 +1,10 @@
 """
-   Playlist_Manager class handles all business logic regarding playlist class. Add song, load playlist, update song, remove playlist, remove song from playlist
-   find duplicates, and through playlist object it calls all playlist's method
+    This module defines the Playlist_Manager class, which manages the lifecycle and
+    business logic of multiple Playlist instances, including adding, searching,
+    renaming, deleting, sorting playlists, and detecting duplicate songs.
 
 """
-from exceptions.playlist_exceptions import (PlaylistNotFoundException,DuplicatePlaylistException)
+from exceptions.playlist_exceptions import (PlaylistNotFoundException,DuplicatePlaylistException,EmptyPlaylistException)
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
@@ -12,8 +13,15 @@ from exceptions.argument_exceptions import (
 from typing import Optional
 from playlist.playlist import Playlist
 class Playlist_Manager:
-    def __init__(self):
+    """
+        Manages a collection of Playlist entities and coordinates multi-playlist operations.
 
+        Attributes:
+            playlists (dict[str, Playlist]): A dictionary mapping unique playlist names
+                to their corresponding Playlist instances.
+    """
+    def __init__(self):
+        """ Initializes an empty Playlist_Manager instance with no stored playlists"""
            
         self.playlists: dict[str, Playlist] = {}
 
@@ -66,7 +74,7 @@ class Playlist_Manager:
             if not isinstance(arg,str):
                 raise InvalidTypeArgumentException(f'{arg} must be a valid string')
 
-            if not arg.strip():
+            if arg != arg.strip():
                 raise ArgumentContainsWhiteSpacesException(f'{arg} cannot contain whitespaces')
      
 
@@ -85,7 +93,7 @@ class Playlist_Manager:
         """
         
         #validate input playlist is a valid object from playlist class
-        self._validate_objects(playlist)
+        self._validate_objects(Playlist, playlist)
 
         #forbid duplicate playlists since it's only one user and it will confuse the system if 2 same playlists will be displayed.
         #in the future when more users will be allowed I change it to allow more playlists in the system with the same name if
@@ -162,24 +170,27 @@ class Playlist_Manager:
 
     def rename_playlist(self,old_playlist_name:str,new_playlist_name:str)-> None:
         """
-           Renames a playlist if exists. Calls _playlist_exists to validate whether the playlist exists or not.
+           Renames a playlist if it exists and the new name is not already in use
+           Calls _playlist_exists to validate whether the playlist exists or not
            Validates inputs using _validate_string_arguments()
 
            Args:
-                old_playlist_name: Playlist's name to change (str).
-                new_playlist_name: New playlist name (str).
+                old_playlist_name: Current name of the playlist to rename (str)
+                new_playlist_name: New name to assign to the playlist  (str)
            
-          Returns:
-                    None. Just prints a success message
+           Returns:
+                None
           
-          Raises:
-                    InvalidTypeArgumentException: If old_playlist_name/new_playlist_name is not a string.
+           Raises:
+                InvalidTypeArgumentException: If old_playlist_name or new_playlist_name is not a string.
                        
-                    EmptyArgumentException: If old_playlist_name/new_playlist_name is empty
+                EmptyArgumentException: If old_playlist_name or new_playlist_name is None or empty.
                        
-                    ArgumentContainsWhiteSpacesException: if old_playlist_name/new_playlist_name contains whitespaces
+                ArgumentContainsWhiteSpacesException: If old_playlist_name or new_playlist_name contains leading or trailing whitespaces.
 
-                    PlaylistNotFoundException: If playlist does not exist                    
+                PlaylistNotFoundException: If old_playlist_name does not exist.
+
+                DuplicatePlaylistException: If new_playlist_name is already used by another playlist.                  
                  
         
         """
@@ -187,8 +198,14 @@ class Playlist_Manager:
         self._validate_string_arguments(old_playlist_name,new_playlist_name)
 
         #validate first that playlist actually exists
-        if self._playlist_exists(old_playlist_name) == False:
+        if not self._playlist_exists(old_playlist_name):
             raise PlaylistNotFoundException(f'{old_playlist_name} does not exist')
+
+        #validate that not another playlist with the same name exists
+        for playlist_name in self.playlists:
+            if playlist_name == new_playlist_name and playlist_name != old_playlist_name:
+                raise DuplicatePlaylistException(f'{new_playlist_name} is currently used by another playlist')
+                
 
         #remove the old playlist name since it's a key
         playlist = self.playlists.pop(old_playlist_name)
@@ -230,11 +247,16 @@ class Playlist_Manager:
         self._validate_string_arguments(playlist_name)
 
         #validate first the playlist actually exists
-        if self._playlist_exists(playlist_name) == False:
+        if not self._playlist_exists(playlist_name):
             raise PlaylistNotFoundException(f'{playlist_name} does not exist')
 
+        
         #delete the whole key-value pair from the dict
         playlist = self.playlists.pop(playlist_name)
+
+        #remove songs only if playlist contains atleast one song.
+        if playlist.count_songs() == 0:
+                    raise EmptyPlaylistException(f'{playlist_name} has no songs')
 
         #remove all songs
         playlist.remove_all_songs(playlist_name)  
@@ -264,8 +286,8 @@ class Playlist_Manager:
             print("There's only one playlists available. Nothing to sort")
             return
         elif len(self.playlists) == 0:
-            print("There aren't any playlists to sort.")
-            return
+            raise PlaylistNotFoundException("There aren't any playlists to sort.")
+            
 
         #if we reach here it means there's more than 1 playlists.
         #sorting using .lower() since Capital letters have shorter ASCII code than the lowercases.
@@ -274,7 +296,7 @@ class Playlist_Manager:
         return self.playlists
 
 
-    def find_duplicate_songs(self)->Optional[dict[Playlist,str]]:
+    def find_duplicate_songs(self)->Optional[dict[str,list[str]]]:
         """
             Finds duplicates in one ore more playlists. Looks up if there are playlists.
             If atleast one playlist found it returns the duplicates.
@@ -312,6 +334,8 @@ class Playlist_Manager:
             for k,v in duplicates.items():
                 formated_playlists = ", ".join(set(v))
                 print(f'The song {k} is duplicated in Playlists: {formated_playlists}')
+
+        return duplicates
 
         
 
