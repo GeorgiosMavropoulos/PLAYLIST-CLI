@@ -317,9 +317,29 @@ class Playlist_Manager:
 
 
 
-    def display_all_playlists()->list[Playlist]:
+    def display_all_playlists(self)->str:
         """
+           Displays all playlists in string format.
+           Raises an exception if no playlists exist to inform users.
+
+           Returns:
+                   Playlists: all playlits in string format (str)
+
+           Raises:
+                   PlaylistNotFoundException: If no playlist exists
+                    
+
          
         
         """
+
+        if len(self.playlists) == 0:
+                    raise PlaylistNotFoundException('Currently there are not any playlists to lookup.')
+
+       
+        #loop through the dictionary, and display the playlists          
+        playlists = "\n\n".join(str(v) for v in self.playlists.values())
+
+        return playlists
+
 
