@@ -3,7 +3,7 @@
    find duplicates, and through playlist object it calls all playlist's method
 
 """
-from exceptions.playlist_exceptions import PlaylistNotFoundException
+from exceptions.playlist_exceptions import (PlaylistNotFoundException,DuplicatePlaylistException)
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
@@ -12,11 +12,9 @@ from exceptions.argument_exceptions import (
 from typing import Optional
 from playlist.playlist import Playlist
 class Playlist_Manager:
-    def __init__(self,playlist:Playlist):
+    def __init__(self):
 
-        #validate input playlist is a valid object from playlist class
-        self._validate_objects(playlist)
-        
+           
         self.playlists: dict[str, Playlist] = {}
 
 
@@ -89,15 +87,18 @@ class Playlist_Manager:
         #validate input playlist is a valid object from playlist class
         self._validate_objects(playlist)
 
-        if self.search_playlist(self.playlists.get(playlist_name)) is None:
+        #forbid duplicate playlists since it's only one user and it will confuse the system if 2 same playlists will be displayed.
+        #in the future when more users will be allowed I change it to allow more playlists in the system with the same name if
+        #playlist does not belong to the same user
+        if self._playlist_exists(playlist.playlist_name) == False:
 
             #add playlist to the dictionary
             self.playlists[playlist.playlist_name] = playlist
         else:
-            raise 
+            raise DuplicatePlaylistException(f'{playlist.playlist_name} already exists')
 
 
-    def get_playlist(self,playlist_name:str)->Optional[Playlist] | None:
+    def get_playlist(self,playlist_name:str)->Optional[Playlist]:
         """
             Retrieves a playlist if playlist exists. Uses _playlist_exists to lookup based on playlist's name.
 
@@ -115,7 +116,9 @@ class Playlist_Manager:
                      
                      EmptyArgumentException: If any input is empty
                      
-                     ArgumentContainsWhiteSpacesException: if any argument contains whitespaces                   
+                     ArgumentContainsWhiteSpacesException: If any argument contains whitespaces     
+
+                     PlaylistNotFoundException: If playlist does not exist              
         
         """
         
@@ -153,9 +156,52 @@ class Playlist_Manager:
         #validate that playlist_name is a valid string
         self._validate_string_arguments(playlist_name)
 
-        if playlist_name in self.playlists:
-            return True
-        return False
+        return playlist_name in self.playlists
+           
 
-    
+
+    def rename_playlist(self,old_playlist_name:str,new_playlist_name:str)-> None:
+        """
+           Renames a playlist if exists. Calls _playlist_exists to validate whether the playlist exists or not.
+           Validates inputs using _validate_string_arguments()
+
+           Args:
+                old_playlist_name: Playlist's name to change (str).
+                new_playlist_name: New playlist name (str).
+           
+          Returns:
+                    None. Just prints a success message
+          
+          Raises:
+                    InvalidTypeArgumentException: If old_playlist_name/new_playlist_name is not a string.
+                       
+                    EmptyArgumentException: If old_playlist_name/new_playlist_name is empty
+                       
+                    ArgumentContainsWhiteSpacesException: if old_playlist_name/new_playlist_name contains whitespaces
+
+                    PlaylistNotFoundException: If playlist does not exist                    
+                 
+        
+        """
+        #validate that old_playlist_name/new_playlist_name is a valid string
+        self._validate_string_arguments(old_playlist_name,new_playlist_name)
+
+        #validate first that playlist actually exists
+        if self._playlist_exists(old_playlist_name) == False:
+            raise PlaylistNotFoundException(f'{old_playlist_name} does not exist')
+
+        #remove the old playlist name since it's a key
+        playlist = self.playlists.pop(old_playlist_name)
+        #add the new key
+        playlist.playlist_name = new_playlist_name
+
+        #update the dictionary
+        self.playlists[new_playlist_name] = playlist
+
+
+
+        
+
+
+
 
