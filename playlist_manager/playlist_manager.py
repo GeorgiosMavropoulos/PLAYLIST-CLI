@@ -197,11 +197,55 @@ class Playlist_Manager:
 
         #update the dictionary
         self.playlists[new_playlist_name] = playlist
+        print(f"Playlist's name changed to: {new_playlist_name}")
 
 
 
+    def delete_playlist(self,playlist_name:str)->None:
+        """
+           Deletes a selected playlist. Validates if playlist exists using _playlist_exists().
+           Validates against falsed input argument using _validate_string_arguments().
+           Calls remove_all_songs from Playlist class to remove all songs too.
+
+           Args:
+                playlist_name: Given playlist to delete (str)
+
+           Returns:
+                    None
+
+           Raises:
+
+                 InvalidTypeArgumentException: If old_playlist_name/new_playlist_name is not a string.
+                                        
+                 EmptyArgumentException: If old_playlist_name/new_playlist_name is empty
+                                        
+                 ArgumentContainsWhiteSpacesException: if old_playlist_name/new_playlist_name contains whitespaces
+                 
+                 PlaylistNotFoundException: If playlist does not exist 
+                  
+        
+        """
+
+        #validate that playlist_name is a valid string
+        self._validate_string_arguments(playlist_name)
+
+        #validate first the playlist actually exists
+        if self._playlist_exists(playlist_name) == False:
+            raise PlaylistNotFoundException(f'{playlist_name} does not exist')
+
+        #delete the whole key-value pair from the dict
+        playlist = self.playlists.pop(playlist_name)
+
+        #remove all songs
+        playlist.remove_all_songs(playlist_name)  
+        
+
+        print(f'Playlist: {playlist_name} deleted with all its songs')
         
 
 
 
+
+
+        
 
