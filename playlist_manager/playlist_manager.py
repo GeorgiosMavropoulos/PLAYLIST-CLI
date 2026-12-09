@@ -241,11 +241,43 @@ class Playlist_Manager:
         
 
         print(f'Playlist: {playlist_name} deleted with all its songs')
+
+
+    def sort_playlists_ascendingly(self)->Optional[dict[str,Playlist]]:
+        """
+            Sorts all playlists if they exist and they are more than one.
+
+            Args:
+                   None
+
+            Returns:
+                    sorted_dict : The playlist sorted or None if number of playlists is < 1 or 0
+
+            Raises:
+                     PlaylistNotFoundException: If no playlists exists
         
+        """
+
+        #validate whether any playlist exists
+        #return an error message if there's only one playlists, since there's no need to sort a unique playlist
+        if len(self.playlists) == 1:
+            print("There's only one playlists available. Nothing to sort")
+            return
+        elif len(self.playlists) == 0:
+            print("There aren't any playlists to sort.")
+            return
+
+        #if we reach here it means there's more than 1 playlists.
+        #sorting using .lower() since Capital letters have shorter ASCII code than the lowercases.
+        self.playlists = dict(sorted(self.playlists.items(), key=lambda item: item[0].lower()))       
+
+        return self.playlists
 
 
 
-
-
+    def display_all_playlists()->list[Playlist]:
+        """
+         
         
-
+        """
+        
