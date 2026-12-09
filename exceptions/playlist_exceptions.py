@@ -3,3 +3,6 @@ class PlaylistNotFoundException(Exception):
 
 class DuplicatePlaylistException(Exception):
     pass
+
+class EmptyPlaylistException(Exception):
+    pass
