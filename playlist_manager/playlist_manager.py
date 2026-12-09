@@ -274,10 +274,52 @@ class Playlist_Manager:
         return self.playlists
 
 
+    def find_duplicate_songs(self)->Optional[dict[Playlist,str]]:
+        """
+            Finds duplicates in one ore more playlists. Looks up if there are playlists.
+            If atleast one playlist found it returns the duplicates.
+            Creates a new dictionary and converts values to keys.
+            Then searches for duplicate keys.
+            If found returns a new dictionary with the duplicate songs.
+
+            Returns:
+                    A dictionary with duplicates or None
+
+            Raises:
+                    PlaylistNotFoundException: If no playlist exists
+        """
+        if len(self.playlists) == 0:
+            raise PlaylistNotFoundException('Currently there are not any playlists to lookup.')
+
+        #create an empty dict to add the songs
+        songs = {}
+
+        for k,v in self.playlists.items():
+            for i in v.songs:
+                #append the songs into the dict
+                #convert the songs in lowercase form      
+                songs.setdefault(i.song_name.lower(),[]).append(v.playlist_name)
+
+        
+        #now performing a lookup operation inside the dictionary
+        duplicates = {key:values for key, values in songs.items() if len(values) > 1}
+
+        #inform user if no duplicates found
+        if len(duplicates) == 0:
+            print('No duplicates found')
+        else:
+            #loop through the new dict to display the playlist-song pair in string
+            for k,v in duplicates.items():
+                formated_playlists = ", ".join(set(v))
+                print(f'The song {k} is duplicated in Playlists: {formated_playlists}')
+
+        
+
+
 
     def display_all_playlists()->list[Playlist]:
         """
          
         
         """
-        
+
