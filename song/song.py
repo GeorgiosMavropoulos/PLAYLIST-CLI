@@ -1,5 +1,5 @@
 """
-        Song module.
+      
 
         This module defines the Song class, which represents a music track with its
         metadata, input validation, and unique identifier generation.
@@ -86,7 +86,7 @@ class Song:
                """
     
                for arg in args:
-                      if arg is None or arg is "":
+                      if arg is None or arg == "":
                               raise EmptyArgumentException(f"You have to input {arg}.")
     
                       if not isinstance(arg, str):

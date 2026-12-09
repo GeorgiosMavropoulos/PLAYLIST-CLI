@@ -47,6 +47,10 @@ class Playlist:
 
                 InvalidTypeArgumentException: If an argument is not a string.
 
+
+
+                InvalidTypeArgumentException: If an argument is not a string.
+
                 ArgumentContainsWhiteSpacesException: If an argument has leading or trailing whitespace.
                 
                 ValueError: If the date is invalid or represents a future date.
@@ -193,6 +197,9 @@ class Playlist:
                   
            raise SongNotFoundException(f'{song} does not exist')
 
+                  else:
+                         raise SongNotFoundException(f'{song} does not exist')
+
     def remove_all_songs(self,playlist_name: str)-> None:
            """
               Removes all songs from the given playlist
@@ -262,6 +269,9 @@ class Playlist:
                
             raise SongNotFoundException(f'{song} does not exist')
 
+                else:
+                        raise SongNotFoundException(f'{song} does not exist')
+
 
 
     def sort_songs_by_name_ascendingly(self,playlist_name:str)-> list[Song]:
@@ -330,6 +340,7 @@ class Playlist:
 
 
                            
+                        
                         
                  
 
