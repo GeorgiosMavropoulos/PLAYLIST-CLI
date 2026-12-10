@@ -41,6 +41,11 @@ class LoginMenu:
         
         
         """
+        ##protect the constructor from irrelevant object initialization.
+        if not isinstance(authentication, Authentication):
+                        raise InvalidTypeArgumentException(
+                            f"Invalid type: expected {Authentication.__name__}, got {type(authentication).__name__}."
+                        )
         self.authenticate = authentication   
         #ANSI codes for colourfull CLI
         self.CYAN = "\033[96m"
