@@ -34,9 +34,20 @@ class MainMenu:
       subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
 
 
-    def display_main_menu(self)->None:
+    def display_main_menu(self)->int:
         """
-            Display Main Menu.
+            Display Main Menu. Requests user to choose options between 0-12.
+            It returns input_choicein order to be used for the routing menu in main entry point.
+            It validates that input_choiceis a valid integer between 0-12. Through a while loop it prompts
+            users to insert the correct input if they fail.
+
+            Args: 
+                  None
+
+            Returns:
+                    input_choice: User's menu choice (int).
+
+            
 
         """
         
@@ -75,10 +86,8 @@ class MainMenu:
            
               
         
-          print('Ok!')
+        return input_choice
           
 
 
 
-main_menu = MainMenu()
-main_menu.display_main_menu()
