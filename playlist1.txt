@@ -1,0 +1,13 @@
+Playlist_Name: Summer
+
+Creation_Date: 2026-09-11
+ 
+Song_Name: Hotel California
+
+Singer: Eagles
+
+Genre: Rock
+
+Duration: 180
+
+Release_Time: 1990
