@@ -14,7 +14,7 @@ class File:
     filename: str = ''
     def __init__(self):
 
-        self.p_manager = Playlist_Manager()
+        self.filename = self.filename
 
 
 
@@ -79,14 +79,16 @@ class File:
 
         return True
 
-    def load_playlist(self,filename:str)->str:
+    def load_playlist(self,filename:str)->list[str]:
           """
                  Reads the given filename and loads the playlist be reading the file if file exists
                  Calls validate_filename_argument() to validate filename input argument
-                 Calls _file_exists() to validate whther file exists or not
+                 Calls _file_exists() to validate whether file exists or not. It returns a list
+                 with playlist's details which I will save them outside of the class in a playlist object 
+                 and later into playlist_manager's add playlist
 
                  Returns:
-                          PLAYLIST object
+                          list[str]: the list with playlist's details.
 
                  Raises:
                 
@@ -107,13 +109,17 @@ class File:
           #search if file exists
           self._file_exists(filename)
 
-          #read file if exists
-
+          #read file if exists          
+          playlist = []
           try:
                with open(filename, 'r',encoding="utf-8") as file:
                      read = file.readlines()
-                     print(read)
+                     for line in read:
+                           #read each line separately and exclude the empty lines
+                           if line.strip():
+                              playlist.append(line.strip())
 
+               return playlist
           except (IOError) as e: 
                 raise IOError(f'Error cannot load the file: {e}')
 
@@ -155,12 +161,7 @@ class File:
                 raise IOError(f'Error, cannot write the data: {e}')
 
 
-    def load_playlist(self,filename:str)->None:
-          """   
-              Reads Playlist's details from the given file and calls playlist_manager to load it in memory.
-
-          
-          """
+  
 
 
     def delete_file(self,filename:str)->None:
