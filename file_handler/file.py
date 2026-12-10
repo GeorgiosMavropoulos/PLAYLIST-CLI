@@ -205,7 +205,14 @@ class File:
                 print('File deleted!')
 
           except IOError as e:
-                raise IOError(f'Error, cannot delete the file')          
+                raise IOError(f'Error, cannot delete the file')       
+
+
+
+
+file = File()
+
+print(file.load_playlist('playlist1.txt'))
 
 
 
