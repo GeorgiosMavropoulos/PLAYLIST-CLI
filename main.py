@@ -36,8 +36,8 @@ class SunderfyApp:
                     print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
                     break
 
-                elif int(user_choice) == 2:
-                    """If user choice is 2 call the file handler to allow a user upload a playlist"""
+                elif int(user_choice) == 1:
+                    """If user choice is 1 call the file handler to allow a user upload a playlist"""
 
                 
 
