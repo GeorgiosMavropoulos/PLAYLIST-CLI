@@ -2,12 +2,24 @@
   Main Menu Module.
 
 """
-from playlist_manager.playlist_manager import Playlist_Manager
+
 import os
-import time
+from playlist.playlist import Playlist
+from song.song import Song
+
+from exceptions.argument_exceptions import InvalidTypeArgumentException
+from playlist_manager.playlist_manager import Playlist_Manager
+from file_handler.file import File
 import subprocess
 class MainMenu:
-    def __init__(self):
+    def __init__(self,file:File,playlist_manager:Playlist_Manager):
+        
+        
+        #validate that file and playlist_manager inputs are valid objects
+        self._validate_objects(File, file)
+        self._validate_objects(Playlist_Manager, playlist_manager)
+        self.playlist_manager= Playlist_Manager()
+        self.file = File()
         
         #ANSI codes for colourfull CLI
         self.CYAN = "\033[96m"
@@ -27,6 +39,26 @@ class MainMenu:
                 |____/ \___/|_| \_|____/|_____|_| \_\_|     |_|  
         {self.RESET}"""
 
+
+    def _validate_objects(self, expected_type: type, *args) -> None:
+            """
+                Validates a dynamic number of arguments to ensure none is None
+                and all are instances of the expected class type.
+    
+                Args:
+                    expected_type (type): The class type expected (e.g., Playlist, Song).
+                    *args: One or more objects to validate.
+    
+                Raises:
+                    
+                    InvalidTypeArgumentException: If any argument is not an instance of expected_type.
+            """
+            for obj in args:
+                
+                if not isinstance(obj, expected_type):
+                    raise InvalidTypeArgumentException(
+                        f"Invalid type: expected {expected_type.__name__}, got {type(obj).__name__}.")
+
     def clear_console(self):
       """Clears console when it's called"""
       subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
@@ -43,12 +75,11 @@ class MainMenu:
                   None
 
             Returns:
-                    None).
+                    None.
 
             
 
-        """
-        
+        """       
 
         print(f"{self.MAGENTA}===================================================={self.RESET}")
         print(self.logo)
@@ -84,6 +115,59 @@ class MainMenu:
 
 
         return input_choice
+
+
+    def load_playlist_action(self,filename:str)->Playlist:
+       """
+          Calls file's handler's method to read the playlist from a given file and store it
+          as a dictionary using Playlist_Manager method. First I create a playlist object, add the songs
+          then I call add_playlist() from Playlist_Manager to save the playlist on memory.
+
+          Args:
+                filename: Given's file name to pass as an argument to file_handler.load_playlist().
+          
+          Returns:
+                   Playlist: Playlist object
+
+          Raises:
+                  FileDoesNotExistException: If given file does not exist
+
+                  FileDoesNotExistException if file does not exist
+                  
+                  EmptyArgumentException if argument is None  or it's: "" 
+                                                           
+                  InvalidTypeArgumentException if variable type is not string
+                                                           
+                  ArgumentContainsWhiteSpacesException if input contains whitespaces          
+     
+       """
+
+       ########CREATE A LIST AND READ SONGS AND PLAYLIST'S INFO FROM THE LIST. AVOID DICTIONARY
+       """
+       #validate that filename is a valid string     
+       #validate that file exists and has a valid suffix
+       #file class validates inside its methods, but I add an extra layer of safety
+       self.file.validate_filename_argument(filename)
+       self.file._file_exists(filename)
+
+       playlist = self.file.load_playlist(filename) #load the playlist
+       
+       #convert playlist to a dict
+       playlist_dictionary =  {item.split(':')[0].lower().strip(): item.split(':')[1].lower().strip() for item in playlist}
+
+       #get the playlist_name key:value pair and creation_date key:value pair and keep the songs separately
+       playlist_metadata = {"playlist_name","creation_date"}
+
+       #get only the songs from playlist_dictionary
+       songs_only = {k: v for k, v in playlist_dictionary.items() if k not in playlist_metadata}
+
+       #get the songs and create a song object to store them
+       for i,k in songs_only:
+           song = Song(song_name=k[0],singer_name=k[1],duration=k[3],release_time=k[4])
+           """
+
+    
+    
            
               
         
