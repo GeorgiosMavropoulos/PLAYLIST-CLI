@@ -3,13 +3,14 @@
 
 """
 import os
-from exceptions.file_exceptions import FileDoesNotExistException
+from pathlib import Path
+from exceptions.file_exceptions import FileDoesNotExistException,InvalidFileTypeException
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
-from playlist_manager.playlist_manager import Playlist_Manager
+
 class File:
     filename: str = ''
     def __init__(self):
@@ -35,7 +36,11 @@ class File:
                     
                       ArgumentContainsWhiteSpacesException if input contains whitespaces
 
+                      InvalidFileTypeException if file's suffix isn't .txt
+
         """
+        ##allowed file's extensions
+        allowed_suffixes = {".txt", ".csv", ".md", ".json"}
 
         if filename is None or filename == '':
                 raise EmptyArgumentException(f'{filename} cannot be empty')
@@ -46,11 +51,15 @@ class File:
         if any(char.isspace() for char in filename) or filename.isspace(): 
                 raise ArgumentContainsWhiteSpacesException(f'{filename} cannot contain whitespaces')
 
+        if not Path(filename).suffix.lower() in allowed_suffixes:
+              raise InvalidFileTypeException('Please provide a valid file extension (.txt,.csv,.md,.json).')
+
         
     def _file_exists(self,filename:str)->bool:
         """
            Validates whether the requested file exists or not
            Calls validate_filename_argument() to validate input argument
+           Accepts only txt files
         
            Args:
                 filename: filepath (str)
