@@ -34,18 +34,18 @@ class MainMenu:
       subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
 
 
-    def display_main_menu(self)->int:
+    def display_main_menu(self)->None:
         """
             Display Main Menu. Requests user to choose options between 0-12.
             It returns input_choicein order to be used for the routing menu in main entry point.
-            It validates that input_choiceis a valid integer between 0-12. Through a while loop it prompts
+            It validates that input_choice is a valid integer between 0-12. Through a while loop it prompts
             users to insert the correct input if they fail.
 
             Args: 
                   None
 
             Returns:
-                    input_choice: User's menu choice (int).
+                    None).
 
             
 
@@ -78,15 +78,21 @@ class MainMenu:
 
         #validate that input choice will be a valid integer
         while True:
-          if not input_choice.isdigit() or int(input_choice) not in range(0, 12):
+          if not input_choice.isdigit() or int(input_choice) not in range(0, 13):
             print("Invalid option. Please enter a number between 0 and 11.")
             input_choice = input('Choose an option: ')
           else:
              break         
+
+
+        return input_choice
            
               
         
-        return input_choice
+        
+
+
+    
           
 
 
