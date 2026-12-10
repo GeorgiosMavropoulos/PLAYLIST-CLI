@@ -210,9 +210,4 @@ class File:
 
 
 
-file = File()
-
-print(file.load_playlist('playlist1.txt'))
-
-
 
