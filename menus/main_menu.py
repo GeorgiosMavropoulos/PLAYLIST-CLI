@@ -8,9 +8,7 @@ import time
 import subprocess
 class MainMenu:
     def __init__(self):
-        self.p_manager = Playlist_Manager()
-
-
+        
         #ANSI codes for colourfull CLI
         self.CYAN = "\033[96m"
         self.GREEN = "\033[92m"
