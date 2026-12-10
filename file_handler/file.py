@@ -9,11 +9,12 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from playlist_manager.playlist_manager import Playlist_Manager
 class File:
     filename: str = ''
     def __init__(self):
 
-        pass
+        self.p_manager = Playlist_Manager()
 
 
 
@@ -152,6 +153,14 @@ class File:
                       print("Saved here:", os.path.abspath(filename))
           except IOError as e:
                 raise IOError(f'Error, cannot write the data: {e}')
+
+
+    def load_playlist(self,filename:str)->None:
+          """   
+              Reads Playlist's details from the given file and calls playlist_manager to load it in memory.
+
+          
+          """
 
 
     def delete_file(self,filename:str)->None:
