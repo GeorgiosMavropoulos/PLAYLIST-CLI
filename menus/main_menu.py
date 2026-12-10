@@ -1,0 +1,84 @@
+"""
+  Main Menu Module.
+
+"""
+from playlist_manager.playlist_manager import Playlist_Manager
+import os
+import time
+import subprocess
+class MainMenu:
+    def __init__(self):
+        self.p_manager = Playlist_Manager()
+
+
+        #ANSI codes for colourfull CLI
+        self.CYAN = "\033[96m"
+        self.GREEN = "\033[92m"
+        self.RED = "\033[91m"
+        self.MAGENTA = "\033[95m"
+        self.BOLD = "\033[1m"
+        self.RESET = "\033[0m"
+        
+        #APP's logo
+        self.logo = f"""{self.CYAN}{self.BOLD}
+                ____  _   _ _   _ ____  _____ ____  _______   __
+                / ___|| | | | \ | |  _ \| ____|  _ \|  ___\ \ / /
+                \___ \| | | |  \| | | | |  _| | |_) | |_   \ V / 
+                ___) | |_| | |\  | |_| | |___|  _ <|  _|   | |  
+        
+                |____/ \___/|_| \_|____/|_____|_| \_\_|     |_|  
+        {self.RESET}"""
+
+    def clear_console(self):
+      """Clears console when it's called"""
+      subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
+
+
+    def display_main_menu(self)->None:
+        """
+            Display Main Menu.
+
+        """
+        
+
+        print(f"{self.MAGENTA}===================================================={self.RESET}")
+        print(self.logo)
+        print(f"{self.BOLD}  WELCOME TO SUNDERFY. LISTEN NON-STOP TO YOUR FAVORITE SONGS{self.RESET}")
+        print(f"{self.MAGENTA}====================================================\n{self.RESET}")
+
+
+        #print menu options
+        print(f"{self.MAGENTA}===================================================={self.RESET}")
+        print("  Option 1.  Load playlist from a file") 
+        print("  Option 2.  Add a song to a playlist")
+        print("  Option 3.  Change song details in a playlist")
+        print("  Option 4.  Rename a playlist")
+        print("  Option 5.  Remove a playlist including all songs")
+        print("  Option 6.  Remove a song from a playlist")
+        print("  Option 7.  Identify duplicate songs across playlists")
+        print("  Option 8.  Sort playlists by name (ascending)")
+        print("  Option 9.  Sort songs in each playlist by name (ascending)")
+        print("  Option 10. Shuffle stored songs in each playlist")
+        print("  Option 11. Display all playlists")
+        print("  Option 12. Export playlists to a text file")
+        print("  Option 0.  Logout / Exit")
+        print(f"{self.MAGENTA}====================================================\n{self.RESET}")
+        input_choice = input('Choose an option: ')
+
+        #validate that input choice will be a valid integer
+        while True:
+          if not input_choice.isdigit() or int(input_choice) not in range(0, 12):
+            print("Invalid option. Please enter a number between 0 and 11.")
+            input_choice = input('Choose an option: ')
+          else:
+             break         
+           
+              
+        
+          print('Ok!')
+          
+
+
+
+main_menu = MainMenu()
+main_menu.display_main_menu()
