@@ -65,6 +65,21 @@ class TestPlaylistManager:
         assert manager.playlists == {}
         assert isinstance(manager.playlists, dict)
 
+    @pytest.mark.parametrize(
+    "invalid_file",
+    [
+        None,
+        "playlist.txt",
+        123,
+        [],
+        Playlist("Test", "2026-01-01"),
+    ],
+)
+    def test_init_invalid_file_type(self, invalid_file):
+        """Test that Playlist_Manager raises InvalidTypeArgumentException when file is not a File instance."""
+        with pytest.raises(InvalidTypeArgumentException):
+            Playlist_Manager(invalid_file)
+
     def test_init_independence(self):
         """Test that multiple Playlist_Manager instances have independent playlists dictionaries."""
         m1 = Playlist_Manager(File())
@@ -289,18 +304,21 @@ class TestPlaylistManager:
 
     #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
-        "invalid_name",
-        [
-            None,
-            "",
-            " Workout ",
-            789,
-        ],
-    )
-    def test_delete_playlist_validation_failures(self, sample_manager, invalid_name):
-        """Test that delete_playlist rejects invalid argument types and formats with appropriate exceptions."""
-        with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+    "invalid_name, expected_exception",
+    [
+        (None, EmptyArgumentException),
+        ("", EmptyArgumentException),
+        (" Workout ", ArgumentContainsWhiteSpacesException),
+        (789, InvalidTypeArgumentException),
+    ],
+)
+    def test_delete_playlist_validation_failures(
+        self, sample_manager, invalid_name, expected_exception
+    ):
+        """Test that delete_playlist rejects each invalid input with its exact expected exception."""
+        with pytest.raises(expected_exception):
             sample_manager.delete_playlist(invalid_name)
+
 
     def test_sort_playlists_ascendingly_success(self):
         """Test that sort_playlists_ascendingly sorts multiple playlists alphabetically in a case-insensitive manner."""
