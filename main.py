@@ -8,9 +8,14 @@
    4. run program: py -m main or py main.py
 """
 
+
+
 from authentication.authentication import Authentication
 from menus.login_menu import LoginMenu
 from menus.main_menu import MainMenu
+from file_handler.file import File
+from playlist_manager.playlist_manager import Playlist_Manager
+from menus.menu_router import MenuRouter
 
 class SunderfyApp:
     """Main application controller that holds shared state across menus."""
@@ -20,25 +25,21 @@ class SunderfyApp:
         # initialize the objects
         self.authentication = Authentication()
         self.login_menu = LoginMenu(self.authentication)
-        self.main_menu = MainMenu()
+        self.file = File()
+        self.playlist_manager = Playlist_Manager()
+        self.main_menu = MainMenu(self.file,self.playlist_manager)
+
+        self.router  = MenuRouter(self.main_menu,self.playlist_manager,self.file)
 
         # run the login menu
         self.login_menu.display_login()
 
         #run main menu
         if self.authentication.user.is_logged_in:
-            while True:
-                #display the main menu
-                user_choice = self.main_menu.display_main_menu()
+            while True:                            
 
-                #routing
-                if int(user_choice) == 0:
-                    print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
-                    break
-
-                elif int(user_choice) == 1:
-                    """If user choice is 1 call the file handler to allow a user upload a playlist"""
-
+                #call run from MenuRouter to display the main menu and handle menu logic
+                self.router.run()
                 
 
 

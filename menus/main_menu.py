@@ -64,7 +64,7 @@ class MainMenu:
       subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
 
 
-    def display_main_menu(self)->None:
+    def display_main_menu(self)->int:
         """
             Display Main Menu. Requests user to choose options between 0-12.
             It returns input_choicein order to be used for the routing menu in main entry point.
@@ -75,7 +75,7 @@ class MainMenu:
                   None
 
             Returns:
-                    None.
+                    input_choice: user's menu choice (int).
 
             
 
@@ -108,7 +108,7 @@ class MainMenu:
         #validate that input choice will be a valid integer
         while True:
           if not input_choice.isdigit() or int(input_choice) not in range(0, 13):
-            print("Invalid option. Please enter a number between 0 and 11.")
+            print("Invalid option. Please enter a number between 0 and 12.")
             input_choice = input('Choose an option: ')
           else:
              break         
@@ -237,6 +237,10 @@ class MainMenu:
         #ensure the file was not empty or missing playlist definitions
         if playlist_object is None:
             raise ValueError('Invalid file format: no valid playlist data found.')
+
+
+
+    
 
 
     
