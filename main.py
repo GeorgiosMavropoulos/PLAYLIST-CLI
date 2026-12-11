@@ -27,7 +27,7 @@ class SunderfyApp:
         self.login_menu = LoginMenu(self.authentication)
         self.file = File()
         self.playlist_manager = Playlist_Manager()
-        self.main_menu = MainMenu(self.file,self.playlist_manager)
+        self.main_menu = MainMenu()
 
         self.router  = MenuRouter(self.main_menu,self.playlist_manager,self.file)
 
