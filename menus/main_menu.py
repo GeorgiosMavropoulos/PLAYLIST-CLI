@@ -238,6 +238,96 @@ class MainMenu:
         if playlist_object is None:
             raise ValueError('Invalid file format: no valid playlist data found.')
 
+    def load_playlist_action(self,filename:str)->Playlist:
+       """
+          Calls file's handler's method to read the playlist from a given file and store it
+          as a dictionary using Playlist_Manager method. First I create a playlist object, add the songs
+          then I call add_playlist() from Playlist_Manager to save the playlist on memory.
+
+          Args:
+                filename: Given's file name to pass as an argument to file_handler.load_playlist().
+          
+          Returns:
+                   Playlist: Playlist object
+
+          Raises:
+                  FileDoesNotExistException: If given file does not exist
+
+                  FileDoesNotExistException if file does not exist
+                  
+                  EmptyArgumentException if argument is None  or it's: "" 
+                                                           
+                  InvalidTypeArgumentException if variable type is not string
+                                                           
+                  ArgumentContainsWhiteSpacesException if input contains whitespaces          
+     
+       """
+     
+       #validate that filename is a valid string     
+       #validate that file exists and has a valid suffix
+       #file class validates inside its methods, but I add an extra layer of safety
+       self.file.validate_filename_argument(filename)
+       self.file._file_exists(filename)
+
+       playlist = self.file.load_playlist(filename) #load the playlist
+       
+
+       #loop through the playlist a
+       for i in playlist:
+           #remove the whitespaces
+           line = i.strip()            
+
+           #remove empty lines
+           if not line:
+               continue
+           
+           #skip this line if does not contain ':'
+           if not ':' in line:
+            continue
+           
+           #split the line at the first colon into clean key and value strings
+           key, value = [part.strip() for part in line.split(':', 1)]
+
+           #extract playlist metadata and initialize the Playlist object
+           if key.lower().startswith('playlist'):
+              
+              playlist_name  = value
+
+           if key.lower().startswith('creation_date'):
+               
+               #create a playlist's object
+               playlist_object = Playlist(playlist_name=playlist_name,creation_date=value)                  
+               
+               #add the playlist to the playlist_manager
+               self.playlist_manager.add_playlist(playlist_object)                                 
+
+           #extract song metadata fields one by one
+           if key.lower().startswith('song_name'):
+              
+               song_name = value
+           elif key.lower().startswith('singer'):
+               print(value)
+               singer_name = value
+
+           elif key.lower().startswith('genre'):
+              
+               genre = value
+           elif key.lower().startswith('duration'):
+               
+               duration = int(value)
+
+           elif key.lower().startswith('release_time'):
+               
+               release_time = value
+ 
+               #on the final song attribute, 
+               # instantiate the Song object
+               song_obj = Song(song_name=song_name,singer_name=singer_name,genre=genre,duration=duration,release_time=release_time)
+
+               #add the song to the current playlist
+               playlist_object.add_song(song_obj)
+
+
 
     
     
