@@ -190,8 +190,8 @@ class Playlist:
            for song in self.songs:
                   if song.song_name == song:
                          return song
-                  else:
-                         raise SongNotFoundException(f'{song} does not exist')
+                  
+           raise SongNotFoundException(f'{song} does not exist')
 
     def remove_all_songs(self,playlist_name: str)-> None:
            """
@@ -259,8 +259,8 @@ class Playlist:
                     self.songs.remove(song)
                     print(f'{song } has been deleted!')
                     return
-                else:
-                        raise SongNotFoundException(f'{song} does not exist')
+               
+            raise SongNotFoundException(f'{song} does not exist')
 
 
 
@@ -275,7 +275,6 @@ class Playlist:
                
                Raises:
                        SongNotFoundException: If no song found
-
 
             
         """
@@ -329,7 +328,7 @@ class Playlist:
                    
 
 
-                        
+                           
                         
                  
 

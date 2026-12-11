@@ -5,8 +5,7 @@
     It prompts the user for credentials, delegates validation to an injected Authentication
     instance, and updates the menu's login state based on the authentication outcome.
 
-    Classes:
-        LoginMenu: Renders the CLI welcome banner and manages the interactive login loop.
+
     """
 from authentication.authentication import Authentication
 import pwinput #import this to hide login
