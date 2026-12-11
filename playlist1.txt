@@ -10,4 +10,19 @@ Genre: Rock
 
 Duration: 180
 
-Release_Time: 1990
+Release_Time: 1990-01-10
+
+
+Playlist_Name: Classic
+
+Creation_Date: 2026-09-11
+ 
+Song_Name: Test
+
+Singer: Eagles
+
+Genre: Classic
+
+Duration: 180
+
+Release_Time: 1990-10-11
