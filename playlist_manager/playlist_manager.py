@@ -22,10 +22,12 @@ class Playlist_Manager:
             playlists (dict[str, Playlist]): A dictionary mapping unique playlist names
                 to their corresponding Playlist instances.
     """
-    def __init__(self):
+    def __init__(self,file:File):
         """ Initializes an empty Playlist_Manager instance with no stored playlists"""
-           
+
+        self.file = file
         self.playlists: dict[str, Playlist] = {}
+        
 
 
     def _validate_objects(self, expected_type: type, *args) -> None:
@@ -120,7 +122,7 @@ class Playlist_Manager:
    
                Iterates sequentially through the provided lines, splitting each non-empty line
                into a key-value pair at the first colon (`:`). Instantiates `Playlist` objects
-               upon reading playlist headers and registers them with `self.playlist_manager`.
+               upon reading playlist headers and registers them with add_playlist.
                Instantiates `Song` objects once all song attributes are collected and attaches
                them to the active playlist.
    
@@ -163,7 +165,7 @@ class Playlist_Manager:
                    playlist_object = Playlist(
                        playlist_name=playlist_name, creation_date=value
                    )
-                   self.playlist_manager.add_playlist(playlist_object)
+                   self.add_playlist(playlist_object)
    
                #extract song metadata fields one by one
                elif key_lower.startswith('song_name'):
@@ -376,13 +378,12 @@ class Playlist_Manager:
         if not self._playlist_exists(playlist_name):
             raise PlaylistNotFoundException(f'{playlist_name} does not exist')
 
+
         
         #delete the whole key-value pair from the dict
         playlist = self.playlists.pop(playlist_name)
 
-        #remove songs only if playlist contains atleast one song.
-        if playlist.count_songs() == 0:
-                    raise EmptyPlaylistException(f'{playlist_name} has no songs')
+      
 
         #remove all songs
         playlist.remove_all_songs(playlist_name)  
@@ -410,7 +411,7 @@ class Playlist_Manager:
         #return an error message if there's only one playlists, since there's no need to sort a unique playlist
         if len(self.playlists) == 1:
             print("There's only one playlists available. Nothing to sort")
-            return
+            return self.playlists
         elif len(self.playlists) == 0:
             raise PlaylistNotFoundException("There aren't any playlists to sort.")
             
