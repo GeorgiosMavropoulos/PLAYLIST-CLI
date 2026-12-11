@@ -38,7 +38,7 @@ class Playlist_Manager:
             file (File): An instance of the `File` handler class used for file
                 validation and loading operations.
         """
-
+        self._validate_objects(File,file) #validate that file is an instance of file class
         self.file = file
         self.playlists: dict[str, Playlist] = {}
         
