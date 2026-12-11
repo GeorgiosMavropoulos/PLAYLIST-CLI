@@ -289,18 +289,21 @@ class TestPlaylistManager:
 
     #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
-        "invalid_name",
-        [
-            None,
-            "",
-            " Workout ",
-            789,
-        ],
-    )
-    def test_delete_playlist_validation_failures(self, sample_manager, invalid_name):
-        """Test that delete_playlist rejects invalid argument types and formats with appropriate exceptions."""
-        with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+    "invalid_name, expected_exception",
+    [
+        (None, EmptyArgumentException),
+        ("", EmptyArgumentException),
+        (" Workout ", ArgumentContainsWhiteSpacesException),
+        (789, InvalidTypeArgumentException),
+    ],
+)
+    def test_delete_playlist_validation_failures(
+        self, sample_manager, invalid_name, expected_exception
+    ):
+        """Test that delete_playlist rejects each invalid input with its exact expected exception."""
+        with pytest.raises(expected_exception):
             sample_manager.delete_playlist(invalid_name)
+
 
     def test_sort_playlists_ascendingly_success(self):
         """Test that sort_playlists_ascendingly sorts multiple playlists alphabetically in a case-insensitive manner."""
