@@ -13,17 +13,19 @@ Tests:
     Sorting playlists (sort_playlists_ascendingly) for alphabetical sorting, single playlist, and empty playlists.
     Finding duplicate songs (find_duplicate_songs) across playlists, case-insensitivity, single playlist duplicates, and empty manager.
     Displaying all playlists (display_all_playlists) for single/multiple playlists and empty manager.
+    Loading playlist action (load_playlist_action) and parsing playlist lines (_parse_playlist_lines).
 """
 import pytest
-
+from unittest.mock import patch
 
 from playlist_manager.playlist_manager import Playlist_Manager
 from playlist.playlist import Playlist
 from song.song import Song
+from file_handler.file import File
 from exceptions.playlist_exceptions import (
     PlaylistNotFoundException,
     DuplicatePlaylistException,
-    EmptyPlaylistException,
+   
 )
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
@@ -38,18 +40,18 @@ class TestPlaylistManager:
     @pytest.fixture
     def sample_manager(self):
         """Fixture that provides a fresh Playlist_Manager populated with 2-3 Playlist objects and sample songs."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         
         p1 = Playlist("Workout", "2023-01-01")
-        p1.add_song(Song("Eye of the Tiger", "Survivor", "Rock", 240, "1982-05-01"))
-        p1.add_song(Song("Queen of the Night", "Mozart", "Classic", 310, "2007-07-31"))
+        p1.add_song(Song("test1", "Survivor", "Rock", 240, "1982-05-01"))
+        p1.add_song(Song("test_dup", "Mozart", "Classic", 310, "2007-07-31"))
 
         p2 = Playlist("Chill Vibes", "2023-02-01")
-        p2.add_song(Song("Weightless", "Marconi Union", "Ambient", 480, "2011-10-01"))
-        p2.add_song(Song("Queen of the Night", "Mozart", "Classic", 310, "2007-07-31"))
+        p2.add_song(Song("test2", "Marconi Union", "Ambient", 480, "2011-10-01"))
+        p2.add_song(Song("test_dup", "Mozart", "Classic", 310, "2007-07-31"))
 
         p3 = Playlist("Roadtrip", "2023-03-01")
-        p3.add_song(Song("Life is a Highway", "Tom Cochrane", "Rock", 260, "1991-09-01"))
+        p3.add_song(Song("test3", "Tom Cochrane", "Rock", 260, "1991-09-01"))
 
         manager.add_playlist(p1)
         manager.add_playlist(p2)
@@ -59,35 +61,36 @@ class TestPlaylistManager:
 
     def test_init_success(self):
         """Test that a new Playlist_Manager initializes with an empty playlists dictionary."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         assert manager.playlists == {}
         assert isinstance(manager.playlists, dict)
 
     def test_init_independence(self):
         """Test that multiple Playlist_Manager instances have independent playlists dictionaries."""
-        m1 = Playlist_Manager()
-        m2 = Playlist_Manager()
+        m1 = Playlist_Manager(File())
+        m2 = Playlist_Manager(File())
         p = Playlist("Test", "2023-01-01")
         m1.add_playlist(p)
 
         assert "Test" in m1.playlists
         assert "Test" not in m2.playlists
 
-    #use these parameters in order to run the test bellow multiple times without rewriting it
+
+    #create these object parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "expected_type, args",
         [
             (Playlist, (Playlist("A", "2023-01-01"),)),
             (Playlist, (Playlist("A", "2023-01-01"), Playlist("B", "2023-01-01"))),
-            (Song, (Song("S", "Ar", "G", 100, "2020-01-01"),)),
+            (Song, (Song("test", "Ar", "G", 100, "2020-01-01"),)),
         ],
     )
     def test_validate_objects_happy(self, expected_type, args):
         """Test that _validate_objects accepts valid objects of the expected type."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         manager._validate_objects(expected_type, *args)
 
-    #use these parameters in order to run the test bellow multiple times without rewriting it
+    #create these object parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "expected_type, args",
         [
@@ -97,13 +100,15 @@ class TestPlaylistManager:
             (Song, (Playlist("A", "2023-01-01"),)),
         ],
     )
+
+
     def test_validate_objects_failure(self, expected_type, args):
         """Test that _validate_objects rejects invalid objects or None with InvalidTypeArgumentException."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(InvalidTypeArgumentException):
             manager._validate_objects(expected_type, *args)
 
-    #use these parameters in order to run the test bellow multiple times without rewriting it
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "valid_string",
         [
@@ -115,10 +120,10 @@ class TestPlaylistManager:
     )
     def test_validate_string_arguments_happy(self, valid_string):
         """Test that _validate_string_arguments accepts valid non-empty strings and strings with internal spaces."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         manager._validate_string_arguments(valid_string)
 
-    #use these parameters in order to run the test bellow multiple times without rewriting it
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "invalid_arg, expected_exception",
         [
@@ -136,13 +141,13 @@ class TestPlaylistManager:
     )
     def test_validate_string_arguments_invalid(self, invalid_arg, expected_exception):
         """Test that _validate_string_arguments raises the appropriate exception for invalid inputs."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(expected_exception):
             manager._validate_string_arguments(invalid_arg)
 
     def test_add_playlist_success(self):
         """Test that add_playlist successfully adds a valid Playlist object and stores it under its name."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         playlist = Playlist("Favorites", "2023-01-01")
         manager.add_playlist(playlist)
 
@@ -151,7 +156,7 @@ class TestPlaylistManager:
 
     def test_add_multiple_playlists_success(self):
         """Test adding multiple playlists with different names successfully stores all of them."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         p1 = Playlist("A", "2023-01-01")
         p2 = Playlist("B", "2023-01-01")
         manager.add_playlist(p1)
@@ -161,6 +166,7 @@ class TestPlaylistManager:
         assert manager.playlists["A"] == p1
         assert manager.playlists["B"] == p2
 
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "invalid_input",
         [
@@ -171,16 +177,16 @@ class TestPlaylistManager:
     )
     def test_add_playlist_invalid_type(self, invalid_input):
         """Test that add_playlist rejects non-Playlist objects and None."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(InvalidTypeArgumentException):
             manager.add_playlist(invalid_input)
 
     def test_add_playlist_duplicate_raises_exception(self):
         """Test that adding a playlist with a duplicate name raises DuplicatePlaylistException and does not overwrite original."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         
         p1_original = Playlist("Workout", "2023-01-01")
-        p1_original.add_song(Song("Song1", "Artist", "Genre", 200, "2020-01-01"))
+        p1_original.add_song(Song("test", "Artist", "Genre", 200, "2020-01-01"))
 
         manager.add_playlist(p1_original)
         
@@ -202,6 +208,8 @@ class TestPlaylistManager:
         with pytest.raises(PlaylistNotFoundException):
             sample_manager.get_playlist("NonExistentName")
 
+    
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "invalid_name",
         [
@@ -220,8 +228,6 @@ class TestPlaylistManager:
         """Test that _playlist_exists returns True for existing playlists and False for non-existing ones."""
         assert sample_manager._playlist_exists("Workout") is True
         assert sample_manager._playlist_exists("NonExistent") is False
-
- 
 
     def test_rename_playlist_success(self, sample_manager):
         """Test that rename_playlist successfully renames an existing playlist, updates dictionary keys, and retains playlist object and songs."""
@@ -246,6 +252,7 @@ class TestPlaylistManager:
         with pytest.raises(PlaylistNotFoundException):
             sample_manager.rename_playlist("GhostPlaylist", "NewName")
 
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "old_name, new_name",
         [
@@ -280,6 +287,7 @@ class TestPlaylistManager:
         with pytest.raises(PlaylistNotFoundException):
             sample_manager.delete_playlist("Missing")
 
+    #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
         "invalid_name",
         [
@@ -296,7 +304,7 @@ class TestPlaylistManager:
 
     def test_sort_playlists_ascendingly_success(self):
         """Test that sort_playlists_ascendingly sorts multiple playlists alphabetically in a case-insensitive manner."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         manager.add_playlist(Playlist("z", "2023-01-01"))
         manager.add_playlist(Playlist("A", "2023-01-01"))
         manager.add_playlist(Playlist("m", "2023-01-01"))
@@ -308,36 +316,36 @@ class TestPlaylistManager:
 
     def test_sort_playlists_ascendingly_single_playlist(self):
         """Test sort_playlists_ascendingly when exactly one playlist exists does not sort the playlist."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         manager.add_playlist(Playlist("OnlyOne", "2023-01-01"))
         result = manager.sort_playlists_ascendingly()
         assert result is None
 
     def test_sort_playlists_ascendingly_empty(self):
         """Test that sort_playlists_ascendingly raises PlaylistNotFoundException when no playlists exist."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(PlaylistNotFoundException):
             manager.sort_playlists_ascendingly()
 
     def test_find_duplicate_songs_success(self, sample_manager):
         """Test that find_duplicate_songs successfully detects song duplicates across playlists."""
         duplicates = sample_manager.find_duplicate_songs()
-        assert "queen of the night" in duplicates
-        assert set(duplicates["queen of the night"]) == {"Workout", "Chill Vibes"}
+        assert "test_dup" in duplicates
+        assert set(duplicates["test_dup"]) == {"Workout", "Chill Vibes"}
 
     def test_find_duplicate_songs_empty_playlist(self):
         """Test that find_duplicate_songs raises PlaylistNotFoundException when no playlists exist."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(PlaylistNotFoundException):
             manager.find_duplicate_songs()
 
     def test_find_duplicate_songs_no_duplicates(self):
         """Test find_duplicate_songs when playlists exist but have no duplicate songs."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         p1 = Playlist("P1", "2023-01-01")
-        p1.add_song(Song("SongA", "Artist1", "Genre", 200, "2020-01-01"))
+        p1.add_song(Song("test1", "Artist1", "Genre", 200, "2020-01-01"))
         p2 = Playlist("P2", "2023-01-01")
-        p2.add_song(Song("SongB", "Artist2", "Genre", 200, "2020-01-01"))
+        p2.add_song(Song("test2", "Artist2", "Genre", 200, "2020-01-01"))
         manager.add_playlist(p1)
         manager.add_playlist(p2)
 
@@ -351,10 +359,62 @@ class TestPlaylistManager:
         assert "Workout" in output
         assert "Chill Vibes" in output
         assert "Roadtrip" in output
-        assert "Eye of the Tiger" in output
+        assert "test1" in output
 
     def test_display_all_playlists_empty(self):
         """Test that display_all_playlists raises PlaylistNotFoundException when no playlists exist."""
-        manager = Playlist_Manager()
+        manager = Playlist_Manager(File())
         with pytest.raises(PlaylistNotFoundException):
             manager.display_all_playlists()
+
+    def test_parse_playlist_lines_success(self):
+        """Test that _parse_playlist_lines successfully parses raw lines into Playlist and Song objects."""
+        manager = Playlist_Manager(File())
+        lines = [
+            "Playlist: test",
+            "Creation_Date: 2023-01-01",
+            "Song_Name: test",
+            "Singer: Artist",
+            "Genre: Genre",
+            "Duration: 200",
+            "Release_Time: 2020-01-01"
+        ]
+        manager._parse_playlist_lines(lines)
+        assert "test" in manager.playlists
+        assert manager.playlists["test"].count_songs() == 1
+
+    @pytest.mark.parametrize(
+        "invalid_lines",
+        [
+            ["invalid line"],
+            ["Song_Name: test"],
+            ["Playlist: test", "UnknownField: value"],
+            [],
+        ],
+    )
+    def test_parse_playlist_lines_failure(self, invalid_lines):
+        """Test that _parse_playlist_lines raises ValueError for invalid format or content."""
+        manager = Playlist_Manager(File())
+        with pytest.raises(ValueError):
+            manager._parse_playlist_lines(invalid_lines)
+
+    @patch('file_handler.file.File.load_playlist')
+    @patch('file_handler.file.File._file_exists')
+    @patch('file_handler.file.File.validate_filename_argument')
+    def test_load_playlist_action_success(self, mock_validate, mock_exists, mock_load):
+        """Test that load_playlist_action successfully validates file, loads lines, and parses playlists."""
+        manager = Playlist_Manager(File())
+        mock_load.return_value = [
+            "Playlist: test",
+            "Creation_Date: 2023-01-01",
+            "Song_Name: test",
+            "Singer: Artist",
+            "Genre: Genre",
+            "Duration: 200",
+            "Release_Time: 2020-01-01"
+        ]
+        manager.load_playlist_action("test.txt")
+        assert "test" in manager.playlists
+        mock_validate.assert_called_once_with("test.txt")
+        mock_exists.assert_called_once_with("test.txt")
+        mock_load.assert_called_once_with("test.txt")
