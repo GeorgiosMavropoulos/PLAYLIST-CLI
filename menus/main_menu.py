@@ -18,8 +18,8 @@ class MainMenu:
         #validate that file and playlist_manager inputs are valid objects
         self._validate_objects(File, file)
         self._validate_objects(Playlist_Manager, playlist_manager)
-        self.playlist_manager= Playlist_Manager()
-        self.file = File()
+        self.playlist_manager= playlist_manager
+        self.file = file
         
         #ANSI codes for colourfull CLI
         self.CYAN = "\033[96m"
@@ -141,9 +141,7 @@ class MainMenu:
                   ArgumentContainsWhiteSpacesException if input contains whitespaces          
      
        """
-
-       ########CREATE A LIST AND READ SONGS AND PLAYLIST'S INFO FROM THE LIST. AVOID DICTIONARY
-       """
+     
        #validate that filename is a valid string     
        #validate that file exists and has a valid suffix
        #file class validates inside its methods, but I add an extra layer of safety
@@ -152,19 +150,62 @@ class MainMenu:
 
        playlist = self.file.load_playlist(filename) #load the playlist
        
-       #convert playlist to a dict
-       playlist_dictionary =  {item.split(':')[0].lower().strip(): item.split(':')[1].lower().strip() for item in playlist}
 
-       #get the playlist_name key:value pair and creation_date key:value pair and keep the songs separately
-       playlist_metadata = {"playlist_name","creation_date"}
+       #loop through the playlist a
+       for i in playlist:
+           #remove the whitespaces
+           line = i.strip()            
 
-       #get only the songs from playlist_dictionary
-       songs_only = {k: v for k, v in playlist_dictionary.items() if k not in playlist_metadata}
+           #remove empty lines
+           if not line:
+               continue
+           
+           #skip this line if does not contain ':'
+           if not ':' in line:
+            continue
+           
+           #split the line at the first colon into clean key and value strings
+           key, value = [part.strip() for part in line.split(':', 1)]
 
-       #get the songs and create a song object to store them
-       for i,k in songs_only:
-           song = Song(song_name=k[0],singer_name=k[1],duration=k[3],release_time=k[4])
-           """
+           #extract playlist metadata and initialize the Playlist object
+           if key.lower().startswith('playlist'):
+              
+              playlist_name  = value
+
+           if key.lower().startswith('creation_date'):
+               
+               #create a playlist's object
+               playlist_object = Playlist(playlist_name=playlist_name,creation_date=value)                  
+               
+               #add the playlist to the playlist_manager
+               self.playlist_manager.add_playlist(playlist_object)                                 
+
+           #extract song metadata fields one by one
+           if key.lower().startswith('song_name'):
+              
+               song_name = value
+           elif key.lower().startswith('singer'):
+               print(value)
+               singer_name = value
+
+           elif key.lower().startswith('genre'):
+              
+               genre = value
+           elif key.lower().startswith('duration'):
+               
+               duration = int(value)
+
+           elif key.lower().startswith('release_time'):
+               
+               release_time = value
+ 
+               #on the final song attribute, 
+               # instantiate the Song object
+               song_obj = Song(song_name=song_name,singer_name=singer_name,genre=genre,duration=duration,release_time=release_time)
+
+               #add the song to the current playlist
+               playlist_object.add_song(song_obj)
+
 
     
     
