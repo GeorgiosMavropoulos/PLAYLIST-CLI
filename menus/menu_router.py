@@ -10,12 +10,10 @@ from exceptions.argument_exceptions import (
 )
 from exceptions.playlist_exceptions import PlaylistNotFoundException, EmptyPlaylistException, DuplicatePlaylistException
 from exceptions.file_exceptions import (FileDoesNotExistException,InvalidFileTypeException)
-from menus.main_menu import MainMenu
-from file_handler.file import File
-from playlist_manager.playlist_manager import Playlist_Manager
+
 
 class MenuRouter:
-    def __init__(self, main_menu:MainMenu, playlist_manager:Playlist_Manager, file:File):
+    def __init__(self, main_menu, playlist_manager, file):
 
         #validate that inputs are actually objects
         
