@@ -38,7 +38,7 @@ class Playlist_Manager:
             file (File): An instance of the `File` handler class used for file
                 validation and loading operations.
         """
-
+        self._validate_objects(File,file) #validate that file is an instance of file class
         self.file = file
         self.playlists: dict[str, Playlist] = {}
         
@@ -512,7 +512,7 @@ class Playlist_Manager:
         return playlists
 
 
-    def add_song_to_playlist(self, playlist_name: str, song_name: str, singer_name: str, genre: str, duration: int, release_time: str) -> None:
+    def add_song_to_playlist(self, playlist_name: str, song_name: str, singer_name: str, genre: str, duration: int, release_time: str) -> str:
         """
           Validates song attributes, instantiates a Song object, and adds it to a playlist.
 
@@ -528,7 +528,7 @@ class Playlist_Manager:
                 release_time (str): The release date in ISO format ('YYYY-MM-DD') and not in the future.
 
             Returns:
-                None
+                playlist (str): Playlist's details
 
             Raises:
                 EmptyArgumentException: If any string argument is None or empty.
@@ -578,6 +578,8 @@ class Playlist_Manager:
 
         #add song to the playlist
         playlist.add_song(song)
+
+        return str(playlist)
 
 
 
