@@ -133,7 +133,7 @@ class File:
                 raise IOError(f'Error cannot load the file: {e}')
 
     #add playlist object
-    def export_playlist(self,filename:str,data:str)->None:
+    def export_playlist(self,filename:str,data:dict[str,str])->None:
           """
             Writes a playlist into the given filename
             Calls validate_filename_argument() to validate filename input argument
@@ -141,6 +141,8 @@ class File:
 
             Args:
                    filename: filename to write playlist (str)
+
+                   data: playlist's data (dict[str,str]) 
 
             Returns:
                    None
