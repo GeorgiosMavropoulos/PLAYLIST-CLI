@@ -1,7 +1,12 @@
 """
-    This module defines the Playlist_Manager class, which manages the lifecycle and
-    business logic of multiple Playlist instances, including adding, searching,
-    renaming, deleting, sorting playlists, and detecting duplicate songs.
+    Playlist Manager Module for the Sunderfy CLI application.
+
+    This module defines the `Playlist_Manager` class, which acts as the central
+    service layer for managing the lifecycle and business logic of multiple `Playlist`
+    and `Song` domain objects. It coordinates file loading and parsing, in-memory
+    storage, CRUD operations (adding, retrieving, renaming, deleting), sorting,
+    and cross-playlist duplicate song detection.
+
 
 """
 from exceptions.playlist_exceptions import (PlaylistNotFoundException,DuplicatePlaylistException,EmptyPlaylistException)
@@ -19,11 +24,18 @@ class Playlist_Manager:
         Manages a collection of Playlist entities and coordinates multi-playlist operations.
 
         Attributes:
+            file (File): The file handler instance used to validate and read playlist files.
+
             playlists (dict[str, Playlist]): A dictionary mapping unique playlist names
-                to their corresponding Playlist instances.
+            to their corresponding `Playlist` instances.
     """
     def __init__(self,file:File):
-        """ Initializes an empty Playlist_Manager instance with no stored playlists"""
+        """ Initializes a Playlist_Manager instance with a file handler and an empty playlist store.
+
+        Args:
+            file (File): An instance of the `File` handler class used for file
+                validation and loading operations.
+        """
 
         self.file = file
         self.playlists: dict[str, Playlist] = {}
@@ -360,11 +372,11 @@ class Playlist_Manager:
 
            Raises:
 
-                 InvalidTypeArgumentException: If old_playlist_name/new_playlist_name is not a string.
+                 InvalidTypeArgumentException: If playlist_name is not a string.
                                         
-                 EmptyArgumentException: If old_playlist_name/new_playlist_name is empty
+                 EmptyArgumentException: If playlist_name is empty
                                         
-                 ArgumentContainsWhiteSpacesException: if old_playlist_name/new_playlist_name contains whitespaces
+                 ArgumentContainsWhiteSpacesException: If playlist_name contains whitespaces
                  
                  PlaylistNotFoundException: If playlist does not exist 
                   
@@ -394,13 +406,13 @@ class Playlist_Manager:
 
     def sort_playlists_ascendingly(self)->Optional[dict[str,Playlist]]:
         """
-            Sorts all playlists if they exist and they are more than one.
+            Sorts all playlists if they exist and they are more than one. If only one playlist exists, returns None.
 
             Args:
                    None
 
             Returns:
-                    sorted_dict : The playlist sorted or None if number of playlists is < 1 or 0
+                    sorted_dict : The playlist sorted or None if number of playlists is 1 or 0.
 
             Raises:
                      PlaylistNotFoundException: If no playlists exists
@@ -411,7 +423,7 @@ class Playlist_Manager:
         #return an error message if there's only one playlists, since there's no need to sort a unique playlist
         if len(self.playlists) == 1:
             print("There's only one playlists available. Nothing to sort")
-            return self.playlists
+            return None
         elif len(self.playlists) == 0:
             raise PlaylistNotFoundException("There aren't any playlists to sort.")
             
