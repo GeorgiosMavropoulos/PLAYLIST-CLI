@@ -19,6 +19,8 @@ from typing import Optional
 from song.song import Song
 from file_handler.file import File
 from playlist.playlist import Playlist
+from datetime import date
+import math
 class Playlist_Manager:
     """
         Manages a collection of Playlist entities and coordinates multi-playlist operations.
@@ -124,8 +126,12 @@ class Playlist_Manager:
            self.file._file_exists(filename)
    
            #load raw lines from the file and parse them into objects
-           loaded_plalist = self.file.load_playlist(filename)
-           self._parse_playlist_lines(loaded_plalist)
+           loaded_playlist = self.file.load_playlist(filename)
+
+           #raise an error if playlist is empty
+           if len(loaded_playlist) == 0:
+               raise EmptyPlaylistException('The playlist is empty')
+           self._parse_playlist_lines(loaded_playlist)
    
    
     def _parse_playlist_lines(self, lines: list[str]) -> None:
@@ -504,5 +510,74 @@ class Playlist_Manager:
         playlists = "\n\n".join(str(v) for v in self.playlists.values())
 
         return playlists
+
+
+    def add_song_to_playlist(self, playlist_name: str, song_name: str, singer_name: str, genre: str, duration: int, release_time: str) -> None:
+        """
+          Validates song attributes, instantiates a Song object, and adds it to a playlist.
+
+            Retrieves the target playlist by name, validates all string, integer, and ISO date
+            fields, creates a new `Song` instance, and attaches it to the playlist.
+
+            Args:
+                playlist_name (str): The name of the target playlist.
+                song_name (str): The title of the song.
+                singer_name (str): The name of the artist or singer.
+                genre (str): The musical genre of the song.
+                duration (int): The duration of the song in seconds (must be > 0).
+                release_time (str): The release date in ISO format ('YYYY-MM-DD') and not in the future.
+
+            Returns:
+                None
+
+            Raises:
+                EmptyArgumentException: If any string argument is None or empty.
+
+                InvalidTypeArgumentException: If any string argument is a valid string.
+
+                ArgumentContainsWhiteSpacesException: If any string argument has leading/trailing spaces.
+
+                PlaylistNotFoundException: If `playlist_name` does not exist in the manager.
+
+                TypeError: If `duration` is not an integer.
+
+                ValueError: If duration is boolean or <= 0, or if release_time is not a valid past/present ISO date.
+                    
+        
+        """
+
+        #validate input arguments
+        self._validate_string_arguments(playlist_name,song_name,singer_name,genre,release_time)
+        #validate date is valid
+        #validate that given date is not a future date
+        try:
+            date_in_date_format = date.fromisoformat(release_time)
+        except ValueError:
+             raise ValueError('Release date must be in valid YYYY-MM-DD format')
+        
+        if date_in_date_format > date.today():
+            raise ValueError('Release date cannot be a future date')
+
+        #validate duration is a valid integer, finite number, non negative in format (100)
+        if isinstance(duration,bool):
+            raise ValueError('Duration cannot be boolean')
+        elif not isinstance(duration,int):
+            raise TypeError('Duration must be a valid number in format (e.g. 300)')
+
+        if not math.isfinite(duration):
+            raise ValueError('Duration must be a valid finite number')
+
+        if duration <= 0:
+            raise ValueError('Duration must be greater than zero')
+
+        #create song object
+        song = Song(song_name,singer_name,genre,duration,release_time)
+
+        #get the playlist
+        playlist = self.get_playlist(playlist_name=playlist_name)
+
+        #add song to the playlist
+        playlist.add_song(song)
+
 
 
