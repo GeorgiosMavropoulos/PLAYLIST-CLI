@@ -65,6 +65,21 @@ class TestPlaylistManager:
         assert manager.playlists == {}
         assert isinstance(manager.playlists, dict)
 
+    @pytest.mark.parametrize(
+    "invalid_file",
+    [
+        None,
+        "playlist.txt",
+        123,
+        [],
+        Playlist("Test", "2026-01-01"),
+    ],
+)
+    def test_init_invalid_file_type(self, invalid_file):
+        """Test that Playlist_Manager raises InvalidTypeArgumentException when file is not a File instance."""
+        with pytest.raises(InvalidTypeArgumentException):
+            Playlist_Manager(invalid_file)
+
     def test_init_independence(self):
         """Test that multiple Playlist_Manager instances have independent playlists dictionaries."""
         m1 = Playlist_Manager(File())
