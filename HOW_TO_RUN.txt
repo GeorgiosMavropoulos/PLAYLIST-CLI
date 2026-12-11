@@ -12,4 +12,6 @@
  β. pytest tests/test_authentication_class.py Για την εκτέλεση των tests που ελέγχουν τη κλάση Authentication
  γ. pytest tests/test_login_menu.py Για την εκτέλεση των tests που ελέγχουν τη κλάση LoginMenu
  δ. pytest tests/test_song.py Για την εκτέλεση των tests της κλάσης SONG
- ε. pytest tests/test_playlist.py Για την εκτέλεση των test που ελέγχουν τη κλάση playlist
+ ε. pytest tests/test_playlist.py Για την εκτέλεση των test που ελέγχουν τη κλάση Playlist
+ ζ. pytest tests/test_playlist_manager.py Για την εκτέλεση των tests της κλάσης Playlist_Manager
+ 
