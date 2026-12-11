@@ -26,7 +26,7 @@ class MainMenu:
         self.RESET = "\033[0m"
         
         #APP's logo
-        self.logo = f"""{self.CYAN}{self.BOLD}
+        self.logo = rf"""{self.CYAN}{self.BOLD}
                 ____  _   _ _   _ ____  _____ ____  _______   __
                 / ___|| | | | \ | |  _ \| ____|  _ \|  ___\ \ / /
                 \___ \| | | |  \| | | | |  _| | |_) | |_   \ V / 
