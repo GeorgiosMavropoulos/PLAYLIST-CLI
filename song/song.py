@@ -4,8 +4,7 @@
         This module defines the Song class, which represents a music track with its
         metadata, input validation, and unique identifier generation.
 
-        Classes:
-            Song: Represents a song with validated attributes and UUID generation.
+    
 """
 from exceptions.argument_exceptions import (
     EmptyArgumentException,

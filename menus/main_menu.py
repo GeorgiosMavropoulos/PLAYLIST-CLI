@@ -1,5 +1,12 @@
 """
-  Main Menu Module.
+  Main Menu CLI Module for the Sunderfy application.
+
+    This module defines the `MainMenu` class, which handles the terminal user
+    interface (UI) for the main application menu. It provides functionality for
+    clearing the console, rendering ANSI-styled banners and navigation options,
+    and validating user menu selections (options 0–12).
+
+
 
 """
 
