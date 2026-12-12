@@ -61,10 +61,10 @@ class Playlist_Manager:
             
             if not isinstance(obj, expected_type):
                 raise InvalidTypeArgumentException(
-                    f"Invalid type: expected {expected_type.__name__}, got {type(obj).__name__}."
+                    f"{obj!r} must be a valid {expected_type.__name__}"
                 )
 
-    def _validate_string_arguments(self,*args:str)->None:
+    def _validate_string_arguments(self,**kwargs:str)->None:
         """
               Validates a dynamic number of string arguments and raises error if input is None, empty string, or not a string
 
@@ -85,15 +85,15 @@ class Playlist_Manager:
         
         """
 
-        for arg in args:
-            if arg is None or arg == "":
-                raise EmptyArgumentException(f'{arg} cannot be empty')
+        for name,value in kwargs.items():
+            if value is None or value == "":
+                raise EmptyArgumentException(f'{name} cannot be empty')
 
-            if not isinstance(arg,str):
-                raise InvalidTypeArgumentException(f'{arg} must be a valid string')
+            if not isinstance(value,str):
+                raise InvalidTypeArgumentException(f'{name} must be a valid string')
 
-            if arg != arg.strip():
-                raise ArgumentContainsWhiteSpacesException(f'{arg} cannot contain whitespaces')
+            if value != value.strip():
+                raise ArgumentContainsWhiteSpacesException(f'{name} cannot contain whitespaces')
 
 
 
@@ -277,7 +277,7 @@ class Playlist_Manager:
         """
         
         #validate that playlist_name is a valid string
-        self._validate_string_arguments(playlist_name)
+        self._validate_string_arguments(playlist_name=playlist_name)
 
         if self._playlist_exists(playlist_name):
             return self.playlists.get(playlist_name)
@@ -308,7 +308,7 @@ class Playlist_Manager:
         """
 
         #validate that playlist_name is a valid string
-        self._validate_string_arguments(playlist_name)
+        self._validate_string_arguments(playlist_name=playlist_name)
 
         return playlist_name in self.playlists
            
@@ -341,7 +341,7 @@ class Playlist_Manager:
         
         """
         #validate that old_playlist_name/new_playlist_name is a valid string
-        self._validate_string_arguments(old_playlist_name,new_playlist_name)
+        self._validate_string_arguments(old_playlist_name=old_playlist_name, new_playlist_name=new_playlist_name)
 
         #validate first that playlist actually exists
         if not self._playlist_exists(old_playlist_name):
@@ -390,7 +390,7 @@ class Playlist_Manager:
         """
 
         #validate that playlist_name is a valid string
-        self._validate_string_arguments(playlist_name)
+        self._validate_string_arguments(playlist_name=playlist_name)
 
         #validate first the playlist actually exists
         if not self._playlist_exists(playlist_name):
@@ -547,7 +547,7 @@ class Playlist_Manager:
         """
 
         #validate input arguments
-        self._validate_string_arguments(playlist_name,song_name,singer_name,genre,release_time)
+        self._validate_string_arguments(playlist_name=playlist_name, song_name=song_name, singer_name=singer_name, genre=genre, release_time=release_time)
         #validate date is valid
         #validate that given date is not a future date
         try:

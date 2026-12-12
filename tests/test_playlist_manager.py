@@ -136,7 +136,7 @@ class TestPlaylistManager:
     def test_validate_string_arguments_happy(self, valid_string):
         """Test that _validate_string_arguments accepts valid non-empty strings and strings with internal spaces."""
         manager = Playlist_Manager(File())
-        manager._validate_string_arguments(valid_string)
+        manager._validate_string_arguments(valid_string=valid_string)
 
     #create these  parameters in order to run the same test with different inputs without rewriting the test
     @pytest.mark.parametrize(
@@ -158,7 +158,7 @@ class TestPlaylistManager:
         """Test that _validate_string_arguments raises the appropriate exception for invalid inputs."""
         manager = Playlist_Manager(File())
         with pytest.raises(expected_exception):
-            manager._validate_string_arguments(invalid_arg)
+            manager._validate_string_arguments(invalid_arg=invalid_arg)
 
     def test_add_playlist_success(self):
         """Test that add_playlist successfully adds a valid Playlist object and stores it under its name."""
