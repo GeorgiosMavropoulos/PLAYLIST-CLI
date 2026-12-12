@@ -18,6 +18,17 @@ Tests:
         b. test that falsed inputs return the exceptions.
         c. test against None input for all the inputs.
         d. test if playlist does not exist or wasn't loaded raises appropriate exceptions.
+
+    - rename_playlist:
+        a. test that display_all_playlists is called and prints available playlists.
+        b. test that PlaylistNotFoundException is raised and input is not prompted when no playlists are found.
+        c. test that get_playlist is called with the exact playlist name typed by the user.
+        d. test that PlaylistNotFoundException is raised and rename_playlist is not called when the target playlist does not exist.
+        e. test that rename_playlist is called with the old and new names and prints the success message and updated playlist.
+        f. test against invalid old playlist name inputs (empty, whitespace-only, spaces inside name, None).
+        g. test against invalid new playlist name inputs (empty, whitespace-only, None) without printing success.
+        h. test that multi-word target playlist names with spaces between words are allowed.
+        i. test that DuplicatePlaylistException is raised when renaming to an existing playlist name without printing success.
 """
 import pytest
 from unittest.mock import patch, MagicMock
