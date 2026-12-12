@@ -89,6 +89,11 @@ class MenuRouter:
 
         playlist_name = input("Insert playlist's name: ")
 
+        #call _playlist_exists() from playlist_manager to stop the flow if playlsit does not exist
+        if not self.playlist_manager._playlist_exists(playlist_name):
+            print("The playlist does not exist. Try again with another playlist")
+            return
+
         song_name = input("Insert song's name: ")
 
         singer_name = input("Insert singer's name: ")
