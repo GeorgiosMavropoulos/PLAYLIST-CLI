@@ -167,3 +167,161 @@ class TestMenuRouter:
         with patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists")):
             with pytest.raises(PlaylistNotFoundException):
                 self.router.update_song()
+
+
+    def test_rename_playlist_display_all_playlists_called(self, capsys):
+            """Calls display_all_playlists and prints available playlists."""
+            p = Playlist("Workout", "2023-01-01")
+            self.playlist_manager.add_playlist(p)
+
+            with patch("builtins.input", side_effect=["Workout", "Cardio"]), \
+                patch.object(
+                    self.playlist_manager,
+                    "display_all_playlists",
+                    wraps=self.playlist_manager.display_all_playlists,
+                ) as mock_display:
+                self.router.rename_playlist()
+
+            mock_display.assert_called_once()
+            captured = capsys.readouterr()
+            assert "Workout" in captured.out
+
+    def test_rename_playlist_2_display_all_playlists_not_found(self):
+        """Stops with PlaylistNotFoundException if display_all_playlists finds no playlists."""
+        with patch.object(
+            self.playlist_manager,
+            "display_all_playlists",
+            side_effect=PlaylistNotFoundException("No playlists"),
+        ), patch("builtins.input") as mock_input:
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.rename_playlist()
+
+        mock_input.assert_not_called()
+
+    def test_rename_playlist_get_playlist_called_with_user_input(self):
+        """Calls get_playlist with the exact playlist name typed by the user."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Cardio"]), \
+             patch.object(
+                 self.playlist_manager,
+                 "get_playlist",
+                 wraps=self.playlist_manager.get_playlist,
+             ) as mock_get:
+            self.router.rename_playlist()
+
+        mock_get.assert_called_once_with("Workout")
+
+    def test_rename_playlist_get_playlist_not_found(self):
+        """Raises PlaylistNotFoundException when get_playlist cannot find the playlist."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Nonexistent", "Cardio"]) as mock_input, \
+             patch.object(self.playlist_manager, "rename_playlist") as mock_rename:
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.rename_playlist()
+
+        assert mock_input.call_count == 1
+        mock_rename.assert_not_called()
+
+    def test_rename_playlist_success_calls_rename_and_prints_output(self, capsys):
+        """5. Calls rename_playlist(playlist.playlist_name, new_playlist_name) and prints success and playlist."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Cardio"]) as mock_input, \
+             patch.object(
+                 self.playlist_manager,
+                 "rename_playlist",
+                 wraps=self.playlist_manager.rename_playlist,
+             ) as mock_rename:
+            self.router.rename_playlist()
+
+        mock_input.assert_any_call("Insert playlist's name to change: ")
+        mock_input.assert_any_call("Insert new name for the playlist Workout: ")
+        mock_rename.assert_called_once_with("Workout", "Cardio")
+
+        captured = capsys.readouterr()
+        assert "Success. Playlist's name update" in captured.out
+        assert str(p) in captured.out
+
+    @pytest.mark.parametrize(
+        "bad_old_name",
+        [
+            "",
+            "   ",
+            "Bad Name",
+            None,
+        ],
+    )
+    def test_rename_playlist_invalid_old_name_inputs(self, bad_old_name):
+        """Propagates validation exceptions from get_playlist for invalid playlist_name inputs."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=[bad_old_name, "Cardio"]):
+            with pytest.raises(
+                (
+                    EmptyArgumentException,
+                    InvalidTypeArgumentException,
+                    ArgumentContainsWhiteSpacesException,
+                    PlaylistNotFoundException,
+                )
+            ):
+                self.router.rename_playlist()
+
+    @pytest.mark.parametrize(
+        "bad_new_name",
+        [
+            "",
+            "   ",
+            
+            None,
+        ],
+    )
+    def test_rename_playlist_invalid_new_name_inputs(self, capsys, bad_new_name):
+        """Propagates validation exceptions from rename_playlist and does not print success."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", bad_new_name]):
+            with pytest.raises(
+                (
+                    EmptyArgumentException,
+                    InvalidTypeArgumentException,
+                    ArgumentContainsWhiteSpacesException,
+                )
+            ):
+                self.router.rename_playlist()
+
+        captured = capsys.readouterr()
+        assert "Success. Playlist's name update" not in captured.out
+
+    def test_rename_playlist_allows_spaces_between_words(self, capsys):
+        """Allows multi-word target playlist names such as 'New Name'."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "New Name"]):
+            self.router.rename_playlist()
+
+        captured = capsys.readouterr()
+        assert "Success. Playlist's name update" in captured.out
+        assert "Playlist: New Name (0 songs)" in captured.out
+
+    def test_rename_playlist_duplicate_target_name(self, capsys):
+        """Propagates DuplicatePlaylistException when renaming to an existing playlist name."""
+        p1 = Playlist("Workout", "2023-01-01")
+        p2 = Playlist("Cardio", "2023-01-02")
+        self.playlist_manager.add_playlist(p1)
+        self.playlist_manager.add_playlist(p2)
+
+        with patch("builtins.input", side_effect=["Workout", "Cardio"]):
+            with pytest.raises(DuplicatePlaylistException):
+                self.router.rename_playlist()
+
+        captured = capsys.readouterr()
+        assert "Success. Playlist's name update" not in captured.out
+
