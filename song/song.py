@@ -174,9 +174,12 @@ class Song:
                     new_genre:Optional[str]= None,new_duration:Optional[int]= None,
                     new_release_date:Optional[str]= None,)-> None:
             """
-                Updates song details. Searches song using old_song_name. 
-                This method will only be called if the song exists in the PLAYLIST, so PLAYLIST is responsible for the lookup
-                before this method will be called.
+                Updates song details.This method will only be called if the song exists in the PLAYLIST.
+                Playlist contains a method get_song(song_name). Only if get_song(song_name) returns a song object,
+                this object can be used to call this method, otherwise it won't work.      
+                It first checks if the inputs are None and then validates against falsed inputs. Then it uses 
+                a new if group to delegate the updated values to the song only to the ones who are not None. 
+                This way it avoids to update the first value and crash in the second one.     
 
                 Args:
                        
@@ -208,33 +211,57 @@ class Song:
                         
             """
 
-            #only if arguments are not None run the validation methods 
+            #only if arguments are not None run the validation methods.
             if new_song_name is not None:
-                self._validate_str_arguments(new_song_name)
-                self.song_name = new_song_name
+                #validate song's name
+                self._validate_str_arguments(new_song_name)               
+                
 
             if new_singer_name is not None:
+                #validate singer's name
                 self._validate_str_arguments(new_singer_name)
-                self.singer_name = new_singer_name
+                
 
             if new_genre is not None:
+
+                #validate genre input
                 self._validate_str_arguments(new_genre)
+                
+
+            if new_duration is not None:
+
+                #validate duration input
+                self._validate_duration(new_duration)
+                
+                
+
+            if new_release_date is not None:
+                #validate release date
+                self._validate_release_date(new_release_date)
+                
+            #if all inputs have been validated I create a new if group to delegate the new values.
+            if new_song_name is not None:
+                   #change song_name
+                   self.song_name = new_song_name
+
+            if new_singer_name is not None:
+                  #change singer's name
+                  self.singer_name = new_singer_name
+
+            if new_genre is not None:
+                #change genre's name
                 self.genre = new_genre
 
             if new_duration is not None:
-                self._validate_duration(new_duration)
-                self.duration = new_duration
+                  #change duration
+                  self.duration = new_duration
 
             if new_release_date is not None:
-                self._validate_release_date(new_release_date)
-                self.release_time = new_release_date
+                  #change release date
+                  self.release_time = new_release_date  
+                  
+                  
 
-
-            #if  all ok update song's details
-            self.song_name = new_song_name
-            self.singer_name = new_singer_name
-            self.duration = new_duration
-            self.release_time = new_release_date
             print('Song updated')
 
 
