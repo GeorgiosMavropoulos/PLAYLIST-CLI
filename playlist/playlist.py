@@ -54,7 +54,7 @@ class Playlist:
         
         """
 
-        self._validate_init_args(playlist_name,creation_date)
+        self._validate_init_args(playlist_name=playlist_name,creation_date=creation_date)
         self.playlist_name = playlist_name
         self.songs: list[Song] = [] #create an empty list of song objects
         self.creation_date = creation_date 
@@ -85,7 +85,7 @@ class Playlist:
             
             """
             #validate that playlist_name, creation_date are valid string inputs with no whitespaces
-            self._validate_str_arguments(playlist_name, creation_date)
+            self._validate_str_arguments(playlist_name=playlist_name, creation_date=creation_date)
     
             #validate that given date is not a future date
             creation_date_in_date_format = date.fromisoformat(creation_date)
@@ -138,7 +138,7 @@ class Playlist:
         return len(self.songs)
 
 
-    def _validate_str_arguments(self,*args):
+    def _validate_str_arguments(self,**kwargs):
            """
              Validates a dynamic number of string arguments and raises:
 
@@ -150,17 +150,17 @@ class Playlist:
 
            """
 
-           for arg in args:
-                  if arg is None or arg == "":
-                          raise EmptyArgumentException(f"You have to input {arg}.")
+           for name,value in kwargs.items():
+                  if value is None or value == "":
+                          raise EmptyArgumentException(f"{name} cannot be empty")
 
-                  if not isinstance(arg, str):
-                                      raise InvalidTypeArgumentException(f"{arg} must be a valid string")
+                  if not isinstance(value, str):
+                                      raise InvalidTypeArgumentException(f"{name} must be a valid string")
 
                   #allow whitespaces in the middle since an argument can contain spaces in the middle if is
                   # song name. e.g. Sweet Symphony
-                  if arg != arg.strip():
-                                      raise ArgumentContainsWhiteSpacesException(f"{arg} cannot contain whitespaces")
+                  if value != value.strip():
+                                      raise ArgumentContainsWhiteSpacesException(f"{name} cannot contain whitespaces")
 
   
     def get_song(self,song_name:str)->  Optional[Song]:
@@ -187,7 +187,7 @@ class Playlist:
            
            """
            #validate that song_name is a valid string and does not contain whitespaces  
-           self._validate_str_arguments(song_name)
+           self._validate_str_arguments(song_name=song_name)
 
            for song in self.songs:
                   if song.song_name == song_name:
@@ -219,7 +219,7 @@ class Playlist:
            """
 
            #validate that playlist_name is a valid string with no whitespaces
-           self._validate_str_arguments(playlist_name)
+           self._validate_str_arguments(playlist_name=playlist_name)
 
            
            #validate that playlist is not empy
@@ -255,7 +255,7 @@ class Playlist:
             
             """
             #validate that playlist_name and song_name are valid strings with no whitespaces
-            self._validate_str_arguments(song_name)
+            self._validate_str_arguments(song_name=song_name)
             for song in self.songs:
                 if song.song_name == song_name:
                     self.songs.remove(song)
@@ -281,7 +281,7 @@ class Playlist:
             
         """
         #validate that playlist_name is a valid string with no whitespaces
-        self._validate_str_arguments(playlist_name)
+        self._validate_str_arguments(playlist_name=playlist_name)
 
         if self.count_songs() > 1:
                 #use a lambda expression to access list and sort by song name. sorting happens in lowercase

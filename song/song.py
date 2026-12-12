@@ -58,9 +58,9 @@ class Song:
         """
 
         #validate initializartion arguments
-        self._validate_str_arguments(song_name,singer_name,genre)
+        self._validate_str_arguments(song_name=song_name,singer_name=singer_name,genre=genre)
         self._validate_duration(duration)
-        self._validate_release_date(release_time)
+        self._validate_release_date(release_time=release_time)
         self.song_name = song_name
         self.singer_name = singer_name
         self.genre = genre
@@ -72,7 +72,7 @@ class Song:
 
     
     
-    def _validate_str_arguments(self,*args):
+    def _validate_str_arguments(self,**kwargs):
                """
                  Validates a dynamic number of string arguments and raises:
     
@@ -84,17 +84,17 @@ class Song:
     
                """
     
-               for arg in args:
-                      if arg is None or arg == "":
-                              raise EmptyArgumentException(f"You have to input {arg}.")
+               for name,value in kwargs.items():
+                      if value is None or value == "":
+                              raise EmptyArgumentException(f"You have to input {name}.")
     
-                      if not isinstance(arg, str):
-                                          raise InvalidTypeArgumentException(f"{arg} must be a valid string")
+                      if not isinstance(value, str):
+                                          raise InvalidTypeArgumentException(f"{name} must be a valid string")
     
                       #allow whitespaces in the middle since an argument can contain spaces in the middle if is
                       # song name. e.g. Sweet Symphony
-                      if arg != arg.strip():
-                                          raise ArgumentContainsWhiteSpacesException(f"{arg} cannot contain whitespaces")
+                      if value != value.strip():
+                                          raise ArgumentContainsWhiteSpacesException(f"{name} cannot contain whitespaces. Your input is:{value!r}")
 
 
     def _validate_duration(self, duration: int) -> None:
@@ -146,7 +146,7 @@ class Song:
                             If release_time is not in a valid ISO format (YYYY-MM-DD).
                             If release_time is a future date.
         """
-        self._validate_str_arguments(release_time)
+        self._validate_str_arguments(release_time=release_time)
 
         try:
             date_in_date_format = date.fromisoformat(release_time)
@@ -214,25 +214,24 @@ class Song:
             #only if arguments are not None run the validation methods.
             if new_song_name is not None:
                 #validate song's name
-                self._validate_str_arguments(new_song_name)               
+                self._validate_str_arguments(new_song_name=new_song_name)               
                 
 
             if new_singer_name is not None:
                 #validate singer's name
-                self._validate_str_arguments(new_singer_name)
+                self._validate_str_arguments(new_singer_name=new_singer_name)
                 
 
             if new_genre is not None:
 
                 #validate genre input
-                self._validate_str_arguments(new_genre)
+                self._validate_str_arguments(new_genre=new_genre)
                 
 
             if new_duration is not None:
 
                 #validate duration input
-                self._validate_duration(new_duration)
-                
+                self._validate_duration(new_duration)               
                 
 
             if new_release_date is not None:
@@ -258,8 +257,7 @@ class Song:
 
             if new_release_date is not None:
                   #change release date
-                  self.release_time = new_release_date  
-                  
+                  self.release_time = new_release_date                   
                   
 
             print('Song updated')
