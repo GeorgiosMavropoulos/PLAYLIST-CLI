@@ -1,23 +1,91 @@
-# Music Playlist Sorter
-A console-based music playlist sorter written in Python, developed for CET3016 Enterprise Software Engineering, University of Sunderland.
+Music Playlist Sorter (PLAYLIST-CLI)
+
+A console-based music playlist sorter and manager written in Python, developed for CET3016 Enterprise Software Engineering, University of Sunderland.
 
 Features
-1. User login, with a five-minute lock message after three failed attempts
-2. Load playlists from a file
-3. Add, change and remove songs (name, singer, genre)
-4. Rename and remove playlists
-5. Find songs duplicated across one or more playlists
-6. Sort playlists by name (ascending)
-7. Sort songs in each playlist by name (ascending)
-8. Shuffle songs in each playlist
-9. Export playlists and their songs to a readable text file
 
-Design
-Class	               Responsibility
-Authentication	     Login, failed attempts and locking
-Menu classes	       User input, output and routing
-Playlist Manager	   The collection of playlists
-Playlist	           The songs in one playlist
-Song	               Song details
-File	               Loading and exporting playlists
+1. User Authentication & Security: Secure user login with a 5-minute lockout mechanism after three consecutive failed authentication attempts.
+2. Playlist File Management: Load playlists and songs from text/data files and export playlists along with their songs to readable text files.
+3. Song Management: Add new songs (with name, singer, genre, duration, and ISO release date), update existing song details, and remove songs.
+4. Playlist Management: Create, rename, and delete playlists (along with all contained songs).
+5. Advanced Operations: 
+   - Find songs duplicated across one or more playlists.
+   - Sort playlists by name in ascending order.
+   - Sort songs in each playlist by name in ascending order.
+   - Shuffle songs within each playlist.
+6. Robust Menu Routing & Error Handling: Interactive console menus routed via MenuRouter with comprehensive validation and exception handling for arguments, file operations, playlists, and songs.
+7. Comprehensive Testing Suite: Full unit and integration testing suite built with pytest covering all system components.
+8. Export a playlist in a txt file.
 
+
+
+System Design & Architecture
+
+| Class / Module       | Responsibility                                                                          |
+|----------------------|-----------------------------------------------------------------------------------------|
+| Authentication       | Handles user verification, tracking failed login attempts, and account locking.         |
+| User                 | Represents system user credentials and account state.                                   |
+| LoginMenu / MainMenu | Handles user console input, output rendering, and menu interfaces.                      |
+| MenuRouter           | Manages application control flow, menu selections, and action routing.                  |
+| Playlist Manager     | Manages the collection of playlists, file loading, and playlist-level operations.       |
+| Playlist             | Manages individual playlists and their collection of songs.                             |
+| Song                 | Encapsulates song details (name, singer, genre, duration, release date).                |
+| File                 | Handles file reading, parsing, and exporting of playlist data.                          |
+| Exceptions           | Custom exception hierarchy for files, playlists, arguments, songs, and locked accounts. |
+
+
+
+Getting Started & Installation
+
+Prerequisites
+- Python 3.x installed on your system.
+
+Setup Instructions
+
+1. Navigate to the project source code directory (PLAYLIST-CLI).
+2. Create a virtual environment:
+   bash
+   python -m venv .venv
+   
+3. Activate the virtual environment:
+   - On Windows (PowerShell):
+     powershell
+     .venv/Scripts/Activate.ps1
+     
+   - On macOS/Linux:
+     bash
+     source .venv/bin/activate
+     
+4. Install dependencies (including pytest):
+   bash
+   pip install -r requirements.txt
+   
+5. Run the application:
+   bash
+   py -m main
+   
+   (Alternatively: python main.py or python -m main depending on your Python installation environment).
+
+
+
+Running Tests
+
+The project includes an automated test suite using pytest. 
+
+To run the entire test suite automatically:
+bash
+pytest
+
+
+> Note: Do not modify pyproject.toml as it contains required test configurations and path settings.
+
+Running Individual Tests
+You can also run specific module tests independently:
+- User Class Tests: pytest tests/test_user_class.py
+- Authentication Tests: pytest tests/test_authentication_class.py
+- Login Menu Tests: pytest tests/test_login_menu.py
+- Song Tests: pytest tests/test_song.py
+- Playlist Tests: pytest tests/test_playlist.py
+- Playlist Manager Tests: pytest tests/test_playlist_manager.py
+- Menu Router Tests: pytest tests/test_menu_router.py
+- File Handler Tests: pytest tests/test_file.py
