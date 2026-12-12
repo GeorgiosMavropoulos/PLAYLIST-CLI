@@ -72,7 +72,7 @@ class Song:
 
     
     
-    def _validate_str_arguments(self,*args):
+    def _validate_str_arguments(self,**kwargs):
                """
                  Validates a dynamic number of string arguments and raises:
     
@@ -84,17 +84,17 @@ class Song:
     
                """
     
-               for arg in args:
-                      if arg is None or arg == "":
-                              raise EmptyArgumentException(f"You have to input {arg}.")
+               for name,value in kwargs:
+                      if value is None or value == "":
+                              raise EmptyArgumentException(f"You have to input {name}.")
     
-                      if not isinstance(arg, str):
-                                          raise InvalidTypeArgumentException(f"{arg} must be a valid string")
+                      if not isinstance(value, str):
+                                          raise InvalidTypeArgumentException(f"{name} must be a valid string")
     
                       #allow whitespaces in the middle since an argument can contain spaces in the middle if is
                       # song name. e.g. Sweet Symphony
-                      if arg != arg.strip():
-                                          raise ArgumentContainsWhiteSpacesException(f"{arg} cannot contain whitespaces")
+                      if value != value.strip():
+                                          raise ArgumentContainsWhiteSpacesException(f"{name} cannot contain whitespaces. Your input is:{value!r}")
 
 
     def _validate_duration(self, duration: int) -> None:
@@ -231,8 +231,7 @@ class Song:
             if new_duration is not None:
 
                 #validate duration input
-                self._validate_duration(new_duration)
-                
+                self._validate_duration(new_duration)               
                 
 
             if new_release_date is not None:
@@ -258,8 +257,7 @@ class Song:
 
             if new_release_date is not None:
                   #change release date
-                  self.release_time = new_release_date  
-                  
+                  self.release_time = new_release_date                   
                   
 
             print('Song updated')
