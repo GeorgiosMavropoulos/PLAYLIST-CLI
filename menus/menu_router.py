@@ -29,7 +29,7 @@ class MenuRouter:
             2: self.add_song,
             3: self.update_song,
             4: self.rename_playlist,
-            #5: self.remove_playlist,
+            5: self.remove_playlist,
             #6: self.remove_song_from_playlist,
             #7: self.display_duplicate_songs,
             #8: self.sort_playlists_by_name_ascendingly,
@@ -202,6 +202,25 @@ class MenuRouter:
         #print the new playlist
         print("Success. Playlist's name update")
         print(playlist)
+
+    def remove_playlist(self)->None:
+        """
+           Calls playlist_manager.delete_playlist(playlist_name). delete_playlist() internally validates against invalid argument inputs 
+           and validates if playlist exists. If playlist is available in memory it removes all songs and the playlist.
+             It prints a success message if succeeds
+        """
+
+        #display playlists so user can pick his favorite to delete
+        print(self.playlist_manager.display_all_playlists())
+        #prompt user to choose a playlist
+        playlist_to_delete = input("Insert playlist name to delete: ")
+
+        #call the method to delete the playlist from memory
+        self.playlist_manager.delete_playlist(playlist_to_delete)
+
+        #re-print the playlists to verify the deletion
+        print('Printing the playlists again to verify deletion.')
+        print(self.playlist_manager.display_all_playlists())
 
 
 
