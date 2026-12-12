@@ -3,10 +3,12 @@
   Handles all routing logic between user's choices
 """
 import sys
+from exceptions.song_exceptions import SongNotFoundException 
 from exceptions.argument_exceptions import (
     EmptyArgumentException,
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
+    
 )
 from exceptions.playlist_exceptions import PlaylistNotFoundException, EmptyPlaylistException, DuplicatePlaylistException
 from exceptions.file_exceptions import (FileDoesNotExistException,InvalidFileTypeException)
@@ -33,7 +35,7 @@ class MenuRouter:
             #8: self.sort_playlists_by_name_ascendingly,
             #9: self.sort_songs_in_each_playlist_ascendingly,
             #10:self.shuffle_songs_in_each_playlist,
-            #13:self.display_all_playlistts,
+            #11:self.display_all_playlists,
             #12:self.export_playlist_and_their_songs,
            
             
@@ -49,12 +51,12 @@ class MenuRouter:
                 print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
 
                 sys.exit(0)
-                break
+                
             self.route(choice)
 
     def route(self, choice: int) -> None:
         """
-            Routes the prefered actions
+            Routes the selected actions
         """
         action = self._routes[choice]
         try:
@@ -64,13 +66,15 @@ class MenuRouter:
         except (ValueError, TypeError, InvalidTypeArgumentException,
                 FileDoesNotExistException, InvalidFileTypeException,
                 EmptyArgumentException, ArgumentContainsWhiteSpacesException,
-                PlaylistNotFoundException, EmptyPlaylistException, DuplicatePlaylistException) as e:
+                PlaylistNotFoundException, EmptyPlaylistException, DuplicatePlaylistException,SongNotFoundException) as e:
             print(e)
 
     def load_playlist(self) -> None:
         """Calls load_playlist_action from playlist_manager"""
         filename = input('Please provide the name of the file to load the playlist: ')
         self.playlist_manager.load_playlist_action(filename)
+        #print the playlists so user can view them
+        print(self.playlist_manager.display_all_playlists())
 
     def add_song(self)-> None:
         """
@@ -99,5 +103,71 @@ class MenuRouter:
         playlist = self.playlist_manager.add_song_to_playlist(playlist_name,song_name,singer_name,genre,duration,release_date)
 
         print(playlist)
+
+
+    def update_song(self)->None:
+        """
+          Updates a song if exists. Asks from users to select a playlist and prints the playlists with all its songs on screen.
+          Users can choose a song. Calls get_song() from Playlist and if song exists requests from users to input new song details.
+          Users can update which inputs they want and leave the other None
+          Class functions validate against falsed inputs
+        
+        """
+
+        #display all the playlists with the songs so user can choose
+        playlists = self.playlist_manager.display_all_playlists()
+        print(playlists)
+        playlist_name = input("Select a playlist to update a song: ")
+
+        #validate that playlist actually exists
+        playlist = self.playlist_manager.get_playlist(playlist_name)
+
+        #if playlist exists select a song
+        song_name = input("Insert song's name to update: ")
+
+        #validate that song actually exists
+        song = playlist.get_song(song_name)
+
+        #if song exists update its fields
+
+        print("You can choose to update your desired song's field. Leave empty any field you do not want to update")
+
+        new_song_name_input = input("Insert new song name: (press enter if you want to skip it): ")
+
+        #convert the input to None if user presses enter
+        new_song_name = None if new_song_name_input == "" else new_song_name_input
+        
+
+        new_singer_name_input  = input("Insert singer's name (press enter if you want to skip it): ")
+
+        #convert the input to None if user presses enter
+        new_singer_name = None if new_singer_name_input == "" else new_singer_name_input
+
+        new_genre_input  = input("Insert genre (press enter if you want to skip it): ")
+
+        #convert the input to None if user presses enter
+        new_genre = None if new_genre_input == "" else new_genre_input
+
+        new_duration_input  = input("Insert duration ((format: 100),press enter if you want to skip it): ")
+
+        
+        if new_duration_input  != "":
+            #convert duration to int if input is not none
+            new_duration = int(new_duration_input)
+        else:
+            new_duration = None
+
+        new_release_date_input = input("Insert release date (format YYYY-MM-DD) (press enter if you want to skip it): ")
+
+        #convert the input to None if user presses enter
+        new_release_date = None if new_release_date_input == "" else new_release_date_input
+
+
+        #update song
+        #will handle validations internally
+        song.update_song(new_song_name,new_singer_name,new_genre,new_duration,new_release_date)
+
+        print(playlist) #print the playlist to confirm update
+
 
 
