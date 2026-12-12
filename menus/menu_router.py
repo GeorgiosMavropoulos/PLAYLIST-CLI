@@ -28,7 +28,7 @@ class MenuRouter:
             1: self.load_playlist,
             2: self.add_song,
             3: self.update_song,
-            #4: self.rename_playlist,
+            4: self.rename_playlist,
             #5: self.remove_playlist,
             #6: self.remove_song_from_playlist,
             #7: self.display_duplicate_songs,
@@ -109,7 +109,8 @@ class MenuRouter:
         """
           Updates a song if exists. Asks from users to select a playlist and prints the playlists with all its songs on screen.
           Users can choose a song. Calls get_song() from Playlist and if song exists requests from users to input new song details.
-          Users can update which inputs they want and leave the other None
+          Users can update which inputs they want and leave the other None. 
+          Since pressing enter == "" I run a validation to update it to None so song.update_song do not crash.
           Class functions validate against falsed inputs
         
         """
@@ -168,6 +169,39 @@ class MenuRouter:
         song.update_song(new_song_name,new_singer_name,new_genre,new_duration,new_release_date)
 
         print(playlist) #print the playlist to confirm update
+
+
+
+    def rename_playlist(self)->None:
+        """
+            Displays all available playlists.
+            Requests from users to input their playlist's name to change.
+            Calls get_playlist(playlist_name) from Playlist_Manager class and delegate result to an object. 
+            This method returns the playlist if exists else it returns an error message. 
+            If exists calls rename_playlist from Playlsit_Manager to rename the playlist and then prints playlist's details on screen.
+            All validatations against invalid inputs happpen inside the methods.
+
+
+        """
+
+        #display available playlists. if no playlist exists it returns an error message.
+        print(self.playlist_manager.display_all_playlists())
+
+        #get the playlist user wants to change
+        playlist_name = input("Insert playlist's name to change: ")
+
+        #get the playlist if exists
+        playlist = self.playlist_manager.get_playlist(playlist_name)
+
+        #get new name
+        new_playlist_name = input(f"Insert new name for the playlist {playlist_name}: ")
+
+        #rename playlist
+        self.playlist_manager.rename_playlist(playlist.playlist_name,new_playlist_name)
+
+        #print the new playlist
+        print("Success. Playlist's name update")
+        print(playlist)
 
 
 
