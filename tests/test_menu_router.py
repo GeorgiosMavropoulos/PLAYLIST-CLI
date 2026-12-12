@@ -29,6 +29,17 @@ Tests:
         g. test against invalid new playlist name inputs (empty, whitespace-only, None) without printing success.
         h. test that multi-word target playlist names with spaces between words are allowed.
         i. test that DuplicatePlaylistException is raised when renaming to an existing playlist name without printing success.
+
+    - remove_playlist:
+        a. test that display_all_playlists is called and prints available playlists before prompting.
+        b. test that PlaylistNotFoundException is raised and input is not prompted when no playlists are found.
+        c. test that delete_playlist is called with the exact playlist name typed by the user.
+        d. test that PlaylistNotFoundException is raised and the verification print does not run when the target playlist does not exist.
+        e. test that delete_playlist removes the playlist and its songs, prints the verification message, and reprints the remaining playlists.
+        f. test against invalid playlist name inputs (empty, whitespace-only, non-string type / None) raising argument exceptions.
+        g. test that multi-word target playlist names with spaces between words are allowed.
+        h. test that PlaylistNotFoundException is raised on the second display_all_playlists call when deleting the last remaining playlist.
+
 """
 import pytest
 from unittest.mock import patch, MagicMock
@@ -57,6 +68,7 @@ class TestMenuRouter:
         self.main_menu = MagicMock(spec=MainMenu)
         self.playlist_manager = Playlist_Manager(File())
         self.file = File()
+        
         self.router = MenuRouter(self.main_menu, self.playlist_manager, self.file)
 
     def test_load_playlist_success(self, capsys):
@@ -335,4 +347,65 @@ class TestMenuRouter:
 
         captured = capsys.readouterr()
         assert "Success. Playlist's name update" not in captured.out
+
+    def test_remove_playlist_success(self, capsys):
+        """Test that successfully calls delete_playlist and reprints remaining playlists."""
+        p1 = Playlist("Workout", "2023-01-01")
+        p2 = Playlist("Favorites", "2023-01-02")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p1.add_song(song)
+        self.playlist_manager.add_playlist(p1)
+        self.playlist_manager.add_playlist(p2)
+
+        with patch("builtins.input", return_value="Workout"), \
+             patch.object(
+                 self.playlist_manager,
+                 "delete_playlist",
+                 wraps=self.playlist_manager.delete_playlist,
+             ) as mock_delete:
+            self.router.remove_playlist()
+
+        mock_delete.assert_called_once_with("Workout")
+        captured = capsys.readouterr()
+        assert "Printing the playlists again to verify deletion." in captured.out
+        assert "Favorites" in captured.out
+
+
+    def test_remove_playlist_falsed_name(self):
+        """Test that falsed playlist name (e.g. empty, whitespace, invalid type) raises argument exceptions."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        for bad_input in ("", "   ", 123):
+            with patch("builtins.input", return_value=bad_input):
+                with pytest.raises((
+                    EmptyArgumentException,
+                    ArgumentContainsWhiteSpacesException,
+                    InvalidTypeArgumentException,
+                )):
+                    self.router.remove_playlist()
+
+    def test_remove_playlist_does_not_exist(self):
+        """Test that playlist name which does not exist raises PlaylistNotFoundException."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", return_value="NonExistent"):
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.remove_playlist()
+
+
+    def test_remove_playlist_not_found_exception_on_display(self):
+        """Test that if no playlists exist to display PlaylistNotFoundException is raised."""
+        with patch.object(
+            self.playlist_manager,
+            "display_all_playlists",
+            side_effect=PlaylistNotFoundException("No playlists found"),
+        ):
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.remove_playlist()
+
+    
 
