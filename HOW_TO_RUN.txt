@@ -14,4 +14,5 @@
  δ. pytest tests/test_song.py Για την εκτέλεση των tests της κλάσης SONG
  ε. pytest tests/test_playlist.py Για την εκτέλεση των test που ελέγχουν τη κλάση Playlist
  ζ. pytest tests/test_playlist_manager.py Για την εκτέλεση των tests της κλάσης Playlist_Manager
+ η. pytest tests/test_menu_router.py Για την εκτέλεση των test της κλάσης MenuRouter
  
