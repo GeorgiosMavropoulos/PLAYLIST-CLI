@@ -25,7 +25,7 @@ class MenuRouter:
         self._routes = {
             1: self.load_playlist,
             2: self.add_song,
-            #3: self.update_song,
+            3: self.update_song,
             #4: self.rename_playlist,
             #5: self.remove_playlist,
             #6: self.remove_song_from_playlist,

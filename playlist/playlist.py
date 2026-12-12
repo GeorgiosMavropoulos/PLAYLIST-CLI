@@ -181,6 +181,8 @@ class Playlist:
                       InvalidTypeArgumentException: If song_name is not string
                       
                       ArgumentContainsWhiteSpacesException: If song_name contains null or whitespaces
+
+                      SongNotFoundException: If song does not exist
                       
            
            """
@@ -188,10 +190,10 @@ class Playlist:
            self._validate_str_arguments(song_name)
 
            for song in self.songs:
-                  if song.song_name == song:
+                  if song.song_name == song_name:
                          return song
                   
-           raise SongNotFoundException(f'{song} does not exist')
+           raise SongNotFoundException(f'{song_name} does not exist')
 
     def remove_all_songs(self,playlist_name: str)-> None:
            """
