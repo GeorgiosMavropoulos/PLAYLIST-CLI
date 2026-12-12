@@ -93,7 +93,7 @@ class MainMenu:
              break         
 
 
-        return input_choice
+        return int(input_choice)
 
 
    
