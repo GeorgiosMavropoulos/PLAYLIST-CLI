@@ -40,6 +40,13 @@ Tests:
         g. test that multi-word target playlist names with spaces between words are allowed.
         h. test that PlaylistNotFoundException is raised on the second display_all_playlists call when deleting the last remaining playlist.
 
+    - remove_song_from_playlist:
+        a. test the method successfully removed a song from a playlist (calls display_all_playlists, get_playlist, remove_song, and prints).
+        b. test that the method self.playlist_manager.get_playlist(playlist_name) raises the expected exceptions if input is invalid.
+        c. test that the method self.playlist_manager.get_playlist(playlist_name) raises the expected exception if playlist does not exist.
+        d. test that print(self.playlist_manager.display_all_playlists()) raises the expected exception if no playlist exists.
+        e. test that playlist.remove_song(song_to_delete) raises the expected exceptions against invalid inputs or if song does not exist.
+
 """
 import pytest
 from unittest.mock import patch, MagicMock
@@ -407,5 +414,64 @@ class TestMenuRouter:
             with pytest.raises(PlaylistNotFoundException):
                 self.router.remove_playlist()
 
+    def test_remove_song_from_playlist_success(self, capsys):
+        """Test the method successfully removed a song from a playlist."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Song1"]), \
+             patch.object(self.playlist_manager, "display_all_playlists", wraps=self.playlist_manager.display_all_playlists) as mock_display, \
+             patch.object(self.playlist_manager, "get_playlist", wraps=self.playlist_manager.get_playlist) as mock_get, \
+             patch.object(p, "remove_song", wraps=p.remove_song) as mock_remove:
+
+            self.router.remove_song_from_playlist()
+
+        assert mock_display.call_count >= 1
+        mock_get.assert_called_once_with("Workout")
+        mock_remove.assert_called_once_with("Song1")
+        captured = capsys.readouterr()
+        assert "Song1 has been deleted!" in captured.out
+
+    def test_remove_song_from_playlist_get_playlist_invalid_input(self):
+        """Test that get_playlist raises the expected exceptions if input is invalid."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        for bad_input in ("", "   ", None):
+            with patch("builtins.input", side_effect=[bad_input, "Song1"]):
+                with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+                    self.router.remove_song_from_playlist()
+
+    def test_remove_song_from_playlist_get_playlist_not_found(self):
+        """Test that get_playlist raises PlaylistNotFoundException if playlist does not exist."""
+        with patch("builtins.input", side_effect=["NonExistent", "Song1"]):
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.remove_song_from_playlist()
+
+    def test_remove_song_from_playlist_display_not_found(self):
+        """Test that display_all_playlists raises PlaylistNotFoundException if no playlist exists."""
+        with patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists")):
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.remove_song_from_playlist()
+
     
 
+    def test_remove_song_from_playlist_song_invalid_or_not_found(self):
+        """Test that playlist.remove_song raises expected exceptions against invalid inputs or if song does not exist."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "NonExistentSong"]):
+            with pytest.raises(SongNotFoundException):
+                self.router.remove_song_from_playlist()
+
+        for bad_song in ("", "   ", None):
+            with patch("builtins.input", side_effect=["Workout", bad_song]):
+                with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
+                    self.router.remove_song_from_playlist()
+
+   
