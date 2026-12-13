@@ -46,8 +46,20 @@ Tests:
         c. test that the method self.playlist_manager.get_playlist(playlist_name) raises the expected exception if playlist does not exist.
         d. test that print(self.playlist_manager.display_all_playlists()) raises the expected exception if no playlist exists.
         e. test that playlist.remove_song(song_to_delete) raises the expected exceptions against invalid inputs or if song does not exist.
+    
+    -display_duplicate_songs:
+        a. test that the method delegates directly to self.playlist_manager.find_duplicate_songs() and returns None.
+        b. test that self.playlist_manager.find_duplicate_songs() raises PlaylistNotFoundException when no playlists exist.
+        c. test that the method prints 'No duplicates found' when all songs are unique.
+        d. test that self.playlist_manager.find_duplicate_songs() detects duplicate songs inside a single playlist (case-insensitive) and prints the count.
+        e. test that the method detects duplicate songs spanning multiple playlists and prints the count per playlist.
 
-"""
+    -sort_playlists_by_name_ascendingly:
+        a. test that self.playlist_manager.sort_playlists_ascendingly() raises PlaylistNotFoundException when no playlists exist.
+        b. test that the method prints the single-playlist notice, calls sort_playlists_ascendingly() and display_all_playlists(), and returns None when only one playlist exists.
+        c. test that self.playlist_manager.sort_playlists_ascendingly() returns None and prints the single-playlist notice when only one playlist is stored.
+        d. test that the method sorts multiple playlists ascending by name and prints the output of self.playlist_manager.display_all_playlists().
+    """
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -546,4 +558,71 @@ class TestMenuRouter:
             in captured.out
         )
 
-   
+    def test_sort_playlists_by_name_ascendingly_empty_raises(self):
+        """Raises PlaylistNotFoundException when no playlists exist."""
+        with pytest.raises(
+            PlaylistNotFoundException,
+            match="There aren't any playlists to sort.",
+        ):
+            self.router.sort_playlists_by_name_ascendingly() 
+
+
+    def test_sort_playlists_by_name_ascendingly_single_playlist(self, capsys):
+        """Prints notice, returns None from manager, and still displays the playlist."""
+        summer = Playlist("Summer", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+
+        with patch.object(
+            self.playlist_manager,
+            "sort_playlists_ascendingly",
+            wraps=self.playlist_manager.sort_playlists_ascendingly,
+        ) as mock_sort, patch.object(
+            self.playlist_manager,
+            "display_all_playlists",
+            wraps=self.playlist_manager.display_all_playlists,
+        ) as mock_display:
+            result = self.router.sort_playlists_by_name_ascendingly()
+
+        mock_sort.assert_called_once_with()
+        mock_display.assert_called_once_with()
+        assert result is None
+        captured = capsys.readouterr()
+        assert "There's only one playlists available. Nothing to sort" in captured.out  
+
+
+    def test_sort_playlists_ascendingly_single_returns_none(self, capsys):
+        """Returns None directly when only one playlist is stored."""
+        self.playlist_manager.add_playlist(Playlist("Summer", "2026-09-11"))
+
+        sorted_dict = self.playlist_manager.sort_playlists_ascendingly()
+
+        assert sorted_dict is None
+        captured = capsys.readouterr()
+        assert "There's only one playlists available. Nothing to sort" in captured.out
+
+
+    def test_sort_playlists_by_name_ascendingly_multiple(self, capsys):
+        """Sorts multiple playlists ascending by name and prints display_all_playlists output."""
+        for name in ("Summer", "Classic", "Roadtrip"):
+            self.playlist_manager.add_playlist(Playlist(name, "2026-09-11"))
+
+        with patch.object(
+            self.playlist_manager,
+            "sort_playlists_ascendingly",
+            wraps=self.playlist_manager.sort_playlists_ascendingly,
+        ) as mock_sort, patch.object(
+            self.playlist_manager,
+            "display_all_playlists",
+            return_value="Classic\nRoadtrip\nSummer",
+        ) as mock_display:
+            self.router.sort_playlists_by_name_ascendingly()
+
+        mock_sort.assert_called_once_with()
+        mock_display.assert_called_once_with()
+        assert list(self.playlist_manager.playlists.keys()) == [
+            "Classic",
+            "Roadtrip",
+            "Summer",
+        ]
+        captured = capsys.readouterr()
+        assert "Classic\nRoadtrip\nSummer" in captured.out
