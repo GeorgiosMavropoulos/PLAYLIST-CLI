@@ -75,7 +75,7 @@ class MainMenu:
         print("  Option 5.  Remove a playlist including all songs")
         print("  Option 6.  Remove a song from a playlist")
         print("  Option 7.  Identify duplicate songs across playlists (Load a playlist first!)")
-        print("  Option 8.  Sort playlists by name (ascending)")
+        print("  Option 8.  Sort playlists by name (ascending) (Load a playlist first!)")
         print("  Option 9.  Sort songs in each playlist by name (ascending)")
         print("  Option 10. Shuffle stored songs in each playlist")
         print("  Option 11. Display all playlists")
