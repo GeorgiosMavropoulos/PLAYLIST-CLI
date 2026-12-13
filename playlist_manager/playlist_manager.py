@@ -15,6 +15,8 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from collections import Counter
+
 from typing import Optional
 from song.song import Song
 from file_handler.file import File
@@ -477,8 +479,11 @@ class Playlist_Manager:
         else:
             #loop through the new dict to display the playlist-song pair in string
             for k,v in duplicates.items():
-                formated_playlists = ", ".join(set(v))
-                print(f'The song {k} is duplicated in Playlists: {formated_playlists}')
+                #concatenate values + it's count
+                count = Counter(v)
+                parts = [f"{name} ({n})" for name, n in count.items()]
+                print(f'The song "{k}" appears in: {", ".join(parts)}')
+              
 
         return duplicates
 

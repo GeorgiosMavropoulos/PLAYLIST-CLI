@@ -31,7 +31,7 @@ class MenuRouter:
             4: self.rename_playlist,
             5: self.remove_playlist,
             6: self.remove_song_from_playlist,
-            #7: self.display_duplicate_songs,
+            7: self.display_duplicate_songs,
             #8: self.sort_playlists_by_name_ascendingly,
             #9: self.sort_songs_in_each_playlist_ascendingly,
             #10:self.shuffle_songs_in_each_playlist,
@@ -262,6 +262,21 @@ class MenuRouter:
 
         #print again the playlist to verify deletion
         print(playlist)
+
+
+    def display_duplicate_songs(self)->None:
+        """
+            Calls find_duplicate_songs which searches for duplicates inside the dictionary. 
+            If no playlist exists it returns an error message.
+            If it does not contain duplicate songs it informs users, otherwise returns the duplicate ones.
+
+        
+        """
+
+        #search for duplicate songs and display them if any
+        self.playlist_manager.find_duplicate_songs()
+
+
 
         
 

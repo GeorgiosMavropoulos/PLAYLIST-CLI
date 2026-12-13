@@ -474,4 +474,76 @@ class TestMenuRouter:
                 with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
                     self.router.remove_song_from_playlist()
 
+    def test_display_duplicate_songs_delegates_to_find(self):
+        """Router delegates directly to playlist_manager.find_duplicate_songs."""
+        with patch.object(
+            self.playlist_manager,
+            "find_duplicate_songs",
+            wraps=self.playlist_manager.find_duplicate_songs,
+        ) as mock_find:
+            p = Playlist("Workout", "2026-09-11")
+            p.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
+            self.playlist_manager.add_playlist(p)
+
+            result = self.router.display_duplicate_songs()
+
+        mock_find.assert_called_once_with()
+        assert result is None
+
+
+    def test_display_duplicate_songs_no_playlists_raises(self):
+        """Raises PlaylistNotFoundException when no playlists exist."""
+        with pytest.raises(
+            PlaylistNotFoundException,
+            match="Currently there are not any playlists to lookup.",
+        ):
+            self.router.display_duplicate_songs()
+
+    def test_display_duplicate_songs_no_duplicates(self, capsys):
+        """Prints 'No duplicates found' when all songs are unique."""
+        p = Playlist("Summer", "2026-09-11")
+        p.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
+        p.add_song(Song("Dreams", "Fleetwood Mac", "Rock", 257, "1977-03-24"))
+        self.playlist_manager.add_playlist(p)
+
+        self.router.display_duplicate_songs()
+
+        captured = capsys.readouterr()
+        assert "No duplicates found" in captured.out
+
+
+    def test_find_duplicate_songs_same_playlist(self, capsys):
+        """Detects duplicate songs inside a single playlist (case-insensitive)."""
+        p = Playlist("Roadtrip", "2026-12-13")
+        p.add_song(Song("Comfortably", "Pink Floyd", "Rock", 382, "1979-11-30"))
+        p.add_song(Song("comfortably", "Pink Floyd", "Rock", 382, "1979-11-30"))
+        self.playlist_manager.add_playlist(p)
+
+        duplicates = self.playlist_manager.find_duplicate_songs()
+
+        assert duplicates == {"comfortably": ["Roadtrip", "Roadtrip"]}
+        captured = capsys.readouterr()
+        assert 'The song "comfortably" appears in: Roadtrip (2)' in captured.out
+
+
+    def test_display_duplicate_songs_across_playlists(self, capsys):
+        """Detects duplicate songs spanning multiple playlists and counts per playlist."""
+        summer = Playlist("Summer", "2026-09-11")
+        summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
+        summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
+
+        classic = Playlist("Classic", "2026-09-11")
+        classic.add_song(Song("hotel california", "Eagles", "Rock", 180, "1990-01-10"))
+
+        self.playlist_manager.add_playlist(summer)
+        self.playlist_manager.add_playlist(classic)
+
+        self.router.display_duplicate_songs()
+
+        captured = capsys.readouterr()
+        assert (
+            'The song "hotel california" appears in: Summer (2), Classic (1)'
+            in captured.out
+        )
+
    
