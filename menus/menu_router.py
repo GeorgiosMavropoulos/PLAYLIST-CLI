@@ -30,7 +30,7 @@ class MenuRouter:
             3: self.update_song,
             4: self.rename_playlist,
             5: self.remove_playlist,
-            #6: self.remove_song_from_playlist,
+            6: self.remove_song_from_playlist,
             #7: self.display_duplicate_songs,
             #8: self.sort_playlists_by_name_ascendingly,
             #9: self.sort_songs_in_each_playlist_ascendingly,
@@ -226,6 +226,44 @@ class MenuRouter:
         #re-print the playlists to verify the deletion
         print('Printing the playlists again to verify deletion.')
         print(self.playlist_manager.display_all_playlists())
+
+    def remove_song_from_playlist(self)->None:
+        """
+            Removes a song from a given playlist if playlist and song exist.
+            Displays all playlists so the user can choose. Prompts user to input playlist's name 
+            to delete. If playlist does not exist raises an exception.
+            Prompts user to input song's name to delete. If song does not exist in selected playlist
+            raises an error. If song was deleted it returns a message to aknowledge users and prints
+            again the playlists.
+        
+        """
+
+        #display all playlists
+        print(self.playlist_manager.display_all_playlists())
+
+        #request user to select a playlist to remove a song
+
+        playlist_name = input("Select playlist to remove a song: ")
+
+        #fetch playlist object
+        #will raise an error if playlist does not exist
+        playlist = self.playlist_manager.get_playlist(playlist_name)
+
+        #print playlist information
+        print(playlist)
+
+        #request user which song to delete
+        song_to_delete = input("Select a song to delete: ")
+
+        #call remove_song to delete the selected song
+        #will raise an error if song does not exists
+        #validates against invalid input parameters
+        playlist.remove_song(song_to_delete)
+
+        #print again the playlist to verify deletion
+        print(playlist)
+
+        
 
 
 
