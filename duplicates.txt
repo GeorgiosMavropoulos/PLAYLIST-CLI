@@ -1,0 +1,82 @@
+Playlist_Name: Jazz
+
+Creation_Date: 2026-09-11
+ 
+Song_Name: Hotel California
+
+Singer: Eagles
+
+Genre: Rock
+
+Duration: 180
+
+Release_Time: 1990-01-10
+ 
+Song_Name: Hotel California
+
+Singer: Eagles
+
+Genre: Rock
+
+Duration: 180
+
+Release_Time: 1990-01-10
+ 
+Song_Name: Dreams
+
+Singer: Fleetwood Mac
+
+Genre: Rock
+
+Duration: 257
+
+Release_Time: 1977-03-24
+
+
+Playlist_Name: Samba
+
+Creation_Date: 2026-09-11
+ 
+Song_Name: Test
+
+Singer: Eagles
+
+Genre: Classic
+
+Duration: 180
+
+Release_Time: 1990-10-11
+ 
+Song_Name: Hotel California
+
+Singer: Eagles
+
+Genre: Rock
+
+Duration: 180
+
+Release_Time: 1990-01-10
+ 
+Song_Name: Test
+
+Singer: Eagles
+
+Genre: Classic
+
+Duration: 180
+
+Release_Time: 1990-10-11
+
+
+Playlist_Name: Roadtrip
+Creation_Date: 2026-12-13
+Song_Name: Comfort
+Singer: Pink Floyd
+Genre: Rock
+Duration: 382
+Release_Time: 1979-11-30
+Song_Name: Comfort
+Singer: Pink Floyd
+Genre: Rock
+Duration: 382
+Release_Time: 1979-11-30
