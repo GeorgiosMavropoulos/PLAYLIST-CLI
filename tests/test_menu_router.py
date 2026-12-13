@@ -59,6 +59,18 @@ Tests:
         b. test that the method prints the single-playlist notice, calls sort_playlists_ascendingly() and display_all_playlists(), and returns None when only one playlist exists.
         c. test that self.playlist_manager.sort_playlists_ascendingly() returns None and prints the single-playlist notice when only one playlist is stored.
         d. test that the method sorts multiple playlists ascending by name and prints the output of self.playlist_manager.display_all_playlists().
+    
+    
+    - display_all_playlists:
+        a. test that the method delegates to self.playlist_manager.display_all_playlists(), prints the playlists separated by blank lines, and returns None.
+        b. test that self.playlist_manager.display_all_playlists() returns a single playlist string without extra blank separators.
+        c. test that self.playlist_manager.display_all_playlists() raises PlaylistNotFoundException when no playlists exist.
+    
+    - export_playlist_and_their_songs:
+        a. test that the method prompts for a filename, calls self.file.export_playlist(filename, playlists), and returns None.
+        b. test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist.
+        c. test that self.file.export_playlist(filename, playlists) raises the expected exception (EmptyArgumentException, ArgumentContainsWhiteSpacesException, or InvalidTypeArgumentException) for invalid filenames.
+    
     """
 import pytest
 from unittest.mock import patch, MagicMock
