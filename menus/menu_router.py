@@ -32,7 +32,7 @@ class MenuRouter:
             5: self.remove_playlist,
             6: self.remove_song_from_playlist,
             7: self.display_duplicate_songs,
-            #8: self.sort_playlists_by_name_ascendingly,
+            8: self.sort_playlists_by_name_ascendingly,
             #9: self.sort_songs_in_each_playlist_ascendingly,
             #10:self.shuffle_songs_in_each_playlist,
             #11:self.display_all_playlists,
@@ -275,6 +275,22 @@ class MenuRouter:
 
         #search for duplicate songs and display them if any
         self.playlist_manager.find_duplicate_songs()
+
+
+    def sort_playlists_by_name_ascendingly(self)->None:
+        """
+            Sorts all playlists by name ascendingly
+            Calls sort_playlists_ascendingly from playlist_manager
+            sort_playlists_ascendingly validates whether there are playlists and raises an error if not.
+            If only one playlist exists it informs user that there's nothing to sort since only one playlist exists
+            Finally it calls display_all_playlists() from playlist manager in order to show that playlists have been sorted
+        """
+
+        #call sort_playlists_ascendingly()
+        self.playlist_manager.sort_playlists_ascendingly()
+
+        #display all the playlists
+        print(self.playlist_manager.display_all_playlists())
 
 
 
