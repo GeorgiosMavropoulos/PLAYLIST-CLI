@@ -5,7 +5,7 @@ Contains:
     Filename validation (validate_filename_argument) for empty, non-string types, whitespaces, and invalid  extensions.
     File existence checking (_file_exists) and FileDoesNotExistException handling.
     Loading a playlist (load_playlist) successfully and handling IOError.
-    Exporting a playlist (export_playlist) successfully and handling IOError.
+    Exporting a playlist (export_playlist) successfully and handling IOError and data validation errors.
     Deleting a file (delete_file) successfully and handling IOError.
 """
 import os
@@ -156,23 +156,43 @@ class TestFileClass:
     def test_export_playlist_success(self, tmp_path):
         """Test that export_playlist successfully appends data to a file."""
         p = tmp_path / "playlist.txt"
-        
-        self.file_handler.export_playlist(str(p), "Song A\n")
-        
+
+        data = {"file": "test"}
+        self.file_handler.export_playlist(str(p), data)
+        self.file_handler.export_playlist(str(p), {"file2": "test2"})
+
         content = p.read_text(encoding="utf-8")
-        assert "Song A" in content
+        assert content == "test\ntest2\n"
 
     def test_export_playlist_raises_validation_error(self):
         """Test that export_playlist validates the filename and raises exception on invalid input."""
         with pytest.raises(EmptyArgumentException):
-            self.file_handler.export_playlist("", "Song A\n")
+            self.file_handler.export_playlist("", {"Summer": "Song A"})
+
+    @pytest.mark.parametrize(
+    ("bad_data", "expected_exc"),
+    [
+        (None, EmptyArgumentException),
+        ({}, EmptyArgumentException),
+        ("Song A\n", InvalidTypeArgumentException),
+    ],
+)
+    def test_export_playlist_raises_data_validation_error(
+    self, tmp_path, bad_data, expected_exc
+):
+        """Test that export_playlist raises the expected exception when data is empty or not a dict."""
+        p = tmp_path / "playlist.txt"
+
+        with pytest.raises(expected_exc):
+            self.file_handler.export_playlist(str(p), bad_data)
 
     def test_export_playlist_raises_io_error(self, tmp_path):
         """Test that export_playlist raises IOError when writing fails."""
         p = tmp_path / "playlist.txt"
-
+        data = {"file": "test"}
+        
         with pytest.raises(IOError), patch("builtins.open", side_effect=OSError("Write error")):
-            self.file_handler.export_playlist(str(p), "Song A\n")
+            self.file_handler.export_playlist(str(p), data)
 
 
     #test delete_file
