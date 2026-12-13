@@ -259,7 +259,7 @@ class Playlist:
             for song in self.songs:
                 if song.song_name == song_name:
                     self.songs.remove(song)
-                    print(f'{song } has been deleted!')
+                    print(f'{song_name} has been deleted!')
                     return
                
             raise SongNotFoundException(f'{song} does not exist')
