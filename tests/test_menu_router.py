@@ -626,3 +626,100 @@ class TestMenuRouter:
         ]
         captured = capsys.readouterr()
         assert "Classic\nRoadtrip\nSummer" in captured.out
+
+
+    def test_display_all_playlists_success(self, capsys):
+        """Test that the method delegates to self.playlist_manager.display_all_playlists(), prints the playlists separated by blank lines, and returns None."""
+        summer = Playlist("Summer", "2026-09-11")
+        classic = Playlist("Classic", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+        self.playlist_manager.add_playlist(classic)
+
+        with patch.object(
+            self.playlist_manager,
+            "display_all_playlists",
+            wraps=self.playlist_manager.display_all_playlists,
+        ) as mock_display:
+            result = self.router.display_all_playlists()
+
+        mock_display.assert_called_once_with()
+        assert result is None
+        captured = capsys.readouterr()
+        assert f"{summer}\n\n{classic}\n" == captured.out
+
+
+    def test_display_all_playlists_single_playlist(self):
+        """Test that self.playlist_manager.display_all_playlists() returns a single playlist string without extra blank separators."""
+        summer = Playlist("Summer", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+
+        output = self.playlist_manager.display_all_playlists()
+
+        assert output == str(summer)
+
+
+    def test_display_all_playlists_empty_raises(self):
+        """Test that self.playlist_manager.display_all_playlists() raises PlaylistNotFoundException when no playlists exist."""
+        with pytest.raises(
+            PlaylistNotFoundException,
+            match="Currently there are not any playlists to lookup.",
+        ):
+            self.router.display_all_playlists()
+
+
+
+    def test_export_playlist_and_their_songs_success(self):
+        """Test that the method prompts for a filename, calls self.file.export_playlist(filename, playlists), and returns None."""
+        summer = Playlist("Summer", "2026-09-11")
+        summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
+        self.playlist_manager.add_playlist(summer)
+
+        with patch("builtins.input", return_value="export.txt") as mock_input, patch.object(
+            self.file, "export_playlist"
+        ) as mock_export:
+            result = self.router.export_playlist_and_their_songs()
+
+        mock_input.assert_called_once_with(
+            "Insert the filename you want to create with all the playlists: "
+        )
+        mock_export.assert_called_once_with(
+            "export.txt", self.playlist_manager.playlists
+        )
+        assert result is None
+
+
+    def test_export_playlist_and_their_songs_empty_raises(self):
+        """Test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist."""
+        with patch("builtins.input") as mock_input, patch.object(
+            self.file, "export_playlist"
+        ) as mock_export:
+            with pytest.raises(
+                PlaylistNotFoundException,
+                match="Currently there isn't any playlist to export",
+            ):
+                self.router.export_playlist_and_their_songs()
+
+        mock_input.assert_not_called()
+        mock_export.assert_not_called()
+
+
+    @pytest.mark.parametrize(
+    ("bad_filename", "expected_exc"),
+        [
+            ("", EmptyArgumentException),
+            (None, EmptyArgumentException),
+            ("   ", ArgumentContainsWhiteSpacesException),
+            (123, InvalidTypeArgumentException),
+        ],
+    )
+
+    def test_export_playlist_and_their_songs_invalid_filename(
+        self, bad_filename, expected_exc
+    ):
+        """Test that self.file.export_playlist(filename, playlists) raises the expected exception for invalid filenames."""
+        summer = Playlist("Summer", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+
+        with patch("builtins.input", return_value=bad_filename):
+            with pytest.raises(expected_exc):
+                self.router.export_playlist_and_their_songs()
