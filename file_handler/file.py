@@ -151,7 +151,7 @@ class File:
                             
                     FileDoesNotExistException if file does not exist
                              
-                    EmptyArgumentException if argument is None  or it's: "" 
+                    EmptyArgumentException if argument is None  or it's: "" or if data is empty
                                                                       
                     InvalidTypeArgumentException if variable type is not string
                                                                       
@@ -162,11 +162,18 @@ class File:
           #validate input argument
           self.validate_filename_argument(filename)
           
-      
+          if data is None or (isinstance(data, dict) and len(data) == 0):
+                  raise EmptyArgumentException("There is nothing to export")
+          if not isinstance(data, dict):
+                  raise InvalidTypeArgumentException("data must be a dict")
 
           try:
                 with open(filename, 'a',encoding='utf-8') as file:
-                      file.write(data)
+                      #break the dictionary into str since write() accepts only strings
+                      for k,v in data.items():
+                        #keep only the value since I am going to export it via playlist_manager which saves them
+                        #in format key = playlist name, value= Playlist object
+                        file.write(f"{v}\n")
                       print("Saved here:", os.path.abspath(filename))
           except IOError as e:
                 raise IOError(f'Error, cannot write the data: {e}')
