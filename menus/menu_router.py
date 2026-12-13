@@ -37,7 +37,7 @@ class MenuRouter:
             #9: self.sort_songs_in_each_playlist_ascendingly,
             #10:self.shuffle_songs_in_each_playlist,
             11:self.display_all_playlists,
-            #12:self.export_playlist_and_their_songs,
+            12:self.export_playlist_and_their_songs,
            
             
         }
@@ -328,6 +328,32 @@ class MenuRouter:
         """
 
         print(self.playlist_manager.display_all_playlists())
+
+
+    def export_playlist_and_their_songs(self)->None:
+        """
+            Utilizes an object from class File to export the loaded playlists in a file.
+            Requests users to input a filename to export the file. file.export_playlist(filename) 
+            validates against invalid inputs
+            It loads all playlists and assign them to a variable
+            then this variable is getting exported.
+            If no playlist exists raises an error.
+        
+        """
+
+        
+        playlists:dict[str,str] = self.playlist_manager.playlists # get all playlists
+
+        #return an error if no playlist exists
+        if len(playlists) == 0:
+            raise PlaylistNotFoundException("Currently there isn't any playlist to export")
+        #request from user to input file's name
+        filename = input("Insert the filename you want to create with all the playlists: ")
+
+        #call the method from file class to export the playlists
+        self.file.export_playlist(filename,playlists)
+        
+
 
 
         
