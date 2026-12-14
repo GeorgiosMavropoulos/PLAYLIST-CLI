@@ -205,9 +205,7 @@ class Playlist:
               Returns: 
                          None
               
-              Raises:
-
-               
+              Raises:              
                        
                         EmptyArgumentException: If argument name is empty
                                     
@@ -259,7 +257,7 @@ class Playlist:
                     print(f'{song_name} has been deleted!')
                     return
                
-            raise SongNotFoundException(f'{song} does not exist')
+            raise SongNotFoundException(f'{song_name} does not exist')
 
 
 
