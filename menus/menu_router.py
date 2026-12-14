@@ -77,6 +77,9 @@ class MenuRouter:
         #print the playlists so user can view them
         print(self.playlist_manager.display_all_playlists())
 
+        
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
     def add_song(self)-> None:
         """
            Gets user's input to add a new song.
@@ -109,6 +112,9 @@ class MenuRouter:
         playlist = self.playlist_manager.add_song_to_playlist(playlist_name,song_name,singer_name,genre,duration,release_date)
 
         print(playlist)
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
 
     def update_song(self)->None:
@@ -176,6 +182,9 @@ class MenuRouter:
 
         print(playlist) #print the playlist to confirm update
 
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
+
 
 
     def rename_playlist(self)->None:
@@ -205,9 +214,11 @@ class MenuRouter:
         #rename playlist
         self.playlist_manager.rename_playlist(playlist.playlist_name,new_playlist_name)
 
-        #print the new playlist
-        print("Success. Playlist's name update")
+       
         print(playlist)
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
     def remove_playlist(self)->None:
         """
@@ -227,6 +238,10 @@ class MenuRouter:
         #re-print the playlists to verify the deletion
         print('Printing the playlists again to verify deletion.')
         print(self.playlist_manager.display_all_playlists())
+
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
     def remove_song_from_playlist(self)->None:
         """
@@ -264,6 +279,9 @@ class MenuRouter:
         #print again the playlist to verify deletion
         print(playlist)
 
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
+
 
     def display_duplicate_songs(self)->None:
         """
@@ -276,6 +294,9 @@ class MenuRouter:
 
         #search for duplicate songs and display them if any
         self.playlist_manager.find_duplicate_songs()
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
 
     def sort_playlists_by_name_ascendingly(self)->None:
@@ -292,6 +313,9 @@ class MenuRouter:
 
         #display all the playlists
         print(self.playlist_manager.display_all_playlists())
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
 
     
@@ -314,6 +338,9 @@ class MenuRouter:
         print("------AFTER SORTING------")
         print(self.playlist_manager.display_all_playlists())
 
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
+
     def shuffle_songs_in_each_playlist(self)->None:
         """
            Shuffles all songs across all playlists using playlist_manager's
@@ -333,6 +360,9 @@ class MenuRouter:
         print("------AFTER SHUFFLED------")
         print(self.playlist_manager.display_all_playlists())
 
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
+
         
     
 
@@ -344,6 +374,9 @@ class MenuRouter:
         """
 
         print(self.playlist_manager.display_all_playlists())
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
 
 
     def export_playlist_and_their_songs(self)->None:
@@ -368,6 +401,9 @@ class MenuRouter:
 
         #call the method from file class to export the playlists
         self.file.export_playlist(filename,playlists)
+
+        key = input("Press any key to return to the main menu: ")
+        self.main_menu.clear_console()
         
 
 
