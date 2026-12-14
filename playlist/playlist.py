@@ -266,7 +266,7 @@ class Playlist:
 
 
 
-    def sort_songs_by_name_ascendingly(self,playlist_name:str)-> list[Song]:
+    def sort_songs_by_name_ascendingly(self)-> list[Song]:
         """
                Sorts songs by ascending order if more than one song exists
 
@@ -280,16 +280,15 @@ class Playlist:
 
             
         """
-        #validate that playlist_name is a valid string with no whitespaces
-        self._validate_str_arguments(playlist_name=playlist_name)
+
 
         if self.count_songs() > 1:
                 #use a lambda expression to access list and sort by song name. sorting happens in lowercase
                 self.songs.sort(key=lambda s: s.song_name.lower()) 
         elif self.count_songs() == 1:
-                print(f"There's only one song in {playlist_name}. Nothing to sort")
+                print(f"There's only one song in the playlist. Nothing to sort")
         else:
-                raise SongNotFoundException(f'Currently there are no songs in {playlist_name}')
+                raise SongNotFoundException(f'Currently there are no songs in the playlist')
 
         return self.songs
 
