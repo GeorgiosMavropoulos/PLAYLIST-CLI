@@ -558,3 +558,59 @@ class TestPlaylistManager:
             manager.sort_songs_action()
 
 
+
+    def test_suffle_songs_action_multiple_playlists(self, sample_manager):
+        """Test that suffle_songs_action calls shuffle_songs(k.songs) on every playlist when multiple playlists exist."""
+        p1 = sample_manager.playlists["Workout"]
+        p2 = sample_manager.playlists["Chill Vibes"]
+        p3 = sample_manager.playlists["Roadtrip"]
+
+        with (
+            patch.object(p1, "shuffle_songs", wraps=p1.shuffle_songs) as spy_p1,
+            patch.object(p2, "shuffle_songs", wraps=p2.shuffle_songs) as spy_p2,
+            patch.object(p3, "shuffle_songs", wraps=p3.shuffle_songs) as spy_p3,
+        ):
+            result = sample_manager.suffle_songs_action()
+
+            assert result is None
+            spy_p1.assert_called_once_with(p1.songs)
+            spy_p2.assert_called_once_with(p2.songs)
+            spy_p3.assert_called_once_with(p3.songs)
+
+    def test_suffle_songs_action_single_playlist(self):
+        """Test that suffle_songs_action calls shuffle_songs when only 1 playlist exists."""
+        manager = Playlist_Manager(File())
+        p1 = Playlist("Workout", "2023-01-01")
+        p1.add_song(Song("Song1", "Artist", "Rock", 200, "2020-01-01"))
+        p1.add_song(Song("Song2", "Artist", "Rock", 200, "2020-01-01"))
+        manager.add_playlist(p1)
+
+        with patch.object(p1, "shuffle_songs", wraps=p1.shuffle_songs) as spy_p1:
+            result = manager.suffle_songs_action()
+
+            assert result is None
+            spy_p1.assert_called_once_with(p1.songs)
+            assert len(p1.songs) == 2
+
+    def test_suffle_songs_action_empty_playlist_raises(self):
+        """Test that suffle_songs_action raises PlaylistNotFoundException when no playlists exist."""
+        manager = Playlist_Manager(File())
+
+        with pytest.raises(PlaylistNotFoundException) as exc_info:
+            manager.suffle_songs_action()
+
+        assert "Currently there are not any playlists to lookup." in str(exc_info.value)
+
+    def test_suffle_songs_action_propagates_empty_playlist_exception(self):
+        """Test that exception from shuffle_songs propagates when a playlist has 0 songs."""
+        from exceptions.song_exceptions import SongNotFoundException
+        from exceptions.playlist_exceptions import EmptyPlaylistException
+
+        manager = Playlist_Manager(File())
+        empty_playlist = Playlist("Empty", "2023-01-01")
+        manager.add_playlist(empty_playlist)
+
+        with pytest.raises((SongNotFoundException, EmptyPlaylistException)):
+            manager.suffle_songs_action()
+
+

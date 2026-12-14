@@ -301,6 +301,7 @@ class Playlist:
                     songs: object of a list from class SONG 
                
                Raises:
+                      SongNotFoundException: If no song exists in playlists.
                        
             """
 
@@ -312,7 +313,7 @@ class Playlist:
             if len(songs) == 1:
                    print("There's only one song in this playlist, nothing to shuffle")
             elif len(songs) == 0:
-                print('No songs to shuffle in this playlist')
+                raise SongNotFoundException('No songs to shuffle in this playlist')
             else:
                    random.shuffle(songs)
 
