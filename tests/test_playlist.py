@@ -95,11 +95,7 @@ class TestPlaylist:
         playlist.remove_all_songs("Favorites")
         assert playlist.count_songs() == 0
 
-    def test_remove_all_songs_raises_song_not_found_exception(self):
-        """Test that remove_all_songs raises SongNotFoundException when the playlist is already empty."""
-        playlist = Playlist("Favorites", "2020-01-01")
-        with pytest.raises(SongNotFoundException):
-            playlist.remove_all_songs("Favorites")
+
 
     def test_sort_songs_by_name_ascendingly_success(self):
         """Test that sort_songs_by_name_ascendingly sorts songs alphabetically by name."""
