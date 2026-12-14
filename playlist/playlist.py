@@ -217,7 +217,6 @@ class Playlist:
                       
 
            """
-
            #validate that playlist_name is a valid string with no whitespaces
            self._validate_str_arguments(playlist_name=playlist_name)
 
@@ -226,10 +225,8 @@ class Playlist:
            if self.count_songs() > 0:
                    #if a real DB was exist the operation would be a sql query to remove the songs
                    self.songs.clear() 
-                   print(f'All songs from {playlist_name} have been removed')
-           else:
-                   #raise an error if playlist is empty
-                   raise  SongNotFoundException('This playlist has no songs')
+                   
+           
 
     def remove_song(self,song_name:str)-> None:
             """

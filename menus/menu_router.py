@@ -306,8 +306,14 @@ class MenuRouter:
         #will raise an error if playlist does not exist
         playlist = self.playlist_manager.get_playlist(playlist_name)
 
+        if playlist.count_songs() ==0:
+                print("This playlist is empty")
+                return
+
         #print playlist information
         print(playlist)
+
+       
 
         #request user which song to delete
         song_to_delete = input("Select a song to delete: ")
