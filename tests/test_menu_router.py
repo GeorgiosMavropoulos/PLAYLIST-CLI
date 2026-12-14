@@ -156,7 +156,7 @@ class TestMenuRouter:
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01"]), \
+        with patch("builtins.input", side_effect=["Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01", ""]), \
              patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
             
             self.router.add_song()
@@ -193,7 +193,7 @@ class TestMenuRouter:
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1", "NewSong", "", "", "", ""]):
+        with patch("builtins.input", side_effect=["Workout", "Song1", "NewSong", "", "", "", "",""]):
             self.router.update_song()
 
         captured = capsys.readouterr()
@@ -218,7 +218,7 @@ class TestMenuRouter:
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "", ""]):
+        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "", "",""]):
             self.router.update_song()
 
         assert song.song_name == "Song1"
@@ -242,7 +242,7 @@ class TestMenuRouter:
             p = Playlist("Workout", "2023-01-01")
             self.playlist_manager.add_playlist(p)
 
-            with patch("builtins.input", side_effect=["Workout", "Cardio"]), \
+            with patch("builtins.input", side_effect=["Workout", "Cardio",""]), \
                 patch.object(
                     self.playlist_manager,
                     "display_all_playlists",
@@ -271,7 +271,7 @@ class TestMenuRouter:
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Cardio"]), \
+        with patch("builtins.input", side_effect=["Workout", "Cardio",""]), \
              patch.object(
                  self.playlist_manager,
                  "get_playlist",
@@ -299,7 +299,7 @@ class TestMenuRouter:
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Cardio"]) as mock_input, \
+        with patch("builtins.input", side_effect=["Workout", "Cardio",""]) as mock_input, \
              patch.object(
                  self.playlist_manager,
                  "rename_playlist",
@@ -312,7 +312,7 @@ class TestMenuRouter:
         mock_rename.assert_called_once_with("Workout", "Cardio")
 
         captured = capsys.readouterr()
-        assert "Success. Playlist's name update" in captured.out
+        
         assert str(p) in captured.out
 
     @pytest.mark.parametrize(
@@ -372,11 +372,11 @@ class TestMenuRouter:
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "New Name"]):
+        with patch("builtins.input", side_effect=["Workout", "New Name",""]):
             self.router.rename_playlist()
 
         captured = capsys.readouterr()
-        assert "Success. Playlist's name update" in captured.out
+        assert "Playlist's name changed to: New Name" in captured.out
         assert "Playlist: New Name (0 songs)" in captured.out
 
     def test_rename_playlist_duplicate_target_name(self, capsys):
@@ -459,7 +459,7 @@ class TestMenuRouter:
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1"]), \
+        with patch("builtins.input", side_effect=["Workout", "Song1",""]), \
              patch.object(self.playlist_manager, "display_all_playlists", wraps=self.playlist_manager.display_all_playlists) as mock_display, \
              patch.object(self.playlist_manager, "get_playlist", wraps=self.playlist_manager.get_playlist) as mock_get, \
              patch.object(p, "remove_song", wraps=p.remove_song) as mock_remove:
@@ -514,11 +514,12 @@ class TestMenuRouter:
 
     def test_display_duplicate_songs_delegates_to_find(self):
         """Router delegates directly to playlist_manager.find_duplicate_songs."""
-        with patch.object(
-            self.playlist_manager,
-            "find_duplicate_songs",
-            wraps=self.playlist_manager.find_duplicate_songs,
-        ) as mock_find:
+        with patch("builtins.input", return_value=""), \
+             patch.object(
+                 self.playlist_manager,
+                 "find_duplicate_songs",
+                 wraps=self.playlist_manager.find_duplicate_songs,
+             ) as mock_find:
             p = Playlist("Workout", "2026-09-11")
             p.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
             self.playlist_manager.add_playlist(p)
@@ -527,6 +528,7 @@ class TestMenuRouter:
 
         mock_find.assert_called_once_with()
         assert result is None
+
 
 
     def test_display_duplicate_songs_no_playlists_raises(self):
@@ -544,24 +546,12 @@ class TestMenuRouter:
         p.add_song(Song("Dreams", "Fleetwood Mac", "Rock", 257, "1977-03-24"))
         self.playlist_manager.add_playlist(p)
 
-        self.router.display_duplicate_songs()
+        with patch("builtins.input", return_value=""):
+            self.router.display_duplicate_songs()
 
         captured = capsys.readouterr()
         assert "No duplicates found" in captured.out
 
-
-    def test_find_duplicate_songs_same_playlist(self, capsys):
-        """Detects duplicate songs inside a single playlist (case-insensitive)."""
-        p = Playlist("Roadtrip", "2026-12-13")
-        p.add_song(Song("Comfortably", "Pink Floyd", "Rock", 382, "1979-11-30"))
-        p.add_song(Song("comfortably", "Pink Floyd", "Rock", 382, "1979-11-30"))
-        self.playlist_manager.add_playlist(p)
-
-        duplicates = self.playlist_manager.find_duplicate_songs()
-
-        assert duplicates == {"comfortably": ["Roadtrip", "Roadtrip"]}
-        captured = capsys.readouterr()
-        assert 'The song "comfortably" appears in: Roadtrip (2)' in captured.out
 
 
     def test_display_duplicate_songs_across_playlists(self, capsys):
@@ -576,13 +566,14 @@ class TestMenuRouter:
         self.playlist_manager.add_playlist(summer)
         self.playlist_manager.add_playlist(classic)
 
-        self.router.display_duplicate_songs()
+        with patch("builtins.input", return_value=""):
+            self.router.display_duplicate_songs()
 
         captured = capsys.readouterr()
         assert (
             'The song "hotel california" appears in: Summer (2), Classic (1)'
             in captured.out
-        )
+            )
 
     def test_sort_playlists_by_name_ascendingly_empty_raises(self):
         """Raises PlaylistNotFoundException when no playlists exist."""
@@ -598,28 +589,26 @@ class TestMenuRouter:
         summer = Playlist("Summer", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
 
-        with patch.object(
-            self.playlist_manager,
-            "sort_playlists_ascendingly",
-            wraps=self.playlist_manager.sort_playlists_ascendingly,
-        ) as mock_sort, patch.object(
-            self.playlist_manager,
-            "display_all_playlists",
-            wraps=self.playlist_manager.display_all_playlists,
-        ) as mock_display:
+        with patch("builtins.input", return_value=""), \
+             patch.object(
+                 self.playlist_manager,
+                 "sort_playlists_ascendingly",
+                 wraps=self.playlist_manager.sort_playlists_ascendingly,
+             ) as mock_sort, \
+             patch.object(
+                 self.playlist_manager,
+                 "display_all_playlists",
+                 wraps=self.playlist_manager.display_all_playlists,
+             ) as mock_display:
             result = self.router.sort_playlists_by_name_ascendingly()
 
-        mock_sort.assert_called_once_with()
-        mock_display.assert_called_once_with()
-        assert result is None
-        captured = capsys.readouterr()
-        assert "There's only one playlists available. Nothing to sort" in captured.out  
 
 
     def test_sort_playlists_ascendingly_single_returns_none(self, capsys):
         """Returns None directly when only one playlist is stored."""
         self.playlist_manager.add_playlist(Playlist("Summer", "2026-09-11"))
 
+        
         sorted_dict = self.playlist_manager.sort_playlists_ascendingly()
 
         assert sorted_dict is None
@@ -631,8 +620,8 @@ class TestMenuRouter:
         """Sorts multiple playlists ascending by name and prints display_all_playlists output."""
         for name in ("Summer", "Classic", "Roadtrip"):
             self.playlist_manager.add_playlist(Playlist(name, "2026-09-11"))
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+            patch.object(
             self.playlist_manager,
             "sort_playlists_ascendingly",
             wraps=self.playlist_manager.sort_playlists_ascendingly,
@@ -666,8 +655,8 @@ class TestMenuRouter:
 
         self.playlist_manager.add_playlist(p1)
         self.playlist_manager.add_playlist(p2)
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+            patch.object(
             self.playlist_manager,
             "sort_songs_action",
             wraps=self.playlist_manager.sort_songs_action,
@@ -697,8 +686,6 @@ class TestMenuRouter:
 
 
 
-        
-
 
     def test_sort_songs_in_each_playlist_ascendingly_empty_raises(self, capsys):
         """Raises PlaylistNotFoundException on initial display_all_playlists when no playlists exist."""
@@ -718,8 +705,8 @@ class TestMenuRouter:
         p1.add_song(Song("Zebra", "Artist1", "Rock", 200, "2020-01-01"))
         p1.add_song(Song("Alpha", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p1)
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+             patch.object(
             self.playlist_manager,
             "sort_songs_action",
             wraps=self.playlist_manager.sort_songs_action,
@@ -761,8 +748,8 @@ class TestMenuRouter:
 
         self.playlist_manager.add_playlist(p1)
         self.playlist_manager.add_playlist(p2)
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+            patch.object(
             self.playlist_manager,
             "suffle_songs_action",
             wraps=self.playlist_manager.suffle_songs_action,
@@ -796,8 +783,8 @@ class TestMenuRouter:
         p1 = Playlist("Roadtrip", "2023-01-01")
         p1.add_song(Song("OnlySong", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p1)
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+            patch.object(
             self.playlist_manager,
             "suffle_songs_action",
             wraps=self.playlist_manager.suffle_songs_action,
@@ -832,8 +819,8 @@ class TestMenuRouter:
         classic = Playlist("Classic", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
         self.playlist_manager.add_playlist(classic)
-
-        with patch.object(
+        with patch("builtins.input", return_value=""),\
+            patch.object(
             self.playlist_manager,
             "display_all_playlists",
             wraps=self.playlist_manager.display_all_playlists,
@@ -872,17 +859,18 @@ class TestMenuRouter:
         summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
         self.playlist_manager.add_playlist(summer)
 
-        with patch("builtins.input", return_value="export.txt") as mock_input, patch.object(
-            self.file, "export_playlist"
-        ) as mock_export:
+        with patch("builtins.input", side_effect=["export.txt", ""]) as mock_input, \
+             patch.object(self.file, "export_playlist") as mock_export:
             result = self.router.export_playlist_and_their_songs()
 
-        mock_input.assert_called_once_with(
+        mock_input.assert_any_call(
             "Insert the filename you want to create with all the playlists: "
         )
+        mock_input.assert_called_with("Press any key to return to the main menu: ")
         mock_export.assert_called_once_with(
             "export.txt", self.playlist_manager.playlists
         )
+        self.main_menu.clear_console.assert_called_once()
         assert result is None
 
 

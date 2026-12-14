@@ -40,6 +40,7 @@ class MainMenu:
 
     def clear_console(self):
       """Clears console when it's called"""
+      
       subprocess.run('cls' if os.name == 'nt' else 'clear', shell=True)
 
 
@@ -69,15 +70,15 @@ class MainMenu:
         #print menu options
         print(f"{self.MAGENTA}===================================================={self.RESET}")
         print("  Option 1.  Load playlist from a file") 
-        print("  Option 2.  Add a song to a playlist")
-        print("  Option 3.  Change song details in a playlist")
-        print("  Option 4.  Rename a playlist")
-        print("  Option 5.  Remove a playlist including all songs")
-        print("  Option 6.  Remove a song from a playlist")
+        print("  Option 2.  Add a song to a playlist (Load a playlist first!)")
+        print("  Option 3.  Change song details in a playlist (Load a playlist first!)")
+        print("  Option 4.  Rename a playlist (Load a playlist first!)")
+        print("  Option 5.  Remove a playlist including all songs (Load a playlist first!)")
+        print("  Option 6.  Remove a song from a playlist (Load a playlist first!)")
         print("  Option 7.  Identify duplicate songs across playlists (Load a playlist first!)")
         print("  Option 8.  Sort playlists by name (ascending) (Load a playlist first!)")
-        print("  Option 9.  Sort songs in each playlist by name (ascending)")
-        print("  Option 10. Shuffle stored songs in each playlist")
+        print("  Option 9.  Sort songs in each playlist by name (ascending) (Load a playlist first!)")
+        print("  Option 10. Shuffle stored songs in each playlist (Load a playlist first!)")
         print("  Option 11. Display all playlists (Load playlists first!)")
         print("  Option 12. Export playlists to a text file (Load playlists first!)")
         print("  Option 0.  Logout / Exit")
