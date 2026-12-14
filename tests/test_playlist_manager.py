@@ -436,3 +436,101 @@ class TestPlaylistManager:
         mock_validate.assert_called_once_with("test.txt")
         mock_exists.assert_called_once_with("test.txt")
         mock_load.assert_called_once_with("test.txt")
+
+
+
+    def test_sort_songs_action_calls_playlist_sort(self, sample_manager):
+            """Test that sort_songs_action calls sort_songs_by_name_ascendingly on each playlist in sample_manager."""
+            p1 = sample_manager.playlists["Workout"]
+            p2 = sample_manager.playlists["Chill Vibes"]
+            p3 = sample_manager.playlists["Roadtrip"]
+
+            with (
+                patch.object(p1, "sort_songs_by_name_ascendingly", wraps=p1.sort_songs_by_name_ascendingly) as spy_p1,
+                patch.object(p2, "sort_songs_by_name_ascendingly", wraps=p2.sort_songs_by_name_ascendingly) as spy_p2,
+                patch.object(p3, "sort_songs_by_name_ascendingly", wraps=p3.sort_songs_by_name_ascendingly) as spy_p3,
+            ):
+                sample_manager.sort_songs_action()
+
+                spy_p1.assert_called_once()
+                spy_p2.assert_called_once()
+                spy_p3.assert_called_once()
+
+
+
+    def test_sort_songs_action_calls_and_sorts_multiple_playlists(self, sample_manager, capsys):
+        """Test that sort_songs_action calls sort_songs_by_name_ascendingly on each playlist and sorts songs properly."""
+        #add a song starting with 'a' to verify that the song order actually changes
+        sample_manager.playlists["Workout"].add_song(Song("alpha", "Artist", "Rock", 200, "2020-01-01"))
+
+        p1 = sample_manager.playlists["Workout"]
+        p2 = sample_manager.playlists["Chill Vibes"]
+        p3 = sample_manager.playlists["Roadtrip"]
+
+        with (
+            patch.object(p1, "sort_songs_by_name_ascendingly", wraps=p1.sort_songs_by_name_ascendingly) as spy_p1,
+            patch.object(p2, "sort_songs_by_name_ascendingly", wraps=p2.sort_songs_by_name_ascendingly) as spy_p2,
+            patch.object(p3, "sort_songs_by_name_ascendingly", wraps=p3.sort_songs_by_name_ascendingly) as spy_p3,
+        ):
+            sample_manager.sort_songs_action()
+            captured = capsys.readouterr()
+
+            #verify that the manager called the sort method on every playlist
+            spy_p1.assert_called_once()
+            spy_p2.assert_called_once()
+            spy_p3.assert_called_once()
+
+            #verify that the songs inside the playlists were actually sorted alphabetically
+            assert [s.song_name for s in p1.songs] == ["alpha", "test1", "test_dup"]
+            assert [s.song_name for s in p2.songs] == ["test2", "test_dup"]
+
+            #verify that p3 ("Roadtrip"), which has only 1 song, printed the expected Playlist message
+            assert "There's only one song in the playlist. Nothing to sort" in captured.out
+
+
+    def test_sort_songs_action_single_playlist_does_not_sort(self, capsys):
+        """Test that sort_songs_action does not call sort when only 1 playlist exists."""
+        manager = Playlist_Manager(File())
+        p1 = Playlist("Workout", "2023-01-01")
+        p1.add_song(Song("z_song", "Artist", "Rock", 200, "2020-01-01"))
+        p1.add_song(Song("a_song", "Artist", "Rock", 200, "2020-01-01"))
+        manager.add_playlist(p1)
+
+        with patch.object(p1, "sort_songs_by_name_ascendingly", wraps=p1.sort_songs_by_name_ascendingly) as spy_p1:
+            manager.sort_songs_action()
+            captured = capsys.readouterr()
+
+            spy_p1.assert_not_called()
+            assert "Playlists have one song or none. Nothing to sort" in captured.out
+
+
+
+
+    def test_sort_songs_action_empty_manager(self, capsys):
+        """Test that sort_songs_action prints a message when the manager has 0 playlists."""
+        manager = Playlist_Manager(File())
+
+        manager.sort_songs_action()
+        captured = capsys.readouterr()
+
+        assert "Playlists have one song or none. Nothing to sort" in captured.out
+
+
+
+    def test_sort_songs_action_raises_when_a_playlist_has_no_songs(self):
+        """Test that SongNotFoundException propagates if >1 playlists exist and one of them is empty."""
+        from exceptions.song_exceptions import SongNotFoundException  
+
+        manager = Playlist_Manager(File())
+        p1 = Playlist("EmptyPlaylist", "2023-01-01")
+        p2 = Playlist("PopulatedPlaylist", "2023-01-01")
+        p2.add_song(Song("song1", "Artist", "Rock", 200, "2020-01-01"))
+        p2.add_song(Song("song2", "Artist", "Rock", 200, "2020-01-01"))
+
+        manager.add_playlist(p1)
+        manager.add_playlist(p2)
+
+        with pytest.raises(SongNotFoundException):
+            manager.sort_songs_action()
+
+
