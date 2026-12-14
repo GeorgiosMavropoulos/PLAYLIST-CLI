@@ -320,12 +320,43 @@ class Playlist:
             return songs
 
 
+    def export_playlists(self) -> list[str]:
+        """
+        Returns the playlist in the same key: value format that the importer reads. 
+        
+        This function will be used from the export method in File class.
+
+        Args:
+              None
+
+        Returns:
+                A list string with all the playlists
+        
+        """
+        lines = [
+            f"Playlist_Name: {self.playlist_name}",
+            f"Creation_Date: {self.creation_date}",
+        ]
+        for s in self.songs:
+            lines += [
+                f"Song_Name: {s.song_name}",
+                f"Singer: {s.singer_name}",
+                f"Genre: {s.genre}",
+                f"Duration: {s.duration}",
+                f"Release_Time: {s.release_time}",
+            ]
+        return lines
+
+
     def __str__(self) -> str:
         if not self.songs:
             return f"Playlist: {self.playlist_name} (0 songs)"
         
         songs_list = "\n".join(f"-{song}"  for song in self.songs)
         return f"Playlist: {self.playlist_name} ({len(self.songs)} songs)\n{songs_list}"
+
+
+    
                    
                    
 
