@@ -1,16 +1,31 @@
 """
-Test suite for the Playlist class functionality.
+Test suite for the Playlist class.
 
 Tests:
-    - Successful constructor initialization with valid attributes and UUID generation.
-    - Adding valid Song objects to the playlist.
-    - Adding invalid object types (raising InvalidTypeArgumentException).
-    - Counting songs in the playlist.
-    - Removing an individual song (happy path and SongNotFoundException).
-    - Removing all songs with playlist_name argument.
-    - Sorting songs by name ascendingly (happy path, single song, and empty playlist exceptions).
-    - Shuffling songs in a playlist (happy path, single song, empty list, and invalid type).
-    - String representation (__str__) for empty and non-empty playlists.
+    - Constructor:
+        a. test that a Playlist is initialized with the given name and creation date, an empty songs list
+           and a generated UUID as playlist_id.
+    - add_song:
+        a. test that a valid Song object is added to the playlist.
+        b. test that a non-Song object raises InvalidTypeArgumentException.
+    - count_songs:
+        a. test that the number of songs is returned correctly for an empty and a non-empty playlist.
+    - remove_song:
+        a. test that an existing song is removed by its name.
+    - remove_all_songs:
+        a. test that all songs are removed from a non-empty playlist.
+        b. test that an empty playlist raises SongNotFoundException.
+    - sort_songs_by_name_ascendingly:
+        a. test that songs are sorted alphabetically by name.
+        b. test that a playlist with a single song prints the "nothing to sort" message.
+        c. test that an empty playlist raises SongNotFoundException.
+    - shuffle_songs:
+        a. test that a list of songs is shuffled and keeps all its songs.
+        b. test that a list with a single song prints the "nothing to shuffle" message.
+        c. test that an empty list raises SongNotFoundException.
+        d. test that a non-list argument or a list containing non-Song objects raises InvalidTypeArgumentException.
+    - __str__:
+        a. test the string representation of an empty and a non-empty playlist.
 """
 import uuid
 import pytest
@@ -124,18 +139,22 @@ class TestPlaylist:
         shuffled = playlist.shuffle_songs(songs_list)
         assert len(shuffled) == 2
 
-    def test_shuffle_songs_single_or_empty(self, capsys):
-        """Test shuffle messages when list has 1 or 0 songs."""
+    def test_shuffle_songs_single_song(self, capsys):
+        """Test that shuffle_songs prints a message when list has only 1 song."""
         playlist = Playlist("Favorites", "2020-01-01")
         song = Song("Song One", "Artist", "Pop", 200, "2000-01-01")
 
         playlist.shuffle_songs([song])
-        captured1 = capsys.readouterr()
-        assert "There's only one song in this playlist, nothing to shuffle" in captured1.out
+        captured = capsys.readouterr()
+        assert "There's only one song in this playlist, nothing to shuffle" in captured.out
 
-        playlist.shuffle_songs([])
-        captured2 = capsys.readouterr()
-        assert "No songs to shuffle in this playlist" in captured2.out
+    def test_shuffle_songs_empty_raises_song_not_found(self):
+        """Test that shuffle_songs raises SongNotFoundException when list is empty."""
+        playlist = Playlist("Favorites", "2020-01-01")
+
+        with pytest.raises(SongNotFoundException, match="No songs to shuffle in this playlist"):
+            playlist.shuffle_songs([])
+
 
     def test_shuffle_songs_invalid_type_raises_exception(self):
         """Test that shuffle_songs raises InvalidTypeArgumentException for non-list or invalid list items."""
