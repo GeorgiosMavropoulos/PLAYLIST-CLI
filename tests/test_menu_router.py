@@ -865,7 +865,7 @@ class TestMenuRouter:
             result = self.router.export_playlist_and_their_songs()
 
         mock_input.assert_any_call(
-            "Insert the filename you want to create with all the playlists: "
+            "Insert the filename you want to create with all the playlists (Playlists will be removed from memory): "
         )
         mock_input.assert_called_with("Press any key to return to the main menu: ")
         mock_export.assert_called_once_with(
