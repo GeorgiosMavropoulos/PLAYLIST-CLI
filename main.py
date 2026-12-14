@@ -39,9 +39,7 @@ class SunderfyApp:
             while True:                            
 
                 #call run from MenuRouter to display the main menu and handle menu logic
-                self.router.run()
-                
-
+                self.router.run()              
 
         else:
             print('Authentication error')

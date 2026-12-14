@@ -307,8 +307,8 @@ class MenuRouter:
         playlist = self.playlist_manager.get_playlist(playlist_name)
 
         if playlist.count_songs() ==0:
-                print("This playlist is empty")
-                return
+                raise SongNotFoundException("This playlist is empty")
+                
 
         #print playlist information
         print(playlist)

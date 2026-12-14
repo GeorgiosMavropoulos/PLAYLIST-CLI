@@ -472,6 +472,17 @@ class TestMenuRouter:
         captured = capsys.readouterr()
         assert "Song1 has been deleted!" in captured.out
 
+    def test_remove_song_from_playlist_song_does_not_exist(self):
+        """Test that SongNotFoundException is raised when the song does not exist in the playlist."""
+        p = Playlist("Workout", "2023-01-01")
+        s = Song("Existing Song", "Artist", "Pop", 200, "2023-01-01")
+        p.add_song(s)
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "NonExistent Song"]):
+            with pytest.raises(SongNotFoundException):
+                self.router.remove_song_from_playlist()
+
     def test_remove_song_from_playlist_get_playlist_invalid_input(self):
         """Test that get_playlist raises the expected exceptions if input is invalid."""
         p = Playlist("Workout", "2023-01-01")
