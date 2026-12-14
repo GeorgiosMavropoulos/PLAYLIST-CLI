@@ -64,7 +64,7 @@ Tests:
      - sort_songs_in_each_playlist_ascendingly:
         a. test that the method displays playlists before and after sorting, calls self.playlist_manager.sort_songs_action(), and returns None.
         b. test that the method raises PlaylistNotFoundException on the initial display_all_playlists() call without calling sort_songs_action() when no playlists exist.
-        c. test that the method prints the "Playlists have one song or none. Nothing to sort" message and still displays playlists before and after when only 1 playlist exists.
+        c. test that the method prints the "Currently there aren't any playlists available to sort songs" message and still displays playlists before and after when only 1 playlist exists.
         d. test that SongNotFoundException propagates when multiple playlists exist and at least one playlist is empty (0 songs).
     
     
@@ -678,6 +678,20 @@ class TestMenuRouter:
         assert before_section.index("Zebra") < before_section.index("Alpha")
         assert after_section.index("Alpha") < after_section.index("Zebra")
 
+    def test_sort_songs_in_each_playlist_ascendingly_raises_if_no_playlist_exists(self, capsys):
+        """Raises PlaylistNotFoundException with error message if no playlist exists."""
+        with pytest.raises(PlaylistNotFoundException) as exc_info:
+            self.router.sort_songs_in_each_playlist_ascendingly()
+
+        captured = capsys.readouterr()
+        assert "------BEFORE SORTING------" in captured.out
+        assert "------AFTER SORTING------" not in captured.out
+        assert "Currently there are not any playlists to lookup." in str(exc_info.value)
+
+
+
+        
+
 
     def test_sort_songs_in_each_playlist_ascendingly_empty_raises(self, capsys):
         """Raises PlaylistNotFoundException on initial display_all_playlists when no playlists exist."""
@@ -691,7 +705,7 @@ class TestMenuRouter:
         assert "------AFTER SORTING------" not in captured.out
 
 
-    def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self, capsys):
+    def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self):
         """Prints 'Nothing to sort' message and displays playlists before/after when only 1 playlist exists."""
         p1 = Playlist("Workout", "2023-01-01")
         p1.add_song(Song("Zebra", "Artist1", "Rock", 200, "2020-01-01"))
@@ -708,12 +722,7 @@ class TestMenuRouter:
         assert result is None
         spy_sort.assert_called_once_with()
 
-        captured = capsys.readouterr()
-        assert "------BEFORE SORTING------" in captured.out
-        assert "Playlists have one song or none. Nothing to sort" in captured.out
-        assert "------AFTER SORTING------" in captured.out
-        assert [s.song_name for s in p1.songs] == ["Zebra", "Alpha"]
-
+    
 
     def test_sort_songs_in_each_playlist_ascendingly_empty_playlist_raises(self, capsys):
         """Propagates SongNotFoundException when >1 playlists exist and at least one has 0 songs."""

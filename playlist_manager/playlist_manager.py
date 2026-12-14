@@ -366,20 +366,49 @@ class Playlist_Manager:
     def sort_songs_action(self)->None:
         """
              Sorts songs on each playlists if playlist contains atleast one song or more.
-             Otherwise it informs users that there's nothing to sort.
+             Otherwise it informs users that there's nothing to sort. 
+             Validation for empty playlist happens inside sort_songs_by_name_ascendingly()
              Loops through the dictionary with playlists to access the function
              sort_songs_by_name_ascendingly() from playlist
              Args:
                   None
              Returns:
                      None (Function in menu router displays all the songs so user's can see the actual loaded playlists were sorted)
+
+             Raises:
+                        PlaylistNotFoundException: If no playlist is available.
         """
-        if len(self.playlists) >1:
+        if len(self.playlists) >0:
             for i,k in self.playlists.items():
                 k.sort_songs_by_name_ascendingly()
+                
         else:
-            print('Playlists have one song or none. Nothing to sort')
-            return
+            raise PlaylistNotFoundException("Currently there are not any playlists to lookup.")
+        
+
+
+    def suffle_songs_action(self)->None:
+        """
+           Shuffles songs in each playlists.
+           Shuffles songs if more than one songs exists in a playlist. 
+           Validates if atleast one playlist exists.
+           It shuffles all songs in all playlists if atleast one playlist, otherwise it returns an error message.
+           Validation for empty playlists happens inside suffle_songs()
+
+           Args:
+                  None
+           
+           Raises:
+                   PlaylistNotFoundException: If no playlist is available.
+                
+        """
+        if len(self.playlists) > 0:
+            for i,k in self.playlists.items():
+                songs:list = k.songs
+                k.shuffle_songs(songs)
+
+        else:
+            raise PlaylistNotFoundException("Currently there are not any playlists to lookup.")
 
 
 

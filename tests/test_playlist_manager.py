@@ -2,18 +2,60 @@
 Test suite for the Playlist_Manager class.
 
 Tests:
-    Initialization of Playlist_Manager and independent playlists dictionaries.
-    Object validation (_validate_objects) for expected types, None, and mixed types.
-    String validation (_validate_string_arguments) for valid strings, spaces, empty, None, whitespaces, and invalid types.
-    Adding playlists (add_playlist) for happy paths, duplicates, invalid types, and None.
-    Retrieving playlists (get_playlist) for existing/missing names and input validation.
-    Checking playlist existence (_playlist_exists) for valid and invalid inputs.
-    Renaming playlists (rename_playlist) for happy paths, missing playlists, duplicate names, and invalid inputs.
-    Deleting playlists (delete_playlist) for happy paths, missing playlists, and input validation.
-    Sorting playlists (sort_playlists_ascendingly) for alphabetical sorting, single playlist, and empty playlists.
-    Finding duplicate songs (find_duplicate_songs) across playlists, case-insensitivity, single playlist duplicates, and empty manager.
-    Displaying all playlists (display_all_playlists) for single/multiple playlists and empty manager.
-    Loading playlist action (load_playlist_action) and parsing playlist lines (_parse_playlist_lines).
+    - Initialization:
+        a. test that a new Playlist_Manager starts with an empty playlists dictionary.
+        b. test that a non-File argument (None, str, int, list, Playlist) raises InvalidTypeArgumentException.
+        c. test that multiple Playlist_Manager instances keep independent playlists dictionaries.
+    - _validate_objects:
+        a. test that valid Playlist/Song objects of the expected type are accepted.
+        b. test that None, wrong types, or mixed types raise InvalidTypeArgumentException.
+    - _validate_string_arguments:
+        a. test that valid strings (including strings with internal spaces or hyphens) are accepted.
+        b. test that None and empty strings raise EmptyArgumentException.
+        c. test that leading/trailing spaces and whitespace-only strings raise ArgumentContainsWhiteSpacesException.
+        d. test that non-string types (int, list, bool) raise InvalidTypeArgumentException.
+    - add_playlist:
+        a. test that a valid playlist is stored under its name (single and multiple playlists).
+        b. test that None and non-Playlist objects raise InvalidTypeArgumentException.
+        c. test that a duplicate playlist name raises DuplicatePlaylistException and does not overwrite the original.
+    - get_playlist and _playlist_exists:
+        a. test that an existing playlist is returned.
+        b. test that a missing playlist raises PlaylistNotFoundException.
+        c. test that invalid names (None, empty, leading whitespace, wrong type) raise the validation exceptions.
+        d. test that _playlist_exists returns True for existing and False for missing playlists.
+    - rename_playlist:
+        a. test that renaming updates the dictionary key and keeps the playlist object and its songs.
+        b. test renaming a playlist to its own current name.
+        c. test that a missing playlist raises PlaylistNotFoundException.
+        d. test that invalid old/new names raise the validation exceptions.
+        e. test that renaming to an existing playlist name raises DuplicatePlaylistException.
+    - delete_playlist:
+        a. test that the playlist is removed and the other playlists remain.
+        b. test that a missing playlist raises PlaylistNotFoundException.
+        c. test that each invalid input raises its exact expected exception.
+    - sort_playlists_ascendingly:
+        a. test that multiple playlists are sorted alphabetically (case-insensitive).
+        b. test the behaviour when only one playlist exists (nothing to sort, returns None).
+        c. test that no playlists raises PlaylistNotFoundException.
+    - find_duplicate_songs:
+        a. test that a song duplicated across playlists is detected together with the playlists containing it.
+        b. test that playlists without duplicate songs return an empty dictionary.
+        c. test that no playlists raises PlaylistNotFoundException.
+    - display_all_playlists:
+        a. test that the returned string contains all playlists and their songs.
+        b. test that no playlists raises PlaylistNotFoundException.
+    - _parse_playlist_lines:
+        a. test that valid raw lines are parsed into Playlist and Song objects.
+        b. test that invalid format or content (unknown fields, song without playlist, empty input) raises ValueError.
+    - load_playlist_action:
+        a. test that the filename is validated, the file existence is checked, the lines are loaded
+           and the playlists are parsed (File methods are mocked).
+    - sort_songs_action:
+        a. test that sort_songs_by_name_ascendingly is called once on every playlist.
+        b. test that songs are actually sorted alphabetically and that a playlist with one song prints
+           the "nothing to sort" message.
+        c. test that no playlists raises PlaylistNotFoundException.
+        d. test that SongNotFoundException propagates when one of the playlists has no songs.
 """
 import pytest
 from unittest.mock import patch
@@ -488,32 +530,14 @@ class TestPlaylistManager:
             assert "There's only one song in the playlist. Nothing to sort" in captured.out
 
 
-    def test_sort_songs_action_single_playlist_does_not_sort(self, capsys):
+    def test_sort_songs_action_empty_playlist(self):
         """Test that sort_songs_action does not call sort when only 1 playlist exists."""
         manager = Playlist_Manager(File())
-        p1 = Playlist("Workout", "2023-01-01")
-        p1.add_song(Song("z_song", "Artist", "Rock", 200, "2020-01-01"))
-        p1.add_song(Song("a_song", "Artist", "Rock", 200, "2020-01-01"))
-        manager.add_playlist(p1)
-
-        with patch.object(p1, "sort_songs_by_name_ascendingly", wraps=p1.sort_songs_by_name_ascendingly) as spy_p1:
-            manager.sort_songs_action()
-            captured = capsys.readouterr()
-
-            spy_p1.assert_not_called()
-            assert "Playlists have one song or none. Nothing to sort" in captured.out
-
-
-
-
-    def test_sort_songs_action_empty_manager(self, capsys):
-        """Test that sort_songs_action prints a message when the manager has 0 playlists."""
-        manager = Playlist_Manager(File())
-
-        manager.sort_songs_action()
-        captured = capsys.readouterr()
-
-        assert "Playlists have one song or none. Nothing to sort" in captured.out
+        with pytest.raises(PlaylistNotFoundException) as exc_info:
+                manager.sort_songs_action()
+        
+             
+        assert "Currently there are not any playlists to lookup."  in str(exc_info.value)
 
 
 
