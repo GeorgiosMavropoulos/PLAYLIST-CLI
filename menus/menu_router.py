@@ -35,7 +35,7 @@ class MenuRouter:
             7: self.display_duplicate_songs,
             8: self.sort_playlists_by_name_ascendingly,
             9: self.sort_songs_in_each_playlist_ascendingly,
-            #10:self.shuffle_songs_in_each_playlist,
+            10:self.shuffle_songs_in_each_playlist,
             11:self.display_all_playlists,
             12:self.export_playlist_and_their_songs,
            
@@ -313,6 +313,26 @@ class MenuRouter:
 
         print("------AFTER SORTING------")
         print(self.playlist_manager.display_all_playlists())
+
+    def shuffle_songs_in_each_playlist(self)->None:
+        """
+           Shuffles all songs across all playlists using playlist_manager's
+           shuffle_songs_action method. Internally the method calls shuffle_songs(songs) 
+           from playlist class.
+           Both methods internally validate against playlists without songs or not available
+           playlists.
+           Prints the playlist before shuffle and after shuffling.
+        """
+
+        #display songs before shuffled
+        print("------BEFORE SHUFFLED------")
+        print(self.playlist_manager.display_all_playlists())
+
+        #shuffle songs
+        self.playlist_manager.suffle_songs_action()
+        print("------AFTER SHUFFLED------")
+        print(self.playlist_manager.display_all_playlists())
+
         
     
 
