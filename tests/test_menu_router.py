@@ -66,6 +66,13 @@ Tests:
         b. test that the method raises PlaylistNotFoundException on the initial display_all_playlists() call without calling sort_songs_action() when no playlists exist.
         c. test that the method prints the "Currently there aren't any playlists available to sort songs" message and still displays playlists before and after when only 1 playlist exists.
         d. test that SongNotFoundException propagates when multiple playlists exist and at least one playlist is empty (0 songs).
+
+    - shuffle_songs_in_each_playlist:
+        a. test that the method prints BEFORE/AFTER SHUFFLED headers, delegates to self.playlist_manager.suffle_songs_action(), displays playlists before and after, and returns None.
+        b. test that the method raises PlaylistNotFoundException on the initial display_all_playlists() call without calling suffle_songs_action() when no playlists exist.
+        c. test that the method prints the single-song notice and still displays playlists before and after when a playlist has only 1 song.
+        d. test that SongNotFoundException propagates when a playlist exists with 0 songs.
+
     
     
     - display_all_playlists:
@@ -740,6 +747,83 @@ class TestMenuRouter:
         captured = capsys.readouterr()
         assert "------BEFORE SORTING------" in captured.out
         assert "------AFTER SORTING------" not in captured.out
+
+
+    def test_shuffle_songs_in_each_playlist_success(self, capsys):
+        """Prints BEFORE/AFTER SHUFFLED headers, calls suffle_songs_action, displays playlists, and returns None."""
+        p1 = Playlist("Workout", "2023-01-01")
+        p1.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
+        p1.add_song(Song("Song2", "Artist1", "Rock", 200, "2020-01-01"))
+
+        p2 = Playlist("Chill", "2023-01-01")
+        p2.add_song(Song("Song3", "Artist2", "Ambient", 200, "2020-01-01"))
+        p2.add_song(Song("Song4", "Artist2", "Ambient", 200, "2020-01-01"))
+
+        self.playlist_manager.add_playlist(p1)
+        self.playlist_manager.add_playlist(p2)
+
+        with patch.object(
+            self.playlist_manager,
+            "suffle_songs_action",
+            wraps=self.playlist_manager.suffle_songs_action,
+        ) as spy_shuffle:
+            result = self.router.shuffle_songs_in_each_playlist()
+
+        assert result is None
+        spy_shuffle.assert_called_once_with()
+
+        captured = capsys.readouterr()
+        assert "------BEFORE SHUFFLED------" in captured.out
+        assert "------AFTER SHUFFLED------" in captured.out
+
+        before_section, after_section = captured.out.split("------AFTER SHUFFLED------")
+        assert "Workout" in before_section and "Chill" in before_section
+        assert "Workout" in after_section and "Chill" in after_section
+
+    def test_shuffle_songs_in_each_playlist_no_playlists_raises(self, capsys):
+        """Raises PlaylistNotFoundException on initial display_all_playlists when no playlists exist."""
+        with patch.object(self.playlist_manager, "suffle_songs_action") as mock_shuffle:
+            with pytest.raises(PlaylistNotFoundException):
+                self.router.shuffle_songs_in_each_playlist()
+
+        mock_shuffle.assert_not_called()
+        captured = capsys.readouterr()
+        assert "------BEFORE SHUFFLED------" in captured.out
+        assert "------AFTER SHUFFLED------" not in captured.out
+
+    def test_shuffle_songs_in_each_playlist_single_song_playlist(self, capsys):
+        """Prints single-song notice and displays playlists before and after when playlist has 1 song."""
+        p1 = Playlist("Roadtrip", "2023-01-01")
+        p1.add_song(Song("OnlySong", "Artist1", "Rock", 200, "2020-01-01"))
+        self.playlist_manager.add_playlist(p1)
+
+        with patch.object(
+            self.playlist_manager,
+            "suffle_songs_action",
+            wraps=self.playlist_manager.suffle_songs_action,
+        ) as spy_shuffle:
+            result = self.router.shuffle_songs_in_each_playlist()
+
+        assert result is None
+        spy_shuffle.assert_called_once_with()
+
+        captured = capsys.readouterr()
+        assert "------BEFORE SHUFFLED------" in captured.out
+        assert "There's only one song in this playlist, nothing to shuffle" in captured.out
+        assert "------AFTER SHUFFLED------" in captured.out
+
+    def test_shuffle_songs_in_each_playlist_empty_playlist_raises(self, capsys):
+        """Propagates SongNotFoundException when a playlist has 0 songs."""
+        p1 = Playlist("EmptyPlaylist", "2023-01-01")
+        self.playlist_manager.add_playlist(p1)
+
+        with pytest.raises(SongNotFoundException, match="No songs to shuffle in this playlist"):
+            self.router.shuffle_songs_in_each_playlist()
+
+        captured = capsys.readouterr()
+        assert "------BEFORE SHUFFLED------" in captured.out
+        assert "------AFTER SHUFFLED------" not in captured.out
+
 
 
     def test_display_all_playlists_success(self, capsys):
