@@ -441,10 +441,14 @@ class MenuRouter:
         if len(playlists) == 0:
             raise PlaylistNotFoundException("Currently there isn't any playlist to export")
         #request from user to input file's name
-        filename = input("Insert the filename you want to create with all the playlists: ")
+        filename = input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): ")
 
         #call the method from file class to export the playlists
         self.file.export_playlist(filename,playlists)
+
+        #delete exported playlists from memory
+        self.playlist_manager.playlists.clear()
+        print("Playlists removed from memory")
 
         key = input("Press any key to return to the main menu: ")
         self.main_menu.clear_console()
