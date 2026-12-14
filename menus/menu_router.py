@@ -1,6 +1,33 @@
 """
-  MenuRouter Module
-  Handles all routing logic between user's choices
+MenuRouter module.
+
+The MenuRouter class connects the user's menu choices to the application's logic.
+It receives the main menu, the playlist manager and the file handler (dependency
+injection), and maps each menu option to a method that prompts the user for input,
+delegates the work to the Playlist_Manager, Playlist, Song or File classes, and
+prints the result.
+
+Menu options:
+    0.  Exit the application.
+    1.  Load playlists from a file.
+    2.  Add a song to a playlist.
+    3.  Update a song's details.
+    4.  Rename a playlist.
+    5.  Remove a playlist and all its songs.
+    6.  Remove a song from a playlist.
+    7.  Display duplicated songs across playlists.
+    8.  Sort playlists by name ascendingly.
+    9.  Sort songs in each playlist by name ascendingly.
+    10. Shuffle songs in each playlist.
+    11. Display all playlists.
+    12. Export playlists and their songs to a file.
+
+Error handling:
+    Business logic classes raise custom exceptions (e.g. PlaylistNotFoundException,
+    DuplicatePlaylistException, SongNotFoundException and the argument/file exceptions).
+    The route method catches them and prints their message, so invalid input returns the
+    user to the main menu instead of crashing the program.
+
 """
 import sys
 from exceptions.song_exceptions import SongNotFoundException 
@@ -75,6 +102,7 @@ class MenuRouter:
         filename = input('Please provide the name of the file to load the playlist: ')
         self.playlist_manager.load_playlist_action(filename)
         #print the playlists so user can view them
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         
@@ -87,6 +115,7 @@ class MenuRouter:
         """
         
         #display all playlists so user can select
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         #method validates internally for invalid inputs (e.g. none string etc)
@@ -111,6 +140,8 @@ class MenuRouter:
         #call add_song_to_playlist from playlist_manager to apply logic
         playlist = self.playlist_manager.add_song_to_playlist(playlist_name,song_name,singer_name,genre,duration,release_date)
 
+        print("--------------------------------------------------------------------------")
+        print("Displaying the playlist with the new song added")
         print(playlist)
 
         key = input("Press any key to return to the main menu: ")
@@ -129,8 +160,11 @@ class MenuRouter:
 
         #display all the playlists with the songs so user can choose
         playlists = self.playlist_manager.display_all_playlists()
+        print("--------------------------------------------------------------------------")
+        
         print(playlists)
         playlist_name = input("Select a playlist to update a song: ")
+        
 
         #validate that playlist actually exists
         playlist = self.playlist_manager.get_playlist(playlist_name)
@@ -180,6 +214,8 @@ class MenuRouter:
         #will handle validations internally
         song.update_song(new_song_name,new_singer_name,new_genre,new_duration,new_release_date)
 
+        print("--------------------------------------------------------------------------")
+        print("Printing the playlist to see the updated song")
         print(playlist) #print the playlist to confirm update
 
         key = input("Press any key to return to the main menu: ")
@@ -200,6 +236,7 @@ class MenuRouter:
         """
 
         #display available playlists. if no playlist exists it returns an error message.
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         #get the playlist user wants to change
@@ -214,7 +251,8 @@ class MenuRouter:
         #rename playlist
         self.playlist_manager.rename_playlist(playlist.playlist_name,new_playlist_name)
 
-       
+        print("--------------------------------------------------------------------------")
+        print("Printing the playlist to see it has been renamed")
         print(playlist)
 
         key = input("Press any key to return to the main menu: ")
@@ -228,6 +266,7 @@ class MenuRouter:
         """
 
         #display playlists so user can pick his favorite to delete
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
         #prompt user to choose a playlist
         playlist_to_delete = input("Insert playlist name to delete: ")
@@ -236,6 +275,7 @@ class MenuRouter:
         self.playlist_manager.delete_playlist(playlist_to_delete)
 
         #re-print the playlists to verify the deletion
+        print("--------------------------------------------------------------------------")
         print('Printing the playlists again to verify deletion.')
         print(self.playlist_manager.display_all_playlists())
 
@@ -255,6 +295,7 @@ class MenuRouter:
         """
 
         #display all playlists
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         #request user to select a playlist to remove a song
@@ -277,6 +318,8 @@ class MenuRouter:
         playlist.remove_song(song_to_delete)
 
         #print again the playlist to verify deletion
+        print("--------------------------------------------------------------------------")
+        print("Printing playlist to verify deletion")
         print(playlist)
 
         key = input("Press any key to return to the main menu: ")
@@ -312,6 +355,7 @@ class MenuRouter:
         self.playlist_manager.sort_playlists_ascendingly()
 
         #display all the playlists
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         key = input("Press any key to return to the main menu: ")
@@ -372,7 +416,7 @@ class MenuRouter:
             Displays all playlists if exists, otherwise it returns an error message.
             Calls self.playlist_manager.display_all_playlists()
         """
-
+        print("--------------------------------------------------------------------------")
         print(self.playlist_manager.display_all_playlists())
 
         key = input("Press any key to return to the main menu: ")

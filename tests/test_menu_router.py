@@ -830,7 +830,8 @@ class TestMenuRouter:
         mock_display.assert_called_once_with()
         assert result is None
         captured = capsys.readouterr()
-        assert f"{summer}\n\n{classic}\n" == captured.out
+        separator = "-" * 74
+        assert f"{separator}\n{summer}\n\n{classic}\n" == captured.out
 
 
     def test_display_all_playlists_single_playlist(self):
