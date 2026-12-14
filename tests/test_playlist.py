@@ -94,7 +94,7 @@ class TestPlaylist:
         playlist.add_song(song1)
         playlist.add_song(song2)
 
-        sorted_songs = playlist.sort_songs_by_name_ascendingly("Favorites")
+        sorted_songs = playlist.sort_songs_by_name_ascendingly()
         assert sorted_songs[0].song_name == "Apple"
         assert sorted_songs[1].song_name == "Zebra"
 
@@ -104,15 +104,15 @@ class TestPlaylist:
         song = Song("Apple", "Artist A", "Pop", 200, "2000-01-01")
         playlist.add_song(song)
 
-        playlist.sort_songs_by_name_ascendingly("Favorites")
+        playlist.sort_songs_by_name_ascendingly()
         captured = capsys.readouterr()
-        assert "There's only one song in Favorites. Nothing to sort" in captured.out
+        assert "There's only one song in the playlist. Nothing to sort" in captured.out
 
     def test_sort_songs_empty_raises_exception(self):
         """Test that sorting an empty playlist raises SongNotFoundException."""
         playlist = Playlist("Favorites", "2020-01-01")
         with pytest.raises(SongNotFoundException):
-            playlist.sort_songs_by_name_ascendingly("Favorites")
+            playlist.sort_songs_by_name_ascendingly()
 
     def test_shuffle_songs_success(self):
         """Test that shuffle_songs successfully shuffles a list of songs."""
