@@ -43,7 +43,7 @@ class Playlist_Manager:
         self._validate_objects(File,file) #validate that file is an instance of file class
         self.file = file
         self.playlists: dict[str, Playlist] = {}
-        
+        self.playlist_object = None #assign an empty playlist object
 
 
     def _validate_objects(self, expected_type: type, *args) -> None:
@@ -157,8 +157,7 @@ class Playlist_Manager:
                        unrecognized field key, defines song attributes before a playlist header,
                        or if the file contains no valid playlist entries.
                """
-           #track the active playlist object being populated
-           playlist_object = None
+           
    
            for raw_line in lines:
                line = raw_line.strip()
@@ -182,10 +181,10 @@ class Playlist_Manager:
                 playlist_name = value
    
                elif key_lower.startswith('creation_date'):
-                   playlist_object = Playlist(
+                   self.playlist_object = Playlist(
                        playlist_name=playlist_name, creation_date=value
                    )
-                   self.add_playlist(playlist_object)
+                   self.add_playlist(self.playlist_object)
    
                #extract song metadata fields one by one
                elif key_lower.startswith('song_name'):
@@ -202,7 +201,7 @@ class Playlist_Manager:
    
                #on the final song attribute, instantiate the Song object and added it to the playlist
                elif key_lower.startswith('release_time'):
-                   if playlist_object is None:
+                   if self.playlist_object is None:
                        raise ValueError(
                            'Invalid file format: song data found before playlist header.'
                        )
@@ -214,14 +213,14 @@ class Playlist_Manager:
                        duration=duration,
                        release_time=value,
                    )
-                   playlist_object.add_song(song_obj)
+                   self.playlist_object.add_song(song_obj)
    
                #catch any unrecognized keys
                else:
                    raise ValueError(f"Invalid file format: unrecognized field '{key}'")
    
            #ensure the file was not empty or missing playlist definitions
-           if playlist_object is None:
+           if self.playlist_object is None:
                raise ValueError('Invalid file format: no valid playlist data found.')
    
      
@@ -363,6 +362,24 @@ class Playlist_Manager:
         #update the dictionary
         self.playlists[new_playlist_name] = playlist
         print(f"Playlist's name changed to: {new_playlist_name}")
+
+    def sort_songs_action(self)->None:
+        """
+             Sorts songs on each playlists if playlist contains atleast one song or more.
+             Otherwise it informs users that there's nothing to sort.
+             Loops through the dictionary with playlists to access the function
+             sort_songs_by_name_ascendingly() from playlist
+             Args:
+                  None
+             Returns:
+                     None (Function in menu router displays all the songs so user's can see the actual loaded playlists were sorted)
+        """
+        if len(self.playlists) >1:
+            for i,k in self.playlists.items():
+                k.sort_songs_by_name_ascendingly()
+        else:
+            print('Playlists have one song or none. Nothing to sort')
+            return
 
 
 

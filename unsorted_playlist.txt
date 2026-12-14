@@ -1,0 +1,98 @@
+Playlist_Name: Jazz
+Creation_Date: 2026-09-11
+Song_Name: Take Five
+Singer: Dave Brubeck
+Genre: Jazz
+Duration: 324
+Release_Time: 1959-09-21
+Song_Name: Autumn Leaves
+Singer: Cannonball Adderley
+Genre: Jazz
+Duration: 660
+Release_Time: 1958-03-09
+Song_Name: So What
+Singer: Miles Davis
+Genre: Jazz
+Duration: 562
+Release_Time: 1959-08-17
+Song_Name: Blue in Green
+Singer: Miles Davis
+Genre: Jazz
+Duration: 337
+Release_Time: 1959-08-17
+Song_Name: My Favorite Things
+Singer: John Coltrane
+Genre: Jazz
+Duration: 821
+Release_Time: 1961-03-21
+Song_Name: Fly Me to the Moon
+Singer: Frank Sinatra
+Genre: Jazz
+Duration: 147
+Release_Time: 1964-08-25
+Song_Name: All Blues
+Singer: Miles Davis
+Genre: Jazz
+Duration: 693
+Release_Time: 1959-08-17
+Song_Name: Round Midnight
+Singer: Thelonious Monk
+Genre: Jazz
+Duration: 190
+Release_Time: 1947-11-21
+Song_Name: Cantaloupe Island
+Singer: Herbie Hancock
+Genre: Jazz
+Duration: 332
+Release_Time: 1964-06-17
+Song_Name: Girl from Ipanema
+Singer: Stan Getz
+Genre: Jazz
+Duration: 324
+Release_Time: 1964-03-18
+
+Playlist_Name: Samba
+Creation_Date: 2026-09-11
+Song_Name: Mas Que Nada
+Singer: Jorge Ben Jor
+Genre: Samba
+Duration: 160
+Release_Time: 1963-10-01
+Song_Name: Aquarela do Brasil
+Singer: Ary Barroso
+Genre: Samba
+Duration: 215
+Release_Time: 1939-08-18
+Song_Name: Tico-Tico no Fuba
+Singer: Zequinha de Abreu
+Genre: Samba
+Duration: 150
+Release_Time: 1917-01-01
+Song_Name: Chega de Saudade
+Singer: Joao Gilberto
+Genre: Samba
+Duration: 121
+Release_Time: 1958-07-10
+Song_Name: Magalenha
+Singer: Sergio Mendes
+Genre: Samba
+Duration: 218
+Release_Time: 1992-01-14
+Song_Name: Pais Tropical
+Singer: Jorge Ben Jor
+Genre: Samba
+Duration: 258
+Release_Time: 1969-11-01
+Song_Name: O Bebado e a Equilibrista
+Singer: Elis Regina
+Genre: Samba
+Duration: 225
+Release_Time: 1979-05-15
+Song_Name: Tristeza
+Singer: Haroldo Lobo
+Genre: Samba
+Duration: 175
+Release_Time: 1966-02-10
+
+
+
