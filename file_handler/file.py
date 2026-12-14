@@ -10,6 +10,7 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from typing import Any
 
 class File:
     filename: str = ''
@@ -132,8 +133,8 @@ class File:
           except (IOError) as e: 
                 raise IOError(f'Error cannot load the file: {e}')
 
-    #add playlist object
-    def export_playlist(self,filename:str,data:dict[str,str])->None:
+   
+    def export_playlist(self,filename:str,data:dict[str,Any])->None:
           """
             Writes a playlist into the given filename
             Calls validate_filename_argument() to validate filename input argument
@@ -168,12 +169,13 @@ class File:
                   raise InvalidTypeArgumentException("data must be a dict")
 
           try:
-                with open(filename, 'a',encoding='utf-8') as file:
+                with open(filename, 'w',encoding='utf-8') as file:
                       #break the dictionary into str since write() accepts only strings
                       for k,v in data.items():
                         #keep only the value since I am going to export it via playlist_manager which saves them
                         #in format key = playlist name, value= Playlist object
-                        file.write(f"{v}\n")
+                        file.write("\n") 
+                        file.write("\n".join(v.export_playlists()) + "\n")
                       print("Saved here:", os.path.abspath(filename))
           except IOError as e:
                 raise IOError(f'Error, cannot write the data: {e}')

@@ -19,7 +19,8 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
-
+from song.song import Song
+from playlist.playlist import Playlist
 
 class TestFileClass:
     """Unit tests for the File class."""
@@ -156,13 +157,16 @@ class TestFileClass:
     def test_export_playlist_success(self, tmp_path):
         """Test that export_playlist successfully appends data to a file."""
         p = tmp_path / "playlist.txt"
+        song = Song("Song1", "Artist1", "Rock", 333, '2020-10-10')
+        playlist = Playlist("MyPlaylist", '2020-10-10')
+        playlist.add_song(song)
 
-        data = {"file": "test"}
+        data = {"MyPlaylist": playlist}
         self.file_handler.export_playlist(str(p), data)
-        self.file_handler.export_playlist(str(p), {"file2": "test2"})
+        
 
         content = p.read_text(encoding="utf-8")
-        assert content == "test\ntest2\n"
+        assert content == '\nPlaylist_Name: MyPlaylist\nCreation_Date: 2020-10-10\nSong_Name: Song1\nSinger: Artist1\nGenre: Rock\nDuration: 333\nRelease_Time: 2020-10-10\n'
 
     def test_export_playlist_raises_validation_error(self):
         """Test that export_playlist validates the filename and raises exception on invalid input."""
