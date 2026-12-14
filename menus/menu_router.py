@@ -34,7 +34,7 @@ class MenuRouter:
             6: self.remove_song_from_playlist,
             7: self.display_duplicate_songs,
             8: self.sort_playlists_by_name_ascendingly,
-            #9: self.sort_songs_in_each_playlist_ascendingly,
+            9: self.sort_songs_in_each_playlist_ascendingly,
             #10:self.shuffle_songs_in_each_playlist,
             11:self.display_all_playlists,
             12:self.export_playlist_and_their_songs,
@@ -294,31 +294,27 @@ class MenuRouter:
         print(self.playlist_manager.display_all_playlists())
 
 
-    """
+    
     def sort_songs_in_each_playlist_ascendingly(self)->None:
-        
+        """
             Sorts songs in a playlist if songs exists and songs > 1.
             Otherwise it prints an error message or indicating that there's nothing to sort since there's only 1 song.
-            Calls sort_songs_by_name_ascendingly from Playlist.
+            Calls sort_songs_action() from playlist_manager.
             This function performs all the validation.
             Displays the songs before sorting and after sorting
+        """
         
-        #requet users to load a playlist first
-        filename = input("Insert first a filename to upload a playlist: ")
-
-        #load the playlists
-        self.playlist_manager.load_playlist_action(filename)
         #display songs before sorted
         print("------BEFORE SORTING------")
         print(self.playlist_manager.display_all_playlists())
 
         #sort songs by name ascendingly
-        self.playlist.sort_songs_by_name_ascendingly()
+        self.playlist_manager.sort_songs_action()
 
         print("------AFTER SORTING------")
-        print(self.playlist_manager.display_all_songs())
+        print(self.playlist_manager.display_all_playlists())
         
-    """
+    
 
 
     def display_all_playlists(self)->None:
