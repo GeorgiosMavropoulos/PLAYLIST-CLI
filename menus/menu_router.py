@@ -65,6 +65,7 @@ class MenuRouter:
             10:self.shuffle_songs_in_each_playlist,
             11:self.display_all_playlists,
             12:self.export_playlist_and_their_songs,
+            0:self.exit_application,
            
             
         }
@@ -75,11 +76,7 @@ class MenuRouter:
         """
         while True:
             choice = int(self.main_menu.display_main_menu())
-            if choice == 0:
-                print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
-
-                sys.exit(0)
-                
+            
             self.route(choice)
 
     def route(self, choice: int) -> None:
@@ -463,7 +460,15 @@ class MenuRouter:
 
         key = input("Press any key to return to the main menu: ")
         self.main_menu.clear_console()
+
+
+    def exit_application(self)->None:
+        """Goodbyes user and terminates the application"""
         
+        print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
+        
+        sys.exit(0)
+                        
 
 
 
