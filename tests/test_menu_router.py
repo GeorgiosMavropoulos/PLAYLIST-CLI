@@ -349,7 +349,7 @@ class TestMenuRouter:
             None,
         ],
     )
-    def test_rename_playlist_invalid_new_name_inputs(self, capsys, bad_new_name):
+    def test_rename_playlist_invalid_new_name_inputs(self,  bad_new_name):
         """Propagates validation exceptions from rename_playlist and does not print success."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
@@ -600,23 +600,14 @@ class TestMenuRouter:
 
 
     def test_sort_playlists_by_name_ascendingly_single_playlist(self, capsys):
-        """Prints notice, returns None from manager, and still displays the playlist."""
+        """Prints the single-playlist notice when only one playlist exists."""
         summer = Playlist("Summer", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
 
-        with patch("builtins.input", return_value=""), \
-             patch.object(
-                 self.playlist_manager,
-                 "sort_playlists_ascendingly",
-                 wraps=self.playlist_manager.sort_playlists_ascendingly,
-             ) as mock_sort, \
-             patch.object(
-                 self.playlist_manager,
-                 "display_all_playlists",
-                 wraps=self.playlist_manager.display_all_playlists,
-             ) as mock_display:
+        with patch("builtins.input", return_value=""):
             self.router.sort_playlists_by_name_ascendingly()
-            assert "There's only one playlists available. Nothing to sort" in capsys.readouterr().out
+
+        assert "There's only one playlists available. Nothing to sort" in capsys.readouterr().out
 
 
 
