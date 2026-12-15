@@ -15,6 +15,7 @@ Tests:
     - remove_all_songs:
         a. test that all songs are removed from a non-empty playlist.
         b. test that an empty playlist raises SongNotFoundException.
+        c. test that removing all songs in empty playlist does nothing.
     - sort_songs_by_name_ascendingly:
         a. test that songs are sorted alphabetically by name.
         b. test that a playlist with a single song prints the "nothing to sort" message.
@@ -92,6 +93,12 @@ class TestPlaylist:
         song = Song("Bohemian Rhapsody", "Queen", "Rock", 354, "1975-10-31")
         playlist.add_song(song)
 
+        playlist.remove_all_songs("Favorites")
+        assert playlist.count_songs() == 0
+
+    def test_remove_all_songs_on_empty_playlist_does_nothing(self):
+        """Test that remove_all_songs on an empty playlist completes without raising."""
+        playlist = Playlist("Favorites", "2020-01-01")
         playlist.remove_all_songs("Favorites")
         assert playlist.count_songs() == 0
 
