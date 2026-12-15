@@ -1,14 +1,12 @@
 """
-Test suite for the Authentication class.
+    Unit test suite for the `Authentication` class.
 
-Contains:
-    Input validation (_validate_inputs) for None, non-string types, and whitespaces
+    This module verifies input validation, credential checking, login state
+    transitions, failed-attempt tracking, account locking, and logout behavior for
+    the `Authentication` service.
 
-    Credential verification (_validate_credentials) and delegation to _validate_inputs
-
-    Login flow (login), counter resets, counter increments, and account locking after 3 failed attempts
-
-    Account locking (lock_account) and logout state updates (logout)
+    Classes:
+        TestAuthenticationClass: Pytest suite covering `Authentication` methods.
 """
 import pytest
 from unittest.mock import patch

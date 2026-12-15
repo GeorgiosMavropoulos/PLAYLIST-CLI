@@ -1,8 +1,10 @@
 """
-      
+    Song management module.
 
-        This module defines the Song class, which represents a music track with its
-        metadata, input validation, and unique identifier generation.
+    This module defines the `Song` class, which represents a music track with
+    validated metadata attributes, update operations, and unique identifier
+    generation.
+
 
     
 """
