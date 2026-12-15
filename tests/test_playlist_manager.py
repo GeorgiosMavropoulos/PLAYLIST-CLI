@@ -374,12 +374,14 @@ class TestPlaylistManager:
 
         assert keys == ["A", "m", "z"]
 
-    def test_sort_playlists_ascendingly_single_playlist(self):
+    def test_sort_playlists_ascendingly_single_playlist(self,capsys):
         """Test sort_playlists_ascendingly when exactly one playlist exists does not sort the playlist."""
         manager = Playlist_Manager(File())
         manager.add_playlist(Playlist("OnlyOne", "2023-01-01"))
         result = manager.sort_playlists_ascendingly()
+        captured = capsys.readouterr()
         assert result is None
+        assert "There's only one playlists available. Nothing to sort" in captured.out
 
     def test_sort_playlists_ascendingly_empty(self):
         """Test that sort_playlists_ascendingly raises PlaylistNotFoundException when no playlists exist."""

@@ -710,22 +710,28 @@ class TestMenuRouter:
         assert "------AFTER SORTING------" not in captured.out
 
 
-    def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self):
+    def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self, capsys):
         """Prints 'Nothing to sort' message and displays playlists before/after when only 1 playlist exists."""
         p1 = Playlist("Workout", "2023-01-01")
         p1.add_song(Song("Zebra", "Artist1", "Rock", 200, "2020-01-01"))
         p1.add_song(Song("Alpha", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p1)
-        with patch("builtins.input", return_value=""),\
-             patch.object(
-            self.playlist_manager,
-            "sort_songs_action",
-            wraps=self.playlist_manager.sort_songs_action,
-        ) as spy_sort:
+
+        with patch("builtins.input", return_value=""), \
+            patch.object(
+                self.playlist_manager,
+                "sort_songs_action",
+                wraps=self.playlist_manager.sort_songs_action,
+            ) as spy_sort:
             result = self.router.sort_songs_in_each_playlist_ascendingly()
+
+        captured = capsys.readouterr()
 
         assert result is None
         spy_sort.assert_called_once_with()
+        assert "------BEFORE SORTING------" in captured.out
+        assert "------AFTER SORTING------" in captured.out
+        assert [song.song_name for song in p1.songs] == ["Alpha", "Zebra"]
 
     
 
