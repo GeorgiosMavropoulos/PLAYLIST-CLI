@@ -39,6 +39,7 @@ Tests:
         f. test against invalid playlist name inputs (empty, whitespace-only, non-string type / None) raising argument exceptions.
         g. test that multi-word target playlist names with spaces between words are allowed.
         h. test that PlaylistNotFoundException is raised on the second display_all_playlists call when deleting the last remaining playlist.
+        j. test that delete an empty playlist succeeds.
 
     - remove_song_from_playlist:
         a. test the method successfully removed a song from a playlist (calls display_all_playlists, get_playlist, remove_song, and prints).
@@ -411,6 +412,15 @@ class TestMenuRouter:
         captured = capsys.readouterr()
         assert "Printing the playlists again to verify deletion." in captured.out
         assert "Favorites" in captured.out
+
+    def test_delete_empty_playlist_succeeds(self):
+        """Test that deleting a playlist with no songs removes it without raising an error."""
+        manager = Playlist_Manager(File())
+        manager.add_playlist(Playlist("Empty", "2023-01-01"))
+
+        manager.delete_playlist("Empty")
+
+        assert "Empty" not in manager.playlists
 
 
     def test_remove_playlist_falsed_name(self):
