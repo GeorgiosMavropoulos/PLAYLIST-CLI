@@ -85,6 +85,10 @@ Tests:
         b. test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist.
         c. test that self.file.export_playlist(filename, playlists) raises the expected exception (EmptyArgumentException, ArgumentContainsWhiteSpacesException, or InvalidTypeArgumentException) for invalid filenames.
     
+    - test_export_then_load_round_trip
+      a. test that successfully exports and re-imports the same file.
+
+      
     - exit_application:
         a. thest that program terminates and goodbyes users
     """
@@ -930,6 +934,35 @@ class TestMenuRouter:
             with pytest.raises(expected_exc):
                 self.router.export_playlist_and_their_songs()
 
+
+    def test_export_then_load_round_trip(self, tmp_path, monkeypatch):
+        """Test that a playlist exported to a file and loaded back keeps its name, date and every song field."""
+        #chdir into tmp_path so the filename has no folder path, which avoids whitespace checks on the path
+        monkeypatch.chdir(tmp_path)
+
+        original = Playlist_Manager(File())
+        jazz = Playlist("Jazz", "2023-01-01")
+        jazz.add_song(Song("Dreams", "Fleetwood Mac", "Rock", 257, "1977-03-24"))
+        jazz.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
+        original.add_playlist(jazz)
+        original.add_playlist(Playlist("Empty List", "2023-02-01"))
+
+        File().export_playlist("roundtrip.txt", original.playlists)
+
+        loaded = Playlist_Manager(File())
+        loaded.load_playlist_action("roundtrip.txt")
+
+        def snapshot(manager):
+            """Returns name -> (creation_date, [song fields]) so the two managers can be compared."""
+            return {
+                name: (
+                    p.creation_date,
+                    [(s.song_name, s.singer_name, s.genre, s.duration, s.release_time) for s in p.songs],
+                )
+                for name, p in manager.playlists.items()
+            }
+
+        assert snapshot(loaded) == snapshot(original)
 
     def test_exit_application_and_print_goodbye(self, capsys):
         """Tests that program goodbyes users and terminates"""
