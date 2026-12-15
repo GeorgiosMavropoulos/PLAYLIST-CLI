@@ -450,14 +450,13 @@ class Playlist_Manager:
         #validate first the playlist actually exists
         if not self._playlist_exists(playlist_name):
             raise PlaylistNotFoundException(f'{playlist_name} does not exist')
-
-
         
         #delete the whole key-value pair from the dict
         playlist = self.playlists.pop(playlist_name)     
 
         #remove all songs
-        playlist.remove_all_songs(playlist_name)  
+        if playlist.count_songs() > 0:
+            playlist.remove_all_songs(playlist_name)  
         
 
         print(f'Playlist: {playlist_name} deleted with all its songs')
