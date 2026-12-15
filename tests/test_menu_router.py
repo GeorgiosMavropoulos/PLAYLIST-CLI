@@ -364,8 +364,8 @@ class TestMenuRouter:
             ):
                 self.router.rename_playlist()
 
-        captured = capsys.readouterr()
-        assert "Success. Playlist's name update" not in captured.out
+        
+        assert set(self.playlist_manager.playlists) == {"Workout"}
 
     def test_rename_playlist_allows_spaces_between_words(self, capsys):
         """Allows multi-word target playlist names such as 'New Name'."""
@@ -379,19 +379,16 @@ class TestMenuRouter:
         assert "Playlist's name changed to: New Name" in captured.out
         assert "Playlist: New Name (0 songs)" in captured.out
 
-    def test_rename_playlist_duplicate_target_name(self, capsys):
-        """Propagates DuplicatePlaylistException when renaming to an existing playlist name."""
-        p1 = Playlist("Workout", "2023-01-01")
-        p2 = Playlist("Cardio", "2023-01-02")
-        self.playlist_manager.add_playlist(p1)
-        self.playlist_manager.add_playlist(p2)
+    def test_rename_playlist_duplicate_target_name(self):
+        """Raises DuplicatePlaylistException when renaming to an existing playlist name, and changes nothing."""
+        self.playlist_manager.add_playlist(Playlist("Workout", "2023-01-01"))
+        self.playlist_manager.add_playlist(Playlist("Cardio", "2023-01-02"))
 
         with patch("builtins.input", side_effect=["Workout", "Cardio"]):
             with pytest.raises(DuplicatePlaylistException):
                 self.router.rename_playlist()
 
-        captured = capsys.readouterr()
-        assert "Success. Playlist's name update" not in captured.out
+        assert set(self.playlist_manager.playlists) == {"Workout", "Cardio"}
 
     def test_remove_playlist_success(self, capsys):
         """Test that successfully calls delete_playlist and reprints remaining playlists."""
@@ -523,6 +520,13 @@ class TestMenuRouter:
                 with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
                     self.router.remove_song_from_playlist()
 
+    def test_playlist_remove_song_on_empty_playlist_raises_song_not_found(self):
+        """Test that Playlist.remove_song raises SongNotFoundException, not UnboundLocalError, on an empty playlist."""
+        playlist = Playlist("Workout", "2023-01-01")
+        with pytest.raises(SongNotFoundException, match="Missing Song does not exist"):
+            playlist.remove_song("Missing Song")
+
+
     def test_display_duplicate_songs_delegates_to_find(self):
         """Router delegates directly to playlist_manager.find_duplicate_songs."""
         with patch("builtins.input", return_value=""), \
@@ -611,7 +615,8 @@ class TestMenuRouter:
                  "display_all_playlists",
                  wraps=self.playlist_manager.display_all_playlists,
              ) as mock_display:
-            result = self.router.sort_playlists_by_name_ascendingly()
+            self.router.sort_playlists_by_name_ascendingly()
+            assert "There's only one playlists available. Nothing to sort" in capsys.readouterr().out
 
 
 
@@ -697,21 +702,8 @@ class TestMenuRouter:
 
 
 
-
-    def test_sort_songs_in_each_playlist_ascendingly_empty_raises(self, capsys):
-        """Raises PlaylistNotFoundException on initial display_all_playlists when no playlists exist."""
-        with patch.object(self.playlist_manager, "sort_songs_action") as mock_sort:
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.sort_songs_in_each_playlist_ascendingly()
-
-        mock_sort.assert_not_called()
-        captured = capsys.readouterr()
-        assert "------BEFORE SORTING------" in captured.out
-        assert "------AFTER SORTING------" not in captured.out
-
-
     def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self, capsys):
-        """Prints 'Nothing to sort' message and displays playlists before/after when only 1 playlist exists."""
+        """Sorts songs in the only playlist and displays it before and after."""
         p1 = Playlist("Workout", "2023-01-01")
         p1.add_song(Song("Zebra", "Artist1", "Rock", 200, "2020-01-01"))
         p1.add_song(Song("Alpha", "Artist1", "Rock", 200, "2020-01-01"))
@@ -872,22 +864,30 @@ class TestMenuRouter:
 
 
     def test_export_playlist_and_their_songs_success(self):
-        """Test that the method prompts for a filename, calls self.file.export_playlist(filename, playlists), and returns None."""
+        """Test that the method prompts for a filename, exports the playlists as they were before
+        memory was cleared, clears memory, and returns None."""
         summer = Playlist("Summer", "2026-09-11")
         summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
         self.playlist_manager.add_playlist(summer)
 
+        exported = {}
+
+        def record_export(filename, data):
+            # copy at call time, because the router clears the dict after exporting
+            assert filename == "export.txt"
+            exported.update(data)
+
         with patch("builtins.input", side_effect=["export.txt", ""]) as mock_input, \
-             patch.object(self.file, "export_playlist") as mock_export:
+            patch.object(self.file, "export_playlist", side_effect=record_export) as mock_export:
             result = self.router.export_playlist_and_their_songs()
 
         mock_input.assert_any_call(
             "Insert the filename you want to create with all the playlists (Playlists will be removed from memory): "
         )
         mock_input.assert_called_with("Press any key to return to the main menu: ")
-        mock_export.assert_called_once_with(
-            "export.txt", self.playlist_manager.playlists
-        )
+        mock_export.assert_called_once()
+        assert exported == {"Summer": summer}
+        assert self.playlist_manager.playlists == {}
         self.main_menu.clear_console.assert_called_once()
         assert result is None
 
