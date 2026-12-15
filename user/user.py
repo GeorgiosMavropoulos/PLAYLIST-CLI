@@ -1,7 +1,12 @@
 """
-User class module.
+    User entity module.
 
-Defines the User entity along with hardcoded credentials and and unique ID generation.
+    This module defines the `User` class, which represents an application user with
+    system-defined credentials, authentication state tracking, and unique identifier
+    generation.
+
+    Classes:
+        User: Represents an authenticated or unauthenticated user entity.
 """
 import uuid
 from typing import Final

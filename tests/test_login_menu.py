@@ -1,3 +1,16 @@
+"""
+    Unit test suite for the `LoginMenu` CLI class.
+
+    This module verifies the interactive login menu presentation, credential
+    prompting, retry loop handling, account lock messaging, and custom exception
+    catching for `LoginMenu`.
+
+    Classes:
+        TestLoginMenu: Pytest suite covering `LoginMenu` display and login flows.
+    """
+
+
+
 import pytest
 from unittest.mock import patch
 from authentication.authentication import Authentication

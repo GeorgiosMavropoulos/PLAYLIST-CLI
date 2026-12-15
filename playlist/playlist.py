@@ -1,8 +1,11 @@
-"""
-Playlist Module.
+"""Playlist management module.
 
-Provides the Playlist class, which manages a collection of Song objects.
-Supports adding, retrieving, removing, sorting, and shuffling songs.
+This module defines the `Playlist` class, which manages a collection of `Song`
+objects and provides operations for adding, retrieving, removing, sorting,
+shuffling, and exporting tracks.
+
+Classes:
+    Playlist: Represents a music playlist containing `Song` instances.
 """
 import uuid
 from song.song import Song

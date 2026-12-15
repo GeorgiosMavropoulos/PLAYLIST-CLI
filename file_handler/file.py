@@ -1,6 +1,11 @@
 """
-   Initializes playlist object and contains the methods to read/load a playlist from the file and write a playlist on the file
+      File management module for playlist persistence.
 
+      This module defines the `File` class, which provides validation and file I/O
+      operations for loading, exporting, and deleting serialized playlist files.
+
+      Classes:
+      File: Handles reading, writing, validating, and deleting playlist files.
 """
 import os
 from pathlib import Path
