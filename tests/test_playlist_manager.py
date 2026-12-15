@@ -33,6 +33,7 @@ Tests:
         a. test that the playlist is removed and the other playlists remain.
         b. test that a missing playlist raises PlaylistNotFoundException.
         c. test that each invalid input raises its exact expected exception.
+        d. test that delete an empty playlist succeeds.
     - sort_playlists_ascendingly:
         a. test that multiple playlists are sorted alphabetically (case-insensitive).
         b. test the behaviour when only one playlist exists (nothing to sort, returns None).
@@ -338,6 +339,16 @@ class TestPlaylistManager:
         sample_manager.delete_playlist("Workout")
         assert "Workout" not in sample_manager.playlists
         assert sample_manager._playlist_exists("Chill Vibes") is True
+
+    
+    def test_delete_empty_playlist_succeeds(self):
+        """Test that deleting a playlist with no songs removes it without raising an error."""
+        manager = Playlist_Manager(File())
+        manager.add_playlist(Playlist("Empty", "2023-01-01"))
+
+        manager.delete_playlist("Empty")
+
+        assert "Empty" not in manager.playlists
 
     def test_delete_playlist_not_found(self, sample_manager):
         """Test that delete_playlist raises PlaylistNotFoundException when the playlist does not exist."""
