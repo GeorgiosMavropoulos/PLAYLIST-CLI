@@ -88,9 +88,13 @@ Tests:
     - test_export_then_load_round_trip
       a. test that successfully exports and re-imports the same file.
 
-      
+
     - exit_application:
-        a. thest that program terminates and goodbyes users
+        a. thest that program terminates and goodbyes users.
+
+
+    - test_route_returns_to_menu_on_playlist_error
+      a. Test that exceptions are being caught rather crashing the app.
     """
 import pytest
 from unittest.mock import patch, MagicMock
@@ -976,3 +980,13 @@ class TestMenuRouter:
         # Verify printed output
         captured = capsys.readouterr()
         assert 'THANKS FOR USING SUNDERFY. HAVE A NICE DAY !' in captured.out
+
+
+
+    def test_route_returns_to_menu_on_playlist_error(self, capsys):
+        """Test that route() prints a caught exception instead of crashing the app."""
+        with patch.object(self.playlist_manager, "display_all_playlists",
+                        side_effect=PlaylistNotFoundException("No playlists")):
+            self.router.route(11)  # option 11 = display_all_playlists
+
+        assert "No playlists" in capsys.readouterr().out
