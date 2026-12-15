@@ -532,8 +532,8 @@ class TestPlaylistManager:
             assert "There's only one song in the playlist. Nothing to sort" in captured.out
 
 
-    def test_sort_songs_action_empty_playlist(self):
-        """Test that sort_songs_action does not call sort when only 1 playlist exists."""
+    def test_sort_songs_action_no_playlists_raises(self):
+        """Test that sort_songs_action does not call sort when no playlist exists."""
         manager = Playlist_Manager(File())
         with pytest.raises(PlaylistNotFoundException) as exc_info:
                 manager.sort_songs_action()

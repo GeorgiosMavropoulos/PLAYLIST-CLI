@@ -15,6 +15,7 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from exceptions.song_exceptions import SongNotFoundException
 from collections import Counter
 
 from typing import Optional
@@ -363,28 +364,34 @@ class Playlist_Manager:
         self.playlists[new_playlist_name] = playlist
         print(f"Playlist's name changed to: {new_playlist_name}")
 
-    def sort_songs_action(self)->None:
+    def sort_songs_action(self) -> bool:
         """
-             Sorts songs on each playlists if playlist contains atleast one song or more.
-             Otherwise it informs users that there's nothing to sort. 
-             Validation for empty playlist happens inside sort_songs_by_name_ascendingly()
-             Loops through the dictionary with playlists to access the function
-             sort_songs_by_name_ascendingly() from playlist
-             Args:
-                  None
-             Returns:
-                     None (Function in menu router displays all the songs so user's can see the actual loaded playlists were sorted)
+            Sorts the songs of every playlist by name.
+            Validates everything before sorting anything, so a failure does not leave
+            some playlists sorted and others not.
 
-             Raises:
-                        PlaylistNotFoundException: If no playlist is available.
+            Returns:
+                True if at least one playlist has more than one song (something was sorted),
+                False otherwise.
+
+            Raises:
+                PlaylistNotFoundException: If no playlist is available.
+                SongNotFoundException: If any playlist has no songs.
         """
-        if len(self.playlists) >0:
-            for i,k in self.playlists.items():
-                k.sort_songs_by_name_ascendingly()
-                
-        else:
+        if len(self.playlists) == 0:
             raise PlaylistNotFoundException("Currently there are not any playlists to lookup.")
-        
+
+        for playlist in self.playlists.values():
+            if playlist.count_songs() == 0:
+                raise SongNotFoundException("Currently this playlist has no songs")
+
+        sortable = any(playlist.count_songs() > 1 for playlist in self.playlists.values())
+
+        for playlist in self.playlists.values():
+            playlist.sort_songs_by_name_ascendingly()  # prints its own notice for 1-song playlists
+
+        return sortable
+            
 
 
     def suffle_songs_action(self)->None:
@@ -443,16 +450,13 @@ class Playlist_Manager:
         #validate first the playlist actually exists
         if not self._playlist_exists(playlist_name):
             raise PlaylistNotFoundException(f'{playlist_name} does not exist')
-
-
         
         #delete the whole key-value pair from the dict
-        playlist = self.playlists.pop(playlist_name)
-
-      
+        playlist = self.playlists.pop(playlist_name)     
 
         #remove all songs
-        playlist.remove_all_songs(playlist_name)  
+        if playlist.count_songs() > 0:
+            playlist.remove_all_songs(playlist_name)  
         
 
         print(f'Playlist: {playlist_name} deleted with all its songs')

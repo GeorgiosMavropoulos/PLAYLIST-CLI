@@ -274,10 +274,11 @@ class MenuRouter:
         #call the method to delete the playlist from memory
         self.playlist_manager.delete_playlist(playlist_to_delete)
 
-        #re-print the playlists to verify the deletion
-        print("--------------------------------------------------------------------------")
-        print('Printing the playlists again to verify deletion.')
-        print(self.playlist_manager.display_all_playlists())
+        if len(self.playlist_manager.playlists) > 0:
+            #re-print the playlists to verify the deletion
+            print("--------------------------------------------------------------------------")
+            print('Printing the playlists again to verify deletion.')
+            print(self.playlist_manager.display_all_playlists())
 
 
         key = input("Press any key to return to the main menu: ")
@@ -383,10 +384,14 @@ class MenuRouter:
         print(self.playlist_manager.display_all_playlists())
 
         #sort songs by name ascendingly
-        self.playlist_manager.sort_songs_action()
+        if self.playlist_manager.sort_songs_action():
 
-        print("------AFTER SORTING------")
-        print(self.playlist_manager.display_all_playlists())
+            print("------AFTER SORTING------")
+            print(self.playlist_manager.display_all_playlists())
+        else:
+            print("-------------------------------------------------------------")
+            print("Currently there's only one song available. Nothing to sort.")
+            
 
         key = input("Press any key to return to the main menu: ")
         self.main_menu.clear_console()
