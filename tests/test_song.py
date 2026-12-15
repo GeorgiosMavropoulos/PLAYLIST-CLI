@@ -159,13 +159,13 @@ class TestSong:
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
             ("", "New Artist", "Pop", 250, "2020-05-15"),
-            ("", "New Artist", "Pop", 250, "2020-05-15"),
+            
             ("New Song", "", "Pop", 250, "2020-05-15"),
-            ("New Song", "", "Pop", 250, "2020-05-15"),
+            
             ("New Song", "New Artist", "", 250, "2020-05-15"),
-            ("New Song", "New Artist", "", 250, "2020-05-15"),
+            
             ("New Song", "New Artist", "Pop", 250, ""),
-            ("New Song", "New Artist", "Pop", 250, ""),
+            
         ],
     )
     def test_update_song_raises_empty_exception(self, new_song_name, new_singer_name, new_genre, new_duration, new_release_date):
