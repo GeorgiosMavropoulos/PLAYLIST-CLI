@@ -15,6 +15,7 @@ from exceptions.argument_exceptions import (
     InvalidTypeArgumentException,
     ArgumentContainsWhiteSpacesException,
 )
+from exceptions.song_exceptions import SongNotFoundException
 from collections import Counter
 
 from typing import Optional
@@ -363,7 +364,7 @@ class Playlist_Manager:
         self.playlists[new_playlist_name] = playlist
         print(f"Playlist's name changed to: {new_playlist_name}")
 
-    def sort_songs_action(self)->None:
+    def sort_songs_action(self)->bool:
         """
              Sorts songs on each playlists if playlist contains atleast one song or more.
              Otherwise it informs users that there's nothing to sort. 
@@ -373,17 +374,25 @@ class Playlist_Manager:
              Args:
                   None
              Returns:
-                     None (Function in menu router displays all the songs so user's can see the actual loaded playlists were sorted)
-
+                     True if songs sorted (Function in menu router displays all the songs so user's can see the actual loaded playlists were sorted)
+                     False if not
              Raises:
                         PlaylistNotFoundException: If no playlist is available.
         """
         if len(self.playlists) >0:
             for i,k in self.playlists.items():
-                k.sort_songs_by_name_ascendingly()
+                if len(k.songs) ==0:
+                    raise SongNotFoundException("Currently this playlist has no songs")
+                if len(k.songs) > 1:
+                    k.sort_songs_by_name_ascendingly()
+                    return True
+                else:
+                    
+                    return False
                 
         else:
             raise PlaylistNotFoundException("Currently there are not any playlists to lookup.")
+        return False
         
 
 
@@ -447,9 +456,7 @@ class Playlist_Manager:
 
         
         #delete the whole key-value pair from the dict
-        playlist = self.playlists.pop(playlist_name)
-
-      
+        playlist = self.playlists.pop(playlist_name)     
 
         #remove all songs
         playlist.remove_all_songs(playlist_name)  

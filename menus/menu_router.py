@@ -383,10 +383,14 @@ class MenuRouter:
         print(self.playlist_manager.display_all_playlists())
 
         #sort songs by name ascendingly
-        self.playlist_manager.sort_songs_action()
+        if self.playlist_manager.sort_songs_action():
 
-        print("------AFTER SORTING------")
-        print(self.playlist_manager.display_all_playlists())
+            print("------AFTER SORTING------")
+            print(self.playlist_manager.display_all_playlists())
+        else:
+            print("-------------------------------------------------------------")
+            print("Currently there's only one song available. Nothing to sort.")
+            
 
         key = input("Press any key to return to the main menu: ")
         self.main_menu.clear_console()
