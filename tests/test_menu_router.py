@@ -74,8 +74,7 @@ Tests:
         c. test that the method prints the single-song notice and still displays playlists before and after when a playlist has only 1 song.
         d. test that SongNotFoundException propagates when a playlist exists with 0 songs.
 
-    
-    
+        
     - display_all_playlists:
         a. test that the method delegates to self.playlist_manager.display_all_playlists(), prints the playlists separated by blank lines, and returns None.
         b. test that self.playlist_manager.display_all_playlists() returns a single playlist string without extra blank separators.
@@ -86,6 +85,8 @@ Tests:
         b. test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist.
         c. test that self.file.export_playlist(filename, playlists) raises the expected exception (EmptyArgumentException, ArgumentContainsWhiteSpacesException, or InvalidTypeArgumentException) for invalid filenames.
     
+    - exit_application:
+        a. thest that program terminates and goodbyes users
     """
 import pytest
 from unittest.mock import patch, MagicMock
@@ -928,3 +929,17 @@ class TestMenuRouter:
         with patch("builtins.input", return_value=bad_filename):
             with pytest.raises(expected_exc):
                 self.router.export_playlist_and_their_songs()
+
+
+    def test_exit_application_and_print_goodbye(self, capsys):
+        """Tests that program goodbyes users and terminates"""
+        
+        with pytest.raises(SystemExit) as exc_info:
+            self.router.exit_application()
+        
+        # Verify exit code is 0
+        assert exc_info.value.code == 0
+        
+        # Verify printed output
+        captured = capsys.readouterr()
+        assert 'THANKS FOR USING SUNDERFY. HAVE A NICE DAY !' in captured.out
