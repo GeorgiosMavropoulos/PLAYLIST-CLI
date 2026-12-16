@@ -31,7 +31,7 @@ class TestFileClass:
 
     #test validate_filename_argument
 
-    #using this parameters to run the test bellow twice without rewriting the method
+    # Parametrize runs this test once per empty filename below (None or empty), verifying EmptyArgumentException is raised.
     @pytest.mark.parametrize(
         "filename",
         [
@@ -44,7 +44,7 @@ class TestFileClass:
         with pytest.raises(EmptyArgumentException):
             self.file_handler.validate_filename_argument(filename)
 
-    #using this parameters to run the test bellow multiple times without rewriting the method
+    # Parametrize runs this test once per non-string filename below, verifying InvalidTypeArgumentException is raised.
     @pytest.mark.parametrize(
         "filename",
         [
@@ -58,7 +58,7 @@ class TestFileClass:
         with pytest.raises(InvalidTypeArgumentException):
             self.file_handler.validate_filename_argument(filename)
 
-    #using this parameters to run the test bellow multiple times without rewriting the method
+    # Parametrize runs this test once per whitespace-containing filename below, verifying ArgumentContainsWhiteSpacesException is raised.
     @pytest.mark.parametrize(
         "filename",
         [
@@ -73,7 +73,7 @@ class TestFileClass:
         with pytest.raises(ArgumentContainsWhiteSpacesException):
             self.file_handler.validate_filename_argument(filename)
 
-    #using this parameters to run the test bellow multiple times without rewriting the method
+    # Parametrize runs this test once per unsupported filename suffix below, verifying InvalidFileTypeException is raised.
     @pytest.mark.parametrize(
         "filename",
         [
@@ -87,7 +87,7 @@ class TestFileClass:
         with pytest.raises(InvalidFileTypeException):
             self.file_handler.validate_filename_argument(filename)
 
-    #using this parameters to run the test bellow multiple times without rewriting the method
+    # Parametrize runs this test once per valid filename below, verifying validation succeeds for supported suffixes.
     @pytest.mark.parametrize(
         "filename",
         [
@@ -173,6 +173,7 @@ class TestFileClass:
         with pytest.raises(EmptyArgumentException):
             self.file_handler.export_playlist("", {"Summer": "Song A"})
 
+    # Parametrize runs this test once per (bad_data, expected_exc) pair below, verifying the matching exception is raised.
     @pytest.mark.parametrize(
     ("bad_data", "expected_exc"),
     [

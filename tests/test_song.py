@@ -37,6 +37,7 @@ class TestSong:
         assert song.song_id is not None
         assert isinstance(song.song_id, uuid.UUID)
 
+    # Parametrize runs this test once per argument set below, each with a None or empty string, to verify EmptyArgumentException.
     @pytest.mark.parametrize(
         "song_name, singer_name, genre, duration, release_time",
         [
@@ -55,6 +56,7 @@ class TestSong:
         with pytest.raises(EmptyArgumentException):
             Song(song_name, singer_name, genre, duration, release_time)
 
+    # Parametrize runs this test once per argument set below, each with a non-string value, to verify InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "song_name, singer_name, genre, duration, release_time",
         [
@@ -69,6 +71,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             Song(song_name, singer_name, genre, duration, release_time)
 
+    # Parametrize runs this test once per argument set below, each with leading/trailing whitespace, to verify ArgumentContainsWhiteSpacesException.
     @pytest.mark.parametrize(
         "song_name, singer_name, genre, duration, release_time",
         [
@@ -89,7 +92,7 @@ class TestSong:
         with pytest.raises(ValueError, match="Release date cannot be a future date"):
             Song("Future Song", "Artist", "Pop", 200, "2099-01-01")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per duration below, verifying non-integer or boolean durations raise InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "duration",
         [
@@ -107,7 +110,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             Song("Bohemian Rhapsody", "Queen", "Rock", duration, "1975-10-31")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per non-positive duration below, verifying ValueError is raised.
     @pytest.mark.parametrize(
         "duration",
         [
@@ -154,7 +157,7 @@ class TestSong:
         assert song.duration == 250
         assert song.release_time == "2020-05-15"
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per argument set below, each with an empty string, to verify EmptyArgumentException.
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -174,7 +177,7 @@ class TestSong:
         with pytest.raises(EmptyArgumentException):
             song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per argument set below, each with a non-string value, to verify InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -192,7 +195,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             song.update_song(new_song_name, new_singer_name, new_genre, new_duration, new_release_date)
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per argument set below, each with leading/trailing whitespace, to verify ArgumentContainsWhiteSpacesException.
     @pytest.mark.parametrize(
         "new_song_name, new_singer_name, new_genre, new_duration, new_release_date",
         [
@@ -216,7 +219,7 @@ class TestSong:
         with pytest.raises(ValueError, match="Release date cannot be a future date"):
             song.update_song("New Song", "New Artist", "Pop", 250, "2099-01-01")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per new_duration below, verifying non-integer or boolean durations raise InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "new_duration",
         [
@@ -235,7 +238,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             song.update_song("New Song", "New Artist", "Pop", new_duration, "2020-05-15")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per non-positive new_duration below, verifying ValueError is raised.
     @pytest.mark.parametrize(
         "new_duration",
         [
@@ -254,7 +257,7 @@ class TestSong:
         song = Song("Song", "Artist", "Pop", 200, "2000-01-01")
         song._validate_release_date("2020-05-15")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per invalid_date below, verifying malformed dates raise ValueError.
     @pytest.mark.parametrize(
         "invalid_date",
         [
@@ -274,7 +277,7 @@ class TestSong:
         with pytest.raises(ValueError, match="Release date cannot be a future date"):
             song._validate_release_date("2099-01-01")
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per release_time below (None or empty), verifying EmptyArgumentException is raised.
     @pytest.mark.parametrize(
         "release_time",
         [
@@ -287,7 +290,7 @@ class TestSong:
         with pytest.raises(EmptyArgumentException):
             song._validate_release_date(release_time)
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per non-string release_time below, verifying InvalidTypeArgumentException is raised.
     @pytest.mark.parametrize(
         "release_time",
         [
@@ -301,7 +304,7 @@ class TestSong:
         with pytest.raises(InvalidTypeArgumentException):
             song._validate_release_date(release_time)
 
-    #use these parameters to run the test method below multiple times without re-writing it
+    # Parametrize runs this test once per whitespace-padded release_time below, verifying ArgumentContainsWhiteSpacesException is raised.
     @pytest.mark.parametrize(
         "release_time",
         [

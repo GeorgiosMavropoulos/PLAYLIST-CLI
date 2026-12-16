@@ -27,8 +27,7 @@ class TestAuthenticationClass:
 
     #TEST _validate_inputs
     
-    #create the paremeters in order to run 3 concurrent tests writting only one function in order not to write so many lines. following the DRY (Don't Repeat Yourself) principle.
-    #this paremeters are being used to test that EmptyArgumentException will be called if username or password is None.
+    # Parametrize runs this test once per (username, password) pair below, each with a None value, to verify EmptyArgumentException is raised.
     @pytest.mark.parametrize(
         "username, password",
         [
@@ -44,7 +43,7 @@ class TestAuthenticationClass:
 
 
     
-    #this paremeters are being used to test that InvalidTypeArgumentException will be called if username or password are not strings.
+    # Parametrize runs this test once per (username, password) pair below, each with a non-string value, to verify InvalidTypeArgumentException is raised.
     @pytest.mark.parametrize(
         "username, password",
         [
@@ -59,7 +58,7 @@ class TestAuthenticationClass:
             self.auth._validate_inputs(username, password)
 
    
-    #this paremeters are being used to test that ArgumentContainsWhiteSpacesException will be called if username or password contain spaces.
+    # Parametrize runs this test once per (username, password) pair below, each containing whitespace, to verify ArgumentContainsWhiteSpacesException is raised.
     @pytest.mark.parametrize(
         "username, password",
         [
@@ -78,7 +77,7 @@ class TestAuthenticationClass:
 
     #Test validate credentials function
 
-    #use this paremeters to validate that validate_credentials will triggers _validate_inputs function
+    # Parametrize runs this test once per invalid (username, password) pair below, verifying _validate_credentials delegates validation to _validate_inputs.
     @pytest.mark.parametrize(
         "username, password",
         [
@@ -95,9 +94,7 @@ class TestAuthenticationClass:
             mock_validate.assert_called_once_with(username, password)
 
 
-    #use these paremeters to validate that _validate_credentials will return false if username is wrong but password is correct
-    #username is correct but password is wrong
-    #both are wrong
+    #Parametrize runs this test once per wrong (username, password) pair below, verifying _validate_credentials returns False.
     @pytest.mark.parametrize(
         "username, password",
         [
@@ -119,7 +116,7 @@ class TestAuthenticationClass:
 
     #Test login, lock_account and logout
     
-    #use thes paremeters to check against  falsed inputs in login method
+    #Parametrize runs this test once per invalid (username, password) pair below, verifying login_user validates inputs first.
     @pytest.mark.parametrize(
             "username, password",
             [
