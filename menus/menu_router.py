@@ -1,11 +1,10 @@
 """
 MenuRouter module.
 
-The MenuRouter class connects the user's menu choices to the application's logic.
-It receives the main menu, the playlist manager and the file handler (dependency
-injection), and maps each menu option to a method that prompts the user for input,
-delegates the work to the Playlist_Manager, Playlist, Song or File classes, and
-prints the result.
+Connects the user's menu choices to the application's logic. The MenuRouter receives
+the main menu, the playlist manager and the file handler through dependency injection.
+Each menu option maps to one method, which asks the user for input, delegates the work
+to Playlist_Manager, Playlist, Song or File, and prints the result.
 
 Menu options:
     0.  Exit the application.
@@ -23,11 +22,13 @@ Menu options:
     12. Export playlists and their songs to a file.
 
 Error handling:
-    Business logic classes raise custom exceptions (e.g. PlaylistNotFoundException,
-    DuplicatePlaylistException, SongNotFoundException and the argument/file exceptions).
-    The route method catches them and prints their message, so invalid input returns the
-    user to the main menu instead of crashing the program.
-
+    Business logic raises custom exceptions (for example PlaylistNotFoundException,
+    DuplicatePlaylistException, SongNotFoundException and the argument and file
+    exceptions). Most menu methods catch the exceptions they expect and print the
+    message. Invalid playlist or song names, and invalid dates or durations, are
+    re-requested from the user instead of ending the action. Each method that asks
+    for input then shows a "Press any key" prompt and clears the console before
+    returning to the main menu.
 """
 import sys
 import datetime
@@ -45,7 +46,20 @@ from menus.menu_input_helper import InputHelper
 class MenuRouter:
     def __init__(self, main_menu, playlist_manager, file):
 
-        #validate that inputs are actually objects
+        """
+            Stores the collaborators the menu actions need and builds the option table.
+
+            Args:
+                main_menu (MainMenu): Used to clear the console and to read the menu choice.
+                playlist_manager (Playlist_Manager): Holds the playlists and runs their operations.
+                file (File): Used to export playlists to a file.
+
+            Attributes:
+                input_helper (InputHelper): Validates user input (non-empty text, positive
+                    integers, ISO dates) and re-asks until the input is valid.
+                _routes (dict[int, Callable]): Maps each menu option number to its method.
+        
+        """
         
         self.main_menu = main_menu
         self.playlist_manager = playlist_manager
@@ -73,7 +87,9 @@ class MenuRouter:
 
     def run(self) -> None:
         """
-           Runs the routing functionality
+            Runs the main menu loop until the user chooses option 0.
+            Each pass displays the menu, reads the choice and sends it to route().
+            The loop only ends when exit_application() calls sys.exit().
         """
         while True:
             choice = int(self.main_menu.display_main_menu())
@@ -82,7 +98,17 @@ class MenuRouter:
 
     def route(self, choice: int) -> None:
         """
-            Routes the selected actions
+            Calls the method mapped to a menu option and prints any error it reports.
+
+            Args:
+                choice (int): The menu option number, from 0 to 12.
+
+            Raises:
+                KeyError: If choice is not a key in the routing table. This is not caught.
+
+            Exceptions from the action that are in the except block (validation and
+            playlist errors) are printed, so the app returns to the menu. Exceptions not
+            in that list propagate. SystemExit from option 0 is not caught.
         """
         action = self._routes[choice]
         try:
@@ -97,11 +123,15 @@ class MenuRouter:
 
     def load_playlist(self) -> None:
         """ 
-            Calls load_playlist_action from playlist_manager
-            Validates against invalid filename inputs (e.g. empty inputs)
+            Option 1. Loads playlists from a file and shows them.
 
-            Raises:
-                   
+            Asks for a filename (re-asking while it is empty), calls
+            playlist_manager.load_playlist_action(), and prints every loaded playlist.
+
+            Prints the error instead of raising it for: validation errors, a missing file,
+            an invalid file type, a duplicate playlist, or a playlist that is not found.
+            Then shows the "Press any key" prompt and clears the console.
+                        
          """
         
         try:
@@ -123,8 +153,15 @@ class MenuRouter:
             self.main_menu.clear_console()
     def add_song(self)-> None:
         """
-           Gets user's input to add a new song.
-           Calls add_song from playlist manager to add a new song to a selected playlist
+            Option 2. Adds a new song to an existing playlist.
+
+            Shows all playlists, then asks for the playlist name (re-asking until it exists),
+            the song name, singer, genre, a positive duration in seconds, and a release date
+            in YYYY-MM-DD format. Each input is checked by InputHelper. Calls
+            playlist_manager.add_song_to_playlist() and prints the updated playlist.
+
+            Prints the error for: playlist not found, invalid arguments, ValueError and
+            TypeError. Then shows the "Press any key" prompt and clears the console.
         """
         try:
             #display all playlists so user can select
@@ -172,12 +209,21 @@ class MenuRouter:
 
     def update_song(self)->None:
         """
-          Updates a song if exists. Asks from users to select a playlist and prints the playlists with all its songs on screen.
-          Users can choose a song. Calls get_song() from Playlist and if song exists requests from users to input new song details.
-          Users can update which inputs they want and leave the other None. 
-          Since pressing enter == "" I run a validation to update it to None so song.update_song do not crash.
-          Class functions validate against falsed inputs
-        
+            Option 3. Changes the details of one song in a playlist.
+
+            Shows all playlists, then asks for the playlist name (re-asking until it exists)
+            and the name of the song to update (re-asking until the song is in that playlist).
+            For each field the user can press Enter to keep the current value:
+                - song name, singer, genre: any text
+                - duration: a whole number greater than 0
+                - release date: YYYY-MM-DD
+
+            Calls Song.update_song() with the values entered, where None means "keep the
+            current value". Prints the updated playlist.
+
+            Prints the error for: playlist or song not found, invalid arguments, and ValueError
+            from the song's validation. Then shows the "Press any key" prompt and clears the console.
+                
         """
         try:
 
@@ -285,12 +331,14 @@ class MenuRouter:
 
     def rename_playlist(self)->None:
         """
-            Displays all available playlists.
-            Requests from users to input their playlist's name to change.
-            Calls get_playlist(playlist_name) from Playlist_Manager class and delegate result to an object. 
-            This method returns the playlist if exists else it returns an error message. 
-            If exists calls rename_playlist from Playlsit_Manager to rename the playlist and then prints playlist's details on screen.
-            All validatations against invalid inputs happpen inside the methods.
+            Option 4. Renames an existing playlist.
+
+            Shows all playlists, asks for the playlist to rename (re-asking until it exists),
+            then asks for the new name. Calls playlist_manager.rename_playlist() and prints
+            the renamed playlist. Validates against duplicate names.
+
+            Prints the error for: invalid arguments, playlist not found, empty playlist errors,
+            duplicate playlist, and ValueError or TypeError.
 
 
         """
@@ -308,22 +356,37 @@ class MenuRouter:
             while not self.playlist_manager._playlist_exists(playlist_name):
                         print(f"{playlist_name} does not exist. Please provide a valid playlist's name.")
                         playlist_name = self.input_helper.get_non_empty_input("Insert playlist's name: ","Playlist name")
+
+            
             
             #get playlist
             playlist = self.playlist_manager.get_playlist(playlist_name)
-
+ 
             #get new name
-            new_playlist_name = self.input_helper.get_non_empty_input(f"Insert new name for the playlist `{playlist_name}` ","New playlist name")
+            
+            new_playlist_name = self.input_helper.get_non_empty_input(f"Insert new name for the playlist `{playlist_name}`:  ","New playlist name")
 
-            #rename playlist
-            self.playlist_manager.rename_playlist(playlist.playlist_name,new_playlist_name)
 
-            print("--------------------------------------------------------------------------")
-            print("Printing the playlist to see it has been renamed")
-            print(playlist)
+            #however, if  self.playlist_manager._playlist_exists(new_playlist_name) return  True
+            #it means that another playlist holds the same name and this is forbidden.
+            while new_playlist_name != playlist_name  and self.playlist_manager._playlist_exists(new_playlist_name):
+                print("Playlist's name already exists. Try another one.")
+                new_playlist_name = self.input_helper.get_non_empty_input(
+                    f"Insert new name for the playlist `{playlist_name}`: ", "New playlist name")
 
+            
+            #if new name == old name it inform the user.
+            if new_playlist_name == playlist_name:
+                print("The new name is the same as the current one. The playlist was not changed.")
+            else:         
+                #rename playlist
+                self.playlist_manager.rename_playlist(playlist.playlist_name,new_playlist_name)
+
+                print("--------------------------------------------------------------------------")
+                print("Printing the playlist to see it has been renamed")
+                print(playlist)
         #print the exceptions instead of raising them
-        except (ValueError,TypeError,InvalidFileTypeException, EmptyArgumentException, ArgumentContainsWhiteSpacesException, PlaylistNotFoundException, EmptyPlaylistException) as e:
+        except (ValueError,TypeError,InvalidFileTypeException, DuplicatePlaylistException, EmptyArgumentException, ArgumentContainsWhiteSpacesException, PlaylistNotFoundException, EmptyPlaylistException) as e:
             print(e)
 
         #display the option to return to menu after an exception to avoid brutal redirections
@@ -333,9 +396,14 @@ class MenuRouter:
 
     def remove_playlist(self)->None:
         """
-           Calls playlist_manager.delete_playlist(playlist_name). delete_playlist() internally validates against invalid argument inputs 
-           and validates if playlist exists. If playlist is available in memory it removes all songs and the playlist.
-             It prints a success message if succeeds
+            Option 5. Deletes a playlist and all of its songs.
+
+            Shows all playlists, asks for the playlist name (re-asking until it exists), and
+            calls playlist_manager.delete_playlist(). If any playlists remain, prints them so
+            the user can check the deletion.
+
+            Prints the error for: invalid arguments, playlist not found, and ValueError or
+            TypeError. Then shows the "Press any key" prompt and clears the console.
         """
         try:
             #display playlists so user can pick his favorite to delete
@@ -370,12 +438,16 @@ class MenuRouter:
 
     def remove_song_from_playlist(self)->None:
         """
-            Removes a song from a given playlist if playlist and song exist.
-            Displays all playlists so the user can choose. Prompts user to input playlist's name 
-            to delete. If playlist does not exist raises an exception.
-            Prompts user to input song's name to delete. If song does not exist in selected playlist
-            raises an error. If song was deleted it returns a message to aknowledge users and prints
-            again the playlists.
+            Option 6. Removes one song from a playlist.
+
+            Shows all playlists, asks for the playlist name (re-asking until it exists), and
+            stops with an error if the playlist is empty. Prints the playlist, then asks for
+            the song name (re-asking until the song is in that playlist). Calls
+            Playlist.remove_song() and prints the playlist again to confirm the deletion.
+
+            Prints the error for: an empty playlist ("This playlist is empty"), playlist or
+            song not found, invalid arguments, ValueError and TypeError. Then shows the
+            "Press any key" prompt and clears the console.
         
         """
 
@@ -438,9 +510,13 @@ class MenuRouter:
 
     def display_duplicate_songs(self)->None:
         """
-            Calls find_duplicate_songs which searches for duplicates inside the dictionary. 
-            If no playlist exists it returns an error message.
-            If it does not contain duplicate songs it informs users, otherwise returns the duplicate ones.
+            Option 7. Shows songs that appear more than once across the playlists.
+
+            Calls playlist_manager.find_duplicate_songs(), which prints each duplicated song
+            with the playlists it appears in and their counts, or "No duplicates found".
+
+            Prints the error for: no playlists, and an empty playlist. Then shows the
+            "Press any key" prompt and clears the console.
 
         
         """
@@ -459,11 +535,13 @@ class MenuRouter:
 
     def sort_playlists_by_name_ascendingly(self)->None:
         """
-            Sorts all playlists by name ascendingly
-            Calls sort_playlists_ascendingly from playlist_manager
-            sort_playlists_ascendingly validates whether there are playlists and raises an error if not.
-            If only one playlist exists it informs user that there's nothing to sort since only one playlist exists
-            Finally it calls display_all_playlists() from playlist manager in order to show that playlists have been sorted
+            Option 8. Sorts the playlists by name, A to Z, ignoring case.
+
+            Calls playlist_manager.sort_playlists_ascendingly(), then prints all playlists.
+            If there is only one playlist, the manager prints that there is nothing to sort.
+
+            Prints the error for: no playlists, empty playlist, and duplicate playlist. Then
+            shows the "Press any key" prompt and clears the console.
         """
         try:
 
@@ -483,11 +561,15 @@ class MenuRouter:
     
     def sort_songs_in_each_playlist_ascendingly(self)->None:
         """
-            Sorts songs in a playlist if songs exists and songs > 1.
-            Otherwise it prints an error message or indicating that there's nothing to sort since there's only 1 song.
-            Calls sort_songs_action() from playlist_manager.
-            This function performs all the validation.
-            Displays the songs before sorting and after sorting
+            Option 9. Sorts the songs inside every playlist by song name, A to Z.
+
+            Prints all playlists, calls playlist_manager.sort_songs_action(), and then:
+                - if the manager reports something was sorted, prints the playlists again
+                under "AFTER SORTING";
+                - otherwise prints that there is only one song available, so nothing to sort.
+
+            Prints the error for: no playlists, empty playlist, and song errors. Then shows
+            the "Press any key" prompt and clears the console.
         """
         try:
 
@@ -506,8 +588,7 @@ class MenuRouter:
                      
                 print("------AFTER SORTING------")
                 print(self.playlist_manager.display_all_playlists())           
-                print("-------------------------------------------------------------")
-           
+                print("-------------------------------------------------------------")           
             
 
         except (PlaylistNotFoundException,EmptyPlaylistException,DuplicatePlaylistException,SongNotFoundException) as e:
@@ -518,34 +599,55 @@ class MenuRouter:
 
     def shuffle_songs_in_each_playlist(self)->None:
         """
-           Shuffles all songs across all playlists using playlist_manager's
-           shuffle_songs_action method. Internally the method calls shuffle_songs(songs) 
-           from playlist class.
-           Both methods internally validate against playlists without songs or not available
-           playlists.
-           Prints the playlist before shuffle and after shuffling.
+            Option 10. Shuffles the songs inside every playlist.
+
+            Three outcomes:
+                - No playlists: prints "There aren't any playlists available."
+                - No playlist has more than one song: prints that there is nothing to shuffle,
+                and does not call the manager.
+                - Otherwise: prints the playlists, calls playlist_manager.suffle_songs_action(),
+                then prints the playlists again under "AFTER SHUFFLED".
+
+            Prints the error for: playlist, empty playlist, duplicate playlist and song errors.
+            Then shows the "Press any key" prompt and clears the console
         """
+        try:
 
-        #display songs before shuffled
-        print("------BEFORE SHUFFLED------")
-        print(self.playlist_manager.display_all_playlists())
+                #print an error if no playlists exist
+                if len(self.playlist_manager.playlists) ==0:
+                        print("There aren't any playlists available.")
 
-        #shuffle songs
-        self.playlist_manager.suffle_songs_action()
-        print("------AFTER SHUFFLED------")
-        print(self.playlist_manager.display_all_playlists())
+                #print an error if available playlists have only 1 song
+                elif not any(playlist.count_songs() > 1 for playlist in self.playlist_manager.playlists.values()):
+                     print("Currently there's nothing to shuffle. Every playlist has at most one song.")
+                else:    
+                    #display songs before shuffled
+                    print("------BEFORE SHUFFLED------")
+                    print(self.playlist_manager.display_all_playlists())
+                    #make sure there's more than 1 song in each playlist
+                
+                    #shuffle songs
+                    self.playlist_manager.suffle_songs_action()
+                    print("------AFTER SHUFFLED------")
+                    print(self.playlist_manager.display_all_playlists())                                       
 
-        key = input("Press any key to return to the main menu: ")
-        self.main_menu.clear_console()
-
-        
+        except (PlaylistNotFoundException,EmptyPlaylistException,DuplicatePlaylistException,SongNotFoundException) as e:
+                    print(e)
+        finally:
+            key = input("Press any key to return to the main menu: ")
+            self.main_menu.clear_console()        
     
 
 
     def display_all_playlists(self)->None:
         """
-            Displays all playlists if exists, otherwise it returns an error message.
-            Calls self.playlist_manager.display_all_playlists()
+            Option 11. Shows every playlist and its songs.
+
+            Prints the playlists from playlist_manager.display_all_playlists(). If there are
+            none, prints the error message from the manager instead.
+
+            Prints the error for: no playlists, and empty playlist. Then shows the
+            "Press any key" prompt and clears the console.
         """
         try:
             print("--------------------------------------------------------------------------")
@@ -559,37 +661,57 @@ class MenuRouter:
 
     def export_playlist_and_their_songs(self)->None:
         """
-            Utilizes an object from class File to export the loaded playlists in a file.
-            Requests users to input a filename to export the file. file.export_playlist(filename) 
-            validates against invalid inputs
-            It loads all playlists and assign them to a variable
-            then this variable is getting exported.
-            If no playlist exists raises an error.
+            Option 12. Exports all playlists to a file, then clears them from memory.
+
+            If no playlists exist, prints that there is nothing to export and stops.
+            Otherwise asks for a filename, re-asking until it is not empty and ends with
+            .txt, .csv, .md or .json. Calls File.export_playlist(), which writes the file in
+            the same format the loader reads. Then empties playlist_manager.playlists and
+            prints "Playlists removed from memory".
+
+            Prints the error for: invalid arguments, invalid file type, and ValueError or
+            TypeError. Then shows the "Press any key" prompt and clears the console.
         
         """
+        try:
+            valid_file_extensions = (".txt", ".csv", ".md", ".json")
+            playlists:dict[str,str] = self.playlist_manager.playlists # get all playlists
 
-        
-        playlists:dict[str,str] = self.playlist_manager.playlists # get all playlists
+            #only if atleast 1 playlist exists allow the operation
+            if len(playlists) > 0:                
+                #request from user to input file's name. validate using validator input
+                filename = self.input_helper.get_non_empty_input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): " \
+                "","Filename")
+                #force user to input a valid extension (".jpg", ".jpeg", ".png")
+                while not  filename.lower().endswith(valid_file_extensions):
+                 print("Please provide a valid file extension  (.txt, .csv, .md, .json)")
+                 filename = self.input_helper.get_non_empty_input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): " \
+                                 "","Filename")
+                 
+                #call the method from file class to export the playlists
+                self.file.export_playlist(filename,playlists)
 
-        #return an error if no playlist exists
-        if len(playlists) == 0:
-            raise PlaylistNotFoundException("Currently there isn't any playlist to export")
-        #request from user to input file's name
-        filename = input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): ")
-
-        #call the method from file class to export the playlists
-        self.file.export_playlist(filename,playlists)
-
-        #delete exported playlists from memory
-        self.playlist_manager.playlists.clear()
-        print("Playlists removed from memory")
-
-        key = input("Press any key to return to the main menu: ")
-        self.main_menu.clear_console()
+                #delete exported playlists from memory
+                self.playlist_manager.playlists.clear()
+                print("Playlists removed from memory")
+             
+            else:
+                 print("Currently there isn't atleast one playlist available to export.")
+        except (PlaylistNotFoundException, EmptyArgumentException,InvalidFileTypeException, InvalidTypeArgumentException, ArgumentContainsWhiteSpacesException, ValueError, TypeError
+                , EmptyPlaylistException) as e:
+            print(e)
+        finally:
+            key = input("Press any key to return to the main menu: ")
+            self.main_menu.clear_console()
 
 
     def exit_application(self)->None:
-        """Goodbyes user and terminates the application"""
+        """
+            Option 0. Prints a goodbye message and ends the program.
+
+            Calls sys.exit(0), which raises SystemExit. route() does not catch SystemExit,
+            so it stops the application.
+            """
         
         print('THANKS FOR USING SUNDERFY. HAVE A NICE DAY !')
         

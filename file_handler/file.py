@@ -46,7 +46,7 @@ class File:
 
         """
         ##allowed file's extensions
-        allowed_suffixes = {".txt", ".csv", ".md", ".json"}
+        allowed_suffixes = (".txt", ".csv", ".md", ".json")
 
         if filename is None or filename == '':
                 raise EmptyArgumentException(f'{filename} cannot be empty')
