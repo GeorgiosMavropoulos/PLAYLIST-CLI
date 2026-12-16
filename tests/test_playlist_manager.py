@@ -108,6 +108,7 @@ class TestPlaylistManager:
         assert manager.playlists == {}
         assert isinstance(manager.playlists, dict)
 
+    # Parametrize runs this test once per invalid_file value below, verifying non-File arguments raise InvalidTypeArgumentException.
     @pytest.mark.parametrize(
     "invalid_file",
     [
@@ -134,7 +135,7 @@ class TestPlaylistManager:
         assert "Test" not in m2.playlists
 
 
-    #create these object parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per (expected_type, args) pair below, verifying valid objects are accepted.
     @pytest.mark.parametrize(
         "expected_type, args",
         [
@@ -148,7 +149,7 @@ class TestPlaylistManager:
         manager = Playlist_Manager(File())
         manager._validate_objects(expected_type, *args)
 
-    #create these object parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per (expected_type, args) pair below, verifying invalid objects raise InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "expected_type, args",
         [
@@ -166,7 +167,7 @@ class TestPlaylistManager:
         with pytest.raises(InvalidTypeArgumentException):
             manager._validate_objects(expected_type, *args)
 
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per valid_string below, verifying valid strings are accepted.
     @pytest.mark.parametrize(
         "valid_string",
         [
@@ -181,7 +182,7 @@ class TestPlaylistManager:
         manager = Playlist_Manager(File())
         manager._validate_string_arguments(valid_string=valid_string)
 
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per (invalid_arg, expected_exception) pair below, verifying the matching exception is raised.
     @pytest.mark.parametrize(
         "invalid_arg, expected_exception",
         [
@@ -224,7 +225,7 @@ class TestPlaylistManager:
         assert manager.playlists["A"] == p1
         assert manager.playlists["B"] == p2
 
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per invalid_input below, verifying non-Playlist values raise InvalidTypeArgumentException.
     @pytest.mark.parametrize(
         "invalid_input",
         [
@@ -267,7 +268,7 @@ class TestPlaylistManager:
             sample_manager.get_playlist("NonExistentName")
 
     
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per invalid_name below, verifying get_playlist raises a validation exception.
     @pytest.mark.parametrize(
         "invalid_name",
         [
@@ -310,7 +311,7 @@ class TestPlaylistManager:
         with pytest.raises(PlaylistNotFoundException):
             sample_manager.rename_playlist("GhostPlaylist", "NewName")
 
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per (old_name, new_name) pair below, verifying rename_playlist raises a validation exception.
     @pytest.mark.parametrize(
         "old_name, new_name",
         [
@@ -355,7 +356,7 @@ class TestPlaylistManager:
         with pytest.raises(PlaylistNotFoundException):
             sample_manager.delete_playlist("Missing")
 
-    #create these  parameters in order to run the same test with different inputs without rewriting the test
+    # Parametrize runs this test once per (invalid_name, expected_exception) pair below, verifying the matching exception is raised.
     @pytest.mark.parametrize(
     "invalid_name, expected_exception",
     [
@@ -456,6 +457,7 @@ class TestPlaylistManager:
         assert "test" in manager.playlists
         assert manager.playlists["test"].count_songs() == 1
 
+    # Parametrize runs this test once per invalid_lines input below, verifying parsing raises ValueError.
     @pytest.mark.parametrize(
         "invalid_lines",
         [
