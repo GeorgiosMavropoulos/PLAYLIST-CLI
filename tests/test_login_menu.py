@@ -106,7 +106,7 @@ class TestLoginMenu:
         
         assert self.auth.account_locked is True
 
-    #using this exceptions pool in order to test all the exceptions through one method
+    # Parametrize runs this test once per (exception_instance, expected_message) pair below, verifying each custom exception is caught and printed.
     @pytest.mark.parametrize(
         "exception_instance, expected_message",
         [

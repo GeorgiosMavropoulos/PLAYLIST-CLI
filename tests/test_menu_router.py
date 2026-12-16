@@ -3,98 +3,92 @@ Test suite for the MenuRouter class.
 
 Tests:
     - load_playlist:
-        a. test that successfully self.playlist_manager.load_playlist_action(filename) is being called.
-        b. test that print(self.playlist_manager.display_all_playlists()) successfully prints the playlists after playlists are being loaded.
-        c. test that falsed filename returns the imported argument exceptions.
-        d. test that filename which does not exist returns FileDoesNotExistException.
-        e. test that if no playlist was loaded PlaylistNotFoundException will be returned calling print(self.playlist_manager.display_all_playlists()).
+        a. test that a valid filename calls load_playlist_action, prints the loaded playlists, then shows the "Press any key" prompt and clears the console.
+        b. test that an empty filename is re-requested until a non-empty value is provided.
+        c. test that caught load errors (missing file, invalid file type, duplicate playlist, invalid file format) are printed and the menu is returned to instead of being raised.
+        d. test that PlaylistNotFoundException raised while displaying playlists is printed instead of being raised.
     - add_song:
-        a. test that successfully prints all playlists then accepts playlist's name to add songs, user's inputs and finally adds a song to playlist.
-        b. test against falsed inputs.
-        c. test if playlist does not exists PlaylistNotFoundException will be returned.
-        d. test if playlist wasn't loaded print(self.playlist_manager.display_all_playlists()) will raise PlaylistNotFoundException exceptions.
+        a. test that a valid playlist name and song inputs call add_song_to_playlist, print the updated playlist, then show the "Press any key" prompt and clear the console.
+        b. test that an empty playlist name is re-requested until a non-empty value is provided.
+        c. test that a non-existent playlist name is re-requested until an existing playlist is provided.
+        d. test that an invalid duration and release date are re-requested until valid values are provided.
+        e. test that caught errors (missing playlists on display, or errors from add_song_to_playlist) are printed and the menu is returned to instead of being raised.
     - update_song:
-        a. test that update_song works (success, partial updates).
-        b. test that falsed inputs return the exceptions.
-        c. test against None input for all the inputs.
-        d. test if playlist does not exist or wasn't loaded raises appropriate exceptions.
+        a. test that a valid playlist and song selection updates a song and prints the updated playlist.
+        b. test that skipping all optional fields keeps every field unchanged.
+        c. test that a non-existent playlist name is re-requested until an existing playlist is provided.
+        d. test that a non-existent song name is re-requested until an existing song is provided.
+        e. test that an invalid duration and release date are re-requested until valid values are provided.
+        f. test that caught errors (missing playlists on display, or errors from get_playlist / song.update_song) are printed and the menu is returned to instead of being raised.
 
     - rename_playlist:
         a. test that display_all_playlists is called and prints available playlists.
-        b. test that PlaylistNotFoundException is raised and input is not prompted when no playlists are found.
+        b. test that PlaylistNotFoundException from display_all_playlists is printed and the menu is returned to instead of being raised.
         c. test that get_playlist is called with the exact playlist name typed by the user.
-        d. test that PlaylistNotFoundException is raised and rename_playlist is not called when the target playlist does not exist.
+        d. test that a non-existent playlist name is re-requested until an existing playlist is provided.
         e. test that rename_playlist is called with the old and new names and prints the success message and updated playlist.
-        f. test against invalid old playlist name inputs (empty, whitespace-only, spaces inside name, None).
-        g. test against invalid new playlist name inputs (empty, whitespace-only, None) without printing success.
-        h. test that multi-word target playlist names with spaces between words are allowed.
-        i. test that DuplicatePlaylistException is raised when renaming to an existing playlist name without printing success.
+        f. test that an empty playlist name and new name are re-requested until a non-empty value is provided.
+        g. test that multi-word target playlist names with spaces between words are allowed.
+        h. test that a duplicate new name is re-requested until a non-duplicate name is provided.
 
     - remove_playlist:
         a. test that display_all_playlists is called and prints available playlists before prompting.
-        b. test that PlaylistNotFoundException is raised and input is not prompted when no playlists are found.
-        c. test that delete_playlist is called with the exact playlist name typed by the user.
-        d. test that PlaylistNotFoundException is raised and the verification print does not run when the target playlist does not exist.
-        e. test that delete_playlist removes the playlist and its songs, prints the verification message, and reprints the remaining playlists.
-        f. test against invalid playlist name inputs (empty, whitespace-only, non-string type / None) raising argument exceptions.
-        g. test that multi-word target playlist names with spaces between words are allowed.
-        h. test that PlaylistNotFoundException is raised on the second display_all_playlists call when deleting the last remaining playlist.
-        
+        b. test that an empty playlist name is re-requested until a non-empty value is provided.
+        c. test that a non-existent playlist name is re-requested until an existing playlist is provided.
+        d. test that delete_playlist removes the playlist and its songs, prints the verification message, and reprints the remaining playlists.
+        e. test that caught errors (missing playlists on display, or errors from delete_playlist) are printed and the menu is returned to instead of being raised.
 
     - remove_song_from_playlist:
-        a. test the method successfully removed a song from a playlist (calls display_all_playlists, get_playlist, remove_song, and prints).
-        b. test that the method self.playlist_manager.get_playlist(playlist_name) raises the expected exceptions if input is invalid.
-        c. test that the method self.playlist_manager.get_playlist(playlist_name) raises the expected exception if playlist does not exist.
-        d. test that print(self.playlist_manager.display_all_playlists()) raises the expected exception if no playlist exists.
-        e. test that playlist.remove_song(song_to_delete) raises the expected exceptions against invalid inputs or if song does not exist.
-    
-    -display_duplicate_songs:
-        a. test that the method delegates directly to self.playlist_manager.find_duplicate_songs() and returns None.
-        b. test that self.playlist_manager.find_duplicate_songs() raises PlaylistNotFoundException when no playlists exist.
+        a. test that the method removes a song from a playlist (calls display_all_playlists, get_playlist, remove_song, and prints).
+        b. test that a non-existent song name is re-requested until an existing song is provided.
+        c. test that an empty playlist name is re-requested until a non-empty value is provided.
+        d. test that a non-existent playlist name is re-requested until an existing playlist is provided.
+        e. test that caught errors (missing playlists on display, or errors from playlist.remove_song) are printed and the menu is returned to instead of being raised.
+
+    - display_duplicate_songs:
+        a. test that the method delegates directly to find_duplicate_songs() and returns None.
+        b. test that PlaylistNotFoundException from find_duplicate_songs is printed and the menu is returned to instead of being raised.
         c. test that the method prints 'No duplicates found' when all songs are unique.
-        d. test that self.playlist_manager.find_duplicate_songs() detects duplicate songs inside a single playlist (case-insensitive) and prints the count.
-        e. test that the method detects duplicate songs spanning multiple playlists and prints the count per playlist.
+        d. test that the method detects duplicate songs spanning multiple playlists and prints the count per playlist.
 
-    -sort_playlists_by_name_ascendingly:
-        a. test that self.playlist_manager.sort_playlists_ascendingly() raises PlaylistNotFoundException when no playlists exist.
-        b. test that the method prints the single-playlist notice, calls sort_playlists_ascendingly() and display_all_playlists(), and returns None when only one playlist exists.
-        c. test that self.playlist_manager.sort_playlists_ascendingly() returns None and prints the single-playlist notice when only one playlist is stored.
-        d. test that the method sorts multiple playlists ascending by name and prints the output of self.playlist_manager.display_all_playlists().
+    - sort_playlists_by_name_ascendingly:
+        a. test that PlaylistNotFoundException from sort_playlists_ascendingly is printed and the menu is returned to instead of being raised.
+        b. test that the method prints the single-playlist notice when only one playlist exists.
+        c. test that sort_playlists_ascendingly returns None and prints the single-playlist notice when only one playlist is stored.
+        d. test that the method sorts multiple playlists ascending by name and prints the output of display_all_playlists.
 
-
-     - sort_songs_in_each_playlist_ascendingly:
-        a. test that the method displays playlists before and after sorting, calls self.playlist_manager.sort_songs_action(), and returns None.
-        b. test that the method raises PlaylistNotFoundException on the initial display_all_playlists() call without calling sort_songs_action() when no playlists exist.
-        c. test that the method prints the "Currently there aren't any playlists available to sort songs" message and still displays playlists before and after when only 1 playlist exists.
-        d. test that SongNotFoundException propagates when multiple playlists exist and at least one playlist is empty (0 songs).
+    - sort_songs_in_each_playlist_ascendingly:
+        a. test that the method displays playlists before and after sorting, calls sort_songs_action(), and returns None.
+        b. test that PlaylistNotFoundException is printed and no BEFORE/AFTER headers are shown when no playlists exist.
+        c. test that the method sorts songs in the only playlist and displays it before and after.
+        d. test that SongNotFoundException is printed when a playlist has no songs.
 
     - shuffle_songs_in_each_playlist:
-        a. test that the method prints BEFORE/AFTER SHUFFLED headers, delegates to self.playlist_manager.suffle_songs_action(), displays playlists before and after, and returns None.
-        b. test that the method raises PlaylistNotFoundException on the initial display_all_playlists() call without calling suffle_songs_action() when no playlists exist.
-        c. test that the method prints the single-song notice and still displays playlists before and after when a playlist has only 1 song.
-        d. test that SongNotFoundException propagates when a playlist exists with 0 songs.
+        a. test that the method prints BEFORE/AFTER SHUFFLED headers, delegates to suffle_songs_action(), displays playlists before and after, and returns None.
+        b. test that the method prints the no-playlists notice and does not shuffle when no playlists exist.
+        c. test that the method prints the nothing-to-shuffle notice when every playlist has at most one song.
+        d. test that caught errors from suffle_songs_action are printed and the menu is returned to instead of being raised.
 
-        
     - display_all_playlists:
-        a. test that the method delegates to self.playlist_manager.display_all_playlists(), prints the playlists separated by blank lines, and returns None.
-        b. test that self.playlist_manager.display_all_playlists() returns a single playlist string without extra blank separators.
-        c. test that self.playlist_manager.display_all_playlists() raises PlaylistNotFoundException when no playlists exist.
-    
-    - export_playlist_and_their_songs:
-        a. test that the method prompts for a filename, calls self.file.export_playlist(filename, playlists), and returns None.
-        b. test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist.
-        c. test that self.file.export_playlist(filename, playlists) raises the expected exception (EmptyArgumentException, ArgumentContainsWhiteSpacesException, or InvalidTypeArgumentException) for invalid filenames.
-    
-    - test_export_then_load_round_trip
-      a. test that successfully exports and re-imports the same file.
+        a. test that the method delegates to display_all_playlists(), prints the playlists separated by blank lines, and returns None.
+        b. test that display_all_playlists() returns a single playlist string without extra blank separators.
+        c. test that PlaylistNotFoundException is printed and the menu is returned to instead of being raised when no playlists exist.
 
+    - export_playlist_and_their_songs:
+        a. test that the method prompts for a filename, calls self.file.export_playlist(filename, playlists), clears memory, and returns None.
+        b. test that the method prints the no-playlists notice without exporting when no playlists exist.
+        c. test that an empty filename is re-requested until a non-empty value is provided.
+        d. test that a filename with an unsupported extension is re-requested until a valid extension is provided.
+        e. test that caught errors from self.file.export_playlist are printed and the menu is returned to instead of being raised.
+
+    - test_export_then_load_round_trip:
+        a. test that successfully exports and re-imports the same file.
 
     - exit_application:
-        a. thest that program terminates and goodbyes users.
+        a. test that the program terminates with exit code 0 and says goodbye.
 
-
-    - test_route_returns_to_menu_on_playlist_error
-      a. Test that exceptions are being caught rather crashing the app.
+    - test_route_returns_to_menu_on_playlist_error:
+        a. test that exceptions are caught rather than crashing the app.
     """
 import pytest
 from unittest.mock import patch, MagicMock
@@ -127,161 +121,357 @@ class TestMenuRouter:
         self.router = MenuRouter(self.main_menu, self.playlist_manager, self.file)
 
     def test_load_playlist_success(self, capsys):
-        """Test that successfully calls self.playlist_manager.load_playlist_action(filename) and prints playlists."""
+        """Loads a playlist from a valid filename, prints it, then shows the return prompt and clears the console."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", return_value="playlist1.txt"), \
+        with patch("builtins.input", side_effect=["playlist1.txt", ""]) as mock_input, \
              patch.object(self.playlist_manager, "load_playlist_action") as mock_load:
-            
             self.router.load_playlist()
 
         mock_load.assert_called_once_with("playlist1.txt")
+        mock_input.assert_any_call("Press any key to return to the main menu: ")
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "Workout" in captured.out
 
-    def test_load_playlist_falsed_filename(self):
-        """Test that falsed filename (e.g. empty, invalid type) returns imported argument exceptions."""
-        with patch("builtins.input", return_value=""):
-            with pytest.raises((EmptyArgumentException, InvalidTypeArgumentException)):
-                self.router.load_playlist()
+    def test_load_playlist_empty_filename_reprompts(self, capsys):
+        """Re-requests the filename while it is empty, then continues loading and returns to the menu."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
 
-    def test_load_playlist_file_does_not_exist(self):
-        """Test that filename which does not exist returns FileDoesNotExistException."""
-        with patch("builtins.input", return_value="nonexistent_file.txt"):
-            with pytest.raises(FileDoesNotExistException):
-                self.router.load_playlist()
+        with patch("builtins.input", side_effect=["", "playlist1.txt", ""]), \
+             patch.object(self.playlist_manager, "load_playlist_action") as mock_load:
+            self.router.load_playlist()
 
-    def test_load_playlist_not_found_exception_on_display(self):
-        """Test that if no playlist was loaded PlaylistNotFoundException will be returned calling display_all_playlists."""
-        with patch("builtins.input", return_value="playlist1.txt"), \
+        mock_load.assert_called_once_with("playlist1.txt")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "filename cannot be empty. Please try again." in captured.out
+        assert "Workout" in captured.out
+
+    # Parametrize runs this test once per exception below, verifying load_playlist prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            FileDoesNotExistException("The given file does not exist"),
+            InvalidFileTypeException("Please provide a valid file extension"),
+            DuplicatePlaylistException("Playlist already exists"),
+            ValueError("Invalid file format"),
+        ],
+    )
+    def test_load_playlist_prints_caught_exception(self, exception, capsys):
+        """Prints a caught load error and returns to the menu instead of raising it."""
+        with patch("builtins.input", side_effect=["playlist1.txt", ""]), \
+             patch.object(self.playlist_manager, "load_playlist_action", side_effect=exception):
+            self.router.load_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
+
+    def test_load_playlist_not_found_exception_on_display(self, capsys):
+        """Prints PlaylistNotFoundException raised while displaying playlists instead of raising it."""
+        with patch("builtins.input", side_effect=["playlist1.txt", ""]), \
              patch.object(self.playlist_manager, "load_playlist_action"), \
-             patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists found")):
-            
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.load_playlist()
+             patch.object(self.playlist_manager, "display_all_playlists",
+                          side_effect=PlaylistNotFoundException("No playlists found")):
+            self.router.load_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists found" in capsys.readouterr().out
 
     def test_add_song_success(self, capsys):
-        """Test that successfully prints all playlists then accepts user's inputs and adds a song to playlist."""
+        """Adds a song to an existing playlist with valid inputs, prints the updated playlist, and returns to the menu."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01", ""]) as mock_input, \
+             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
+            self.router.add_song()
+
+        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
+        mock_input.assert_any_call("Press any key to return to the main menu: ")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Displaying the playlist with the new song added" in captured.out
+        assert "Workout" in captured.out
+
+    def test_add_song_empty_playlist_name_reprompts(self, capsys):
+        """Re-requests the playlist name while it is empty before continuing with the song details."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["", "Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01", ""]
+        with patch("builtins.input", side_effect=inputs), \
+             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
+            self.router.add_song()
+
+        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist name cannot be empty. Please try again." in captured.out
+        assert "Displaying the playlist with the new song added" in captured.out
+
+    def test_add_song_playlist_not_found_reprompts(self, capsys):
+        """Re-requests the playlist name until an existing playlist is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Nonexistent", "Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01", ""]
+        with patch("builtins.input", side_effect=inputs), \
+             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
+            self.router.add_song()
+
+        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist does not exist. Please provide a valid playlist's name." in captured.out
+        assert "Displaying the playlist with the new song added" in captured.out
+
+    def test_add_song_invalid_duration_reprompts(self, capsys):
+        """Re-requests the duration until a positive integer is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Workout", "Song1", "Artist1", "Rock", "abc", "-5", "0", "300", "2020-01-01", ""]
+        with patch("builtins.input", side_effect=inputs), \
+             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
+            self.router.add_song()
+
+        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Duration must be a valid positive number (e.g. 300)." in captured.out
+
+    def test_add_song_invalid_release_date_reprompts(self, capsys):
+        """Re-requests the release date until a valid YYYY-MM-DD date is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Workout", "Song1", "Artist1", "Rock", "300", "15-05-2020", "2020-13-01", "2020-01-01", ""]
+        with patch("builtins.input", side_effect=inputs), \
+             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
+            self.router.add_song()
+
+        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Release date must be in valid YYYY-MM-DD format (e.g. 2024-05-15)." in captured.out
+
+    def test_add_song_display_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from display_all_playlists and returns to the menu instead of raising."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "display_all_playlists",
+                          side_effect=PlaylistNotFoundException("No playlists")):
+            self.router.add_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists" in capsys.readouterr().out
+
+    # Parametrize runs this test once per exception below, verifying add_song prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            PlaylistNotFoundException("Playlist does not exist"),
+            ValueError("Release date cannot be a future date"),
+            TypeError("Duration must be a valid number in format (e.g. 300)"),
+            EmptyArgumentException("Song name cannot be empty"),
+            InvalidTypeArgumentException("Song name must be a valid string"),
+            ArgumentContainsWhiteSpacesException("Song name cannot contain whitespaces"),
+        ],
+    )
+    def test_add_song_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from add_song_to_playlist and returns to the menu instead of raising it."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
         with patch("builtins.input", side_effect=["Workout", "Song1", "Artist1", "Rock", "300", "2020-01-01", ""]), \
-             patch.object(self.playlist_manager, "add_song_to_playlist", return_value=p) as mock_add:
-            
+             patch.object(self.playlist_manager, "add_song_to_playlist", side_effect=exception):
             self.router.add_song()
 
-        mock_add.assert_called_once_with("Workout", "Song1", "Artist1", "Rock", 300, "2020-01-01")
-        captured = capsys.readouterr()
-        assert "Workout" in captured.out
-
-    def test_add_song_falsed_inputs(self):
-        """Test add_song against falsed inputs raising appropriate exceptions."""
-        p = Playlist("Workout", "2023-01-01")
-        self.playlist_manager.add_playlist(p)
-
-        with patch("builtins.input", side_effect=["Workout", "", "Artist1", "Rock", "300", "2020-01-01"]):
-            with pytest.raises((EmptyArgumentException, InvalidTypeArgumentException)):
-                self.router.add_song()
-
-    def test_add_song_playlist_not_found(self):
-        """Test if playlist does not exist, PlaylistNotFoundException will be returned."""
-        with patch("builtins.input", side_effect=["Nonexistent", "Song1", "Artist1", "Rock", "300", "2020-01-01"]):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.add_song()
-
-    def test_add_song_playlist_not_loaded(self):
-        """Test if playlist wasn't loaded, display_all_playlists raises PlaylistNotFoundException."""
-        with patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists")):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.add_song()
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
     def test_update_song_success(self, capsys):
-        """Test that update_song successfully updates a song with valid inputs and partial skips."""
+        """Updates a song's name with valid inputs, prints the updated playlist, and returns to the menu."""
         p = Playlist("Workout", "2023-01-01")
         song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1", "NewSong", "", "", "", "",""]):
+        with patch("builtins.input", side_effect=["Workout", "Song1", "NewSong", "", "", "", "", ""]) as mock_input:
             self.router.update_song()
 
+        mock_input.assert_any_call("Press any key to return to the main menu: ")
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "Workout" in captured.out
+        assert "Song updated" in captured.out
         assert song.song_name == "NewSong"
 
-    def test_update_song_falsed_inputs(self):
-        """Test that falsed inputs return the expected exceptions during update_song."""
-        p = Playlist("Workout", "2023-01-01")
-        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
-        p.add_song(song)
-        self.playlist_manager.add_playlist(p)
-
-        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "invalid_duration", ""]):
-            with pytest.raises((ValueError, TypeError, InvalidTypeArgumentException)):
-                self.router.update_song()
-
     def test_update_song_none_inputs(self):
-        """Test against None/empty input for all optional update fields."""
+        """Keeps every field unchanged when the user skips all optional update fields."""
         p = Playlist("Workout", "2023-01-01")
         song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "", "",""]):
+        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "", "", ""]):
             self.router.update_song()
 
+        self.main_menu.clear_console.assert_called_once()
         assert song.song_name == "Song1"
         assert song.singer_name == "Artist1"
 
-    def test_update_song_playlist_not_found(self):
-        """Test update_song with non-existent playlist raises PlaylistNotFoundException."""
-        with patch("builtins.input", return_value="Missing"):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.update_song()
+    def test_update_song_playlist_not_found_reprompts(self, capsys):
+        """Re-requests the playlist name until an existing playlist is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
 
-    def test_update_song_not_loaded(self):
-        """Test update_song when no playlist is loaded raises PlaylistNotFoundException."""
-        with patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists")):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.update_song()
+        inputs = ["Missing", "Workout", "Song1", "", "", "", "", "", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist does not exist. Please provide a valid playlist's name." in captured.out
+        assert "Song updated" in captured.out
+
+    def test_update_song_song_not_found_reprompts(self, capsys):
+        """Re-requests the song name until an existing song in the playlist is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Workout", "MissingSong", "Song1", "", "", "", "", "", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Song does not exist. Please choose a valid song." in captured.out
+        assert "Song updated" in captured.out
+
+    def test_update_song_invalid_duration_reprompts(self, capsys):
+        """Re-requests the duration until a valid positive integer is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Workout", "Song1", "", "", "", "abc", "300", "", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Duration must be greater than 0 (or press Enter to skip)." in captured.out
+        assert song.duration == 300
+
+    def test_update_song_invalid_release_date_reprompts(self, capsys):
+        """Re-requests the release date until a valid YYYY-MM-DD date is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        inputs = ["Workout", "Song1", "", "", "", "", "2020-13-01", "2020-05-05", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Release date must be in valid YYYY-MM-DD format (e.g. 2024-05-15), or press Enter to skip." in captured.out
+        assert song.release_time == "2020-05-05"
+
+    def test_update_song_get_playlist_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from get_playlist and returns to the menu instead of raising."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", ""]), \
+             patch.object(self.playlist_manager, "get_playlist",
+                          side_effect=PlaylistNotFoundException("Workout does not exist")):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "Workout does not exist" in capsys.readouterr().out
+
+    def test_update_song_display_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from display_all_playlists and returns to the menu instead of raising."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "display_all_playlists",
+                          side_effect=PlaylistNotFoundException("No playlists")):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists" in capsys.readouterr().out
+
+    # Parametrize runs this test once per exception below, verifying update_song prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            ValueError("Release date cannot be a future date"),
+            EmptyArgumentException("You have to input song_name."),
+            InvalidTypeArgumentException("song_name must be a valid string"),
+            ArgumentContainsWhiteSpacesException("song_name cannot contain whitespaces"),
+        ],
+    )
+    def test_update_song_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from song.update_song and returns to the menu instead of raising it."""
+        p = Playlist("Workout", "2023-01-01")
+        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
+        p.add_song(song)
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Song1", "", "", "", "", "", ""]), \
+             patch.object(song, "update_song", side_effect=exception):
+            self.router.update_song()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
 
     def test_rename_playlist_display_all_playlists_called(self, capsys):
-            """Calls display_all_playlists and prints available playlists."""
-            p = Playlist("Workout", "2023-01-01")
-            self.playlist_manager.add_playlist(p)
+        """Calls display_all_playlists and prints the available playlists before prompting."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
 
-            with patch("builtins.input", side_effect=["Workout", "Cardio",""]), \
-                patch.object(
-                    self.playlist_manager,
-                    "display_all_playlists",
-                    wraps=self.playlist_manager.display_all_playlists,
-                ) as mock_display:
-                self.router.rename_playlist()
+        with patch("builtins.input", side_effect=["Workout", "Cardio", ""]), \
+            patch.object(
+                self.playlist_manager,
+                "display_all_playlists",
+                wraps=self.playlist_manager.display_all_playlists,
+            ) as mock_display:
+            self.router.rename_playlist()
 
-            mock_display.assert_called_once()
-            captured = capsys.readouterr()
-            assert "Workout" in captured.out
+        mock_display.assert_called_once()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Workout" in captured.out
 
-    def test_rename_playlist_2_display_all_playlists_not_found(self):
-        """Stops with PlaylistNotFoundException if display_all_playlists finds no playlists."""
-        with patch.object(
-            self.playlist_manager,
-            "display_all_playlists",
-            side_effect=PlaylistNotFoundException("No playlists"),
-        ), patch("builtins.input") as mock_input:
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.rename_playlist()
+    def test_rename_playlist_display_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from display_all_playlists and returns to the menu instead of raising."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(
+                 self.playlist_manager,
+                 "display_all_playlists",
+                 side_effect=PlaylistNotFoundException("No playlists"),
+             ):
+            self.router.rename_playlist()
 
-        mock_input.assert_not_called()
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists" in capsys.readouterr().out
 
     def test_rename_playlist_get_playlist_called_with_user_input(self):
         """Calls get_playlist with the exact playlist name typed by the user."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Cardio",""]), \
+        with patch("builtins.input", side_effect=["Workout", "Cardio", ""]), \
              patch.object(
                  self.playlist_manager,
                  "get_playlist",
@@ -291,25 +481,26 @@ class TestMenuRouter:
 
         mock_get.assert_called_once_with("Workout")
 
-    def test_rename_playlist_get_playlist_not_found(self):
-        """Raises PlaylistNotFoundException when get_playlist cannot find the playlist."""
+    def test_rename_playlist_not_found_reprompts(self, capsys):
+        """Re-requests the playlist name until an existing playlist is provided."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Nonexistent", "Cardio"]) as mock_input, \
-             patch.object(self.playlist_manager, "rename_playlist") as mock_rename:
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.rename_playlist()
+        inputs = ["Nonexistent", "Workout", "Cardio", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.rename_playlist()
 
-        assert mock_input.call_count == 1
-        mock_rename.assert_not_called()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Nonexistent does not exist. Please provide a valid playlist's name." in captured.out
+        assert "Playlist's name changed to: Cardio" in captured.out
 
     def test_rename_playlist_success_calls_rename_and_prints_output(self, capsys):
-        """5. Calls rename_playlist(playlist.playlist_name, new_playlist_name) and prints success and playlist."""
+        """Calls rename_playlist with the current and new names and prints the renamed playlist."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Cardio",""]) as mock_input, \
+        with patch("builtins.input", side_effect=["Workout", "Cardio", ""]), \
              patch.object(
                  self.playlist_manager,
                  "rename_playlist",
@@ -317,91 +508,69 @@ class TestMenuRouter:
              ) as mock_rename:
             self.router.rename_playlist()
 
-        mock_input.assert_any_call("Insert playlist's name to change: ")
-        mock_input.assert_any_call("Insert new name for the playlist Workout: ")
         mock_rename.assert_called_once_with("Workout", "Cardio")
-
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
-        
+        assert "Playlist's name changed to: Cardio" in captured.out
         assert str(p) in captured.out
 
-    @pytest.mark.parametrize(
-        "bad_old_name",
-        [
-            "",
-            "   ",
-            "Bad Name",
-            None,
-        ],
-    )
-    def test_rename_playlist_invalid_old_name_inputs(self, bad_old_name):
-        """Propagates validation exceptions from get_playlist for invalid playlist_name inputs."""
+    def test_rename_playlist_empty_name_reprompts(self, capsys):
+        """Re-requests the playlist name while it is empty before continuing."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=[bad_old_name, "Cardio"]):
-            with pytest.raises(
-                (
-                    EmptyArgumentException,
-                    InvalidTypeArgumentException,
-                    ArgumentContainsWhiteSpacesException,
-                    PlaylistNotFoundException,
-                )
-            ):
-                self.router.rename_playlist()
+        inputs = ["", "Workout", "Cardio", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.rename_playlist()
 
-    @pytest.mark.parametrize(
-        "bad_new_name",
-        [
-            "",
-            "   ",
-            
-            None,
-        ],
-    )
-    def test_rename_playlist_invalid_new_name_inputs(self,  bad_new_name):
-        """Propagates validation exceptions from rename_playlist and does not print success."""
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist name cannot be empty. Please try again." in captured.out
+        assert "Playlist's name changed to: Cardio" in captured.out
+
+    def test_rename_playlist_empty_new_name_reprompts(self, capsys):
+        """Re-requests the new name while it is empty before renaming."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", bad_new_name]):
-            with pytest.raises(
-                (
-                    EmptyArgumentException,
-                    InvalidTypeArgumentException,
-                    ArgumentContainsWhiteSpacesException,
-                )
-            ):
-                self.router.rename_playlist()
+        inputs = ["Workout", "", "Cardio", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.rename_playlist()
 
-        
-        assert set(self.playlist_manager.playlists) == {"Workout"}
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "New playlist name cannot be empty. Please try again." in captured.out
+        assert "Playlist's name changed to: Cardio" in captured.out
 
     def test_rename_playlist_allows_spaces_between_words(self, capsys):
         """Allows multi-word target playlist names such as 'New Name'."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "New Name",""]):
+        with patch("builtins.input", side_effect=["Workout", "New Name", ""]):
             self.router.rename_playlist()
 
         captured = capsys.readouterr()
         assert "Playlist's name changed to: New Name" in captured.out
         assert "Playlist: New Name (0 songs)" in captured.out
 
-    def test_rename_playlist_duplicate_target_name(self):
-        """Raises DuplicatePlaylistException when renaming to an existing playlist name, and changes nothing."""
+    def test_rename_playlist_duplicate_target_name_reprompts(self, capsys):
+        """Re-requests the new name when it is already used by another playlist."""
         self.playlist_manager.add_playlist(Playlist("Workout", "2023-01-01"))
         self.playlist_manager.add_playlist(Playlist("Cardio", "2023-01-02"))
 
-        with patch("builtins.input", side_effect=["Workout", "Cardio"]):
-            with pytest.raises(DuplicatePlaylistException):
-                self.router.rename_playlist()
+        inputs = ["Workout", "Cardio", "Chill", ""]
+        with patch("builtins.input", side_effect=inputs):
+            self.router.rename_playlist()
 
-        assert set(self.playlist_manager.playlists) == {"Workout", "Cardio"}
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist's name already exists. Try another one." in captured.out
+        assert "Playlist's name changed to: Chill" in captured.out
+        assert set(self.playlist_manager.playlists) == {"Chill", "Cardio"}
 
     def test_remove_playlist_success(self, capsys):
-        """Test that successfully calls delete_playlist and reprints remaining playlists."""
+        """Deletes the chosen playlist and reprints the remaining playlists."""
         p1 = Playlist("Workout", "2023-01-01")
         p2 = Playlist("Favorites", "2023-01-02")
         song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
@@ -409,7 +578,7 @@ class TestMenuRouter:
         self.playlist_manager.add_playlist(p1)
         self.playlist_manager.add_playlist(p2)
 
-        with patch("builtins.input", return_value="Workout"), \
+        with patch("builtins.input", side_effect=["Workout", ""]), \
              patch.object(
                  self.playlist_manager,
                  "delete_playlist",
@@ -418,56 +587,89 @@ class TestMenuRouter:
             self.router.remove_playlist()
 
         mock_delete.assert_called_once_with("Workout")
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "Printing the playlists again to verify deletion." in captured.out
         assert "Favorites" in captured.out
 
-
-
-    def test_remove_playlist_falsed_name(self):
-        """Test that falsed playlist name (e.g. empty, whitespace, invalid type) raises argument exceptions."""
-        p = Playlist("Workout", "2023-01-01")
-        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
-        p.add_song(song)
-        self.playlist_manager.add_playlist(p)
-
-        for bad_input in ("", "   ", 123):
-            with patch("builtins.input", return_value=bad_input):
-                with pytest.raises((
-                    EmptyArgumentException,
-                    ArgumentContainsWhiteSpacesException,
-                    InvalidTypeArgumentException,
-                )):
-                    self.router.remove_playlist()
-
-    def test_remove_playlist_does_not_exist(self):
-        """Test that playlist name which does not exist raises PlaylistNotFoundException."""
+    def test_remove_playlist_empty_name_reprompts(self, capsys):
+        """Re-requests the playlist name while it is empty before deleting."""
         p = Playlist("Workout", "2023-01-01")
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", return_value="NonExistent"):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.remove_playlist()
+        with patch("builtins.input", side_effect=["", "Workout", ""]), \
+             patch.object(
+                 self.playlist_manager,
+                 "delete_playlist",
+                 wraps=self.playlist_manager.delete_playlist,
+             ) as mock_delete:
+            self.router.remove_playlist()
 
+        mock_delete.assert_called_once_with("Workout")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist name cannot be empty. Please try again." in captured.out
 
-    def test_remove_playlist_not_found_exception_on_display(self):
-        """Test that if no playlists exist to display PlaylistNotFoundException is raised."""
-        with patch.object(
-            self.playlist_manager,
-            "display_all_playlists",
-            side_effect=PlaylistNotFoundException("No playlists found"),
-        ):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.remove_playlist()
+    def test_remove_playlist_not_found_reprompts(self, capsys):
+        """Re-requests the playlist name until an existing playlist is provided."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["NonExistent", "Workout", ""]), \
+             patch.object(
+                 self.playlist_manager,
+                 "delete_playlist",
+                 wraps=self.playlist_manager.delete_playlist,
+             ) as mock_delete:
+            self.router.remove_playlist()
+
+        mock_delete.assert_called_once_with("Workout")
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "NonExistent does not exist. Please provide a valid playlist's name." in captured.out
+
+    def test_remove_playlist_display_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from display_all_playlists and returns to the menu instead of raising."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(
+                 self.playlist_manager,
+                 "display_all_playlists",
+                 side_effect=PlaylistNotFoundException("No playlists found"),
+             ):
+            self.router.remove_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists found" in capsys.readouterr().out
+
+    # Parametrize runs this test once per exception below, verifying remove_playlist prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            PlaylistNotFoundException("Workout does not exist"),
+            EmptyArgumentException("Playlist name cannot be empty"),
+            ValueError("Invalid playlist"),
+        ],
+    )
+    def test_remove_playlist_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from delete_playlist and returns to the menu instead of raising it."""
+        p = Playlist("Workout", "2023-01-01")
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", ""]), \
+             patch.object(self.playlist_manager, "delete_playlist", side_effect=exception):
+            self.router.remove_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
     def test_remove_song_from_playlist_success(self, capsys):
-        """Test the method successfully removed a song from a playlist."""
+        """Removes a song from a playlist and prints the playlist to verify the deletion."""
         p = Playlist("Workout", "2023-01-01")
         song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
         p.add_song(song)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "Song1",""]), \
+        with patch("builtins.input", side_effect=["Workout", "Song1", ""]), \
              patch.object(self.playlist_manager, "display_all_playlists", wraps=self.playlist_manager.display_all_playlists) as mock_display, \
              patch.object(self.playlist_manager, "get_playlist", wraps=self.playlist_manager.get_playlist) as mock_get, \
              patch.object(p, "remove_song", wraps=p.remove_song) as mock_remove:
@@ -477,59 +679,84 @@ class TestMenuRouter:
         assert mock_display.call_count >= 1
         mock_get.assert_called_once_with("Workout")
         mock_remove.assert_called_once_with("Song1")
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "Song1 has been deleted!" in captured.out
 
-    def test_remove_song_from_playlist_song_does_not_exist(self):
-        """Test that SongNotFoundException is raised when the song does not exist in the playlist."""
+    def test_remove_song_from_playlist_song_not_found_reprompts(self, capsys):
+        """Re-requests the song name until an existing song in the playlist is provided."""
         p = Playlist("Workout", "2023-01-01")
         s = Song("Existing Song", "Artist", "Pop", 200, "2023-01-01")
         p.add_song(s)
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "NonExistent Song"]):
-            with pytest.raises(SongNotFoundException):
-                self.router.remove_song_from_playlist()
+        with patch("builtins.input", side_effect=["Workout", "NonExistent Song", "Existing Song", ""]):
+            self.router.remove_song_from_playlist()
 
-    def test_remove_song_from_playlist_get_playlist_invalid_input(self):
-        """Test that get_playlist raises the expected exceptions if input is invalid."""
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "NonExistent Song does not exist. Please choose a valid song." in captured.out
+        assert "Existing Song has been deleted!" in captured.out
+
+    def test_remove_song_from_playlist_empty_name_reprompts(self, capsys):
+        """Re-requests the playlist name while it is empty before selecting a song."""
         p = Playlist("Workout", "2023-01-01")
+        p.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p)
 
-        for bad_input in ("", "   ", None):
-            with patch("builtins.input", side_effect=[bad_input, "Song1"]):
-                with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
-                    self.router.remove_song_from_playlist()
+        with patch("builtins.input", side_effect=["", "Workout", "Song1", ""]):
+            self.router.remove_song_from_playlist()
 
-    def test_remove_song_from_playlist_get_playlist_not_found(self):
-        """Test that get_playlist raises PlaylistNotFoundException if playlist does not exist."""
-        with patch("builtins.input", side_effect=["NonExistent", "Song1"]):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.remove_song_from_playlist()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Playlist name cannot be empty. Please try again." in captured.out
+        assert "Song1 has been deleted!" in captured.out
 
-    def test_remove_song_from_playlist_display_not_found(self):
-        """Test that display_all_playlists raises PlaylistNotFoundException if no playlist exists."""
-        with patch.object(self.playlist_manager, "display_all_playlists", side_effect=PlaylistNotFoundException("No playlists")):
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.remove_song_from_playlist()
-
-    
-
-    def test_remove_song_from_playlist_song_invalid_or_not_found(self):
-        """Test that playlist.remove_song raises expected exceptions against invalid inputs or if song does not exist."""
+    def test_remove_song_from_playlist_playlist_not_found_reprompts(self, capsys):
+        """Re-requests the playlist name until an existing playlist is provided."""
         p = Playlist("Workout", "2023-01-01")
-        song = Song("Song1", "Artist1", "Rock", 200, "2020-01-01")
-        p.add_song(song)
+        p.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p)
 
-        with patch("builtins.input", side_effect=["Workout", "NonExistentSong"]):
-            with pytest.raises(SongNotFoundException):
-                self.router.remove_song_from_playlist()
+        with patch("builtins.input", side_effect=["NonExistent", "Workout", "Song1", ""]):
+            self.router.remove_song_from_playlist()
 
-        for bad_song in ("", "   ", None):
-            with patch("builtins.input", side_effect=["Workout", bad_song]):
-                with pytest.raises((EmptyArgumentException, ArgumentContainsWhiteSpacesException, InvalidTypeArgumentException)):
-                    self.router.remove_song_from_playlist()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "NonExistent does not exist. Please provide a valid playlist's name." in captured.out
+        assert "Song1 has been deleted!" in captured.out
+
+    def test_remove_song_from_playlist_display_not_found_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException from display_all_playlists and returns to the menu instead of raising."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "display_all_playlists",
+                          side_effect=PlaylistNotFoundException("No playlists")):
+            self.router.remove_song_from_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "No playlists" in capsys.readouterr().out
+
+    # Parametrize runs this test once per exception below, verifying remove_song_from_playlist prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            SongNotFoundException("Song1 does not exist"),
+            EmptyArgumentException("Song name cannot be empty"),
+            PlaylistNotFoundException("Workout does not exist"),
+        ],
+    )
+    def test_remove_song_from_playlist_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from playlist.remove_song and returns to the menu instead of raising it."""
+        p = Playlist("Workout", "2023-01-01")
+        p.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
+        self.playlist_manager.add_playlist(p)
+
+        with patch("builtins.input", side_effect=["Workout", "Song1", ""]), \
+             patch.object(p, "remove_song", side_effect=exception):
+            self.router.remove_song_from_playlist()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
     def test_playlist_remove_song_on_empty_playlist_raises_song_not_found(self):
         """Test that Playlist.remove_song raises SongNotFoundException, not UnboundLocalError, on an empty playlist."""
@@ -539,7 +766,7 @@ class TestMenuRouter:
 
 
     def test_display_duplicate_songs_delegates_to_find(self):
-        """Router delegates directly to playlist_manager.find_duplicate_songs."""
+        """Delegates directly to playlist_manager.find_duplicate_songs and returns None."""
         with patch("builtins.input", return_value=""), \
              patch.object(
                  self.playlist_manager,
@@ -553,17 +780,16 @@ class TestMenuRouter:
             result = self.router.display_duplicate_songs()
 
         mock_find.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
         assert result is None
 
-
-
-    def test_display_duplicate_songs_no_playlists_raises(self):
-        """Raises PlaylistNotFoundException when no playlists exist."""
-        with pytest.raises(
-            PlaylistNotFoundException,
-            match="Currently there are not any playlists to lookup.",
-        ):
+    def test_display_duplicate_songs_no_playlists_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException when no playlists exist instead of raising it."""
+        with patch("builtins.input", side_effect=[""]):
             self.router.display_duplicate_songs()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "Currently there are not any playlists to lookup." in capsys.readouterr().out
 
     def test_display_duplicate_songs_no_duplicates(self, capsys):
         """Prints 'No duplicates found' when all songs are unique."""
@@ -575,13 +801,12 @@ class TestMenuRouter:
         with patch("builtins.input", return_value=""):
             self.router.display_duplicate_songs()
 
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "No duplicates found" in captured.out
 
-
-
     def test_display_duplicate_songs_across_playlists(self, capsys):
-        """Detects duplicate songs spanning multiple playlists and counts per playlist."""
+        """Detects duplicate songs spanning multiple playlists and counts them per playlist."""
         summer = Playlist("Summer", "2026-09-11")
         summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
         summer.add_song(Song("Hotel California", "Eagles", "Rock", 180, "1990-01-10"))
@@ -595,20 +820,20 @@ class TestMenuRouter:
         with patch("builtins.input", return_value=""):
             self.router.display_duplicate_songs()
 
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert (
             'The song "hotel california" appears in: Summer (2), Classic (1)'
             in captured.out
             )
 
-    def test_sort_playlists_by_name_ascendingly_empty_raises(self):
-        """Raises PlaylistNotFoundException when no playlists exist."""
-        with pytest.raises(
-            PlaylistNotFoundException,
-            match="There aren't any playlists to sort.",
-        ):
-            self.router.sort_playlists_by_name_ascendingly() 
+    def test_sort_playlists_by_name_ascendingly_empty_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException when no playlists exist instead of raising it."""
+        with patch("builtins.input", side_effect=[""]):
+            self.router.sort_playlists_by_name_ascendingly()
 
+        self.main_menu.clear_console.assert_called_once()
+        assert "There aren't any playlists to sort." in capsys.readouterr().out
 
     def test_sort_playlists_by_name_ascendingly_single_playlist(self, capsys):
         """Prints the single-playlist notice when only one playlist exists."""
@@ -618,21 +843,18 @@ class TestMenuRouter:
         with patch("builtins.input", return_value=""):
             self.router.sort_playlists_by_name_ascendingly()
 
+        self.main_menu.clear_console.assert_called_once()
         assert "There's only one playlists available. Nothing to sort" in capsys.readouterr().out
-
-
 
     def test_sort_playlists_ascendingly_single_returns_none(self, capsys):
         """Returns None directly when only one playlist is stored."""
         self.playlist_manager.add_playlist(Playlist("Summer", "2026-09-11"))
 
-        
         sorted_dict = self.playlist_manager.sort_playlists_ascendingly()
 
         assert sorted_dict is None
         captured = capsys.readouterr()
         assert "There's only one playlists available. Nothing to sort" in captured.out
-
 
     def test_sort_playlists_by_name_ascendingly_multiple(self, capsys):
         """Sorts multiple playlists ascending by name and prints display_all_playlists output."""
@@ -640,18 +862,19 @@ class TestMenuRouter:
             self.playlist_manager.add_playlist(Playlist(name, "2026-09-11"))
         with patch("builtins.input", return_value=""),\
             patch.object(
-            self.playlist_manager,
-            "sort_playlists_ascendingly",
-            wraps=self.playlist_manager.sort_playlists_ascendingly,
-        ) as mock_sort, patch.object(
-            self.playlist_manager,
-            "display_all_playlists",
-            return_value="Classic\nRoadtrip\nSummer",
-        ) as mock_display:
+                self.playlist_manager,
+                "sort_playlists_ascendingly",
+                wraps=self.playlist_manager.sort_playlists_ascendingly,
+            ) as mock_sort, patch.object(
+                self.playlist_manager,
+                "display_all_playlists",
+                return_value="Classic\nRoadtrip\nSummer",
+            ) as mock_display:
             self.router.sort_playlists_by_name_ascendingly()
 
         mock_sort.assert_called_once_with()
         mock_display.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
         assert list(self.playlist_manager.playlists.keys()) == [
             "Classic",
             "Roadtrip",
@@ -675,14 +898,15 @@ class TestMenuRouter:
         self.playlist_manager.add_playlist(p2)
         with patch("builtins.input", return_value=""),\
             patch.object(
-            self.playlist_manager,
-            "sort_songs_action",
-            wraps=self.playlist_manager.sort_songs_action,
-        ) as spy_sort:
+                self.playlist_manager,
+                "sort_songs_action",
+                wraps=self.playlist_manager.sort_songs_action,
+            ) as spy_sort:
             result = self.router.sort_songs_in_each_playlist_ascendingly()
 
         assert result is None
         spy_sort.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
 
         captured = capsys.readouterr()
         assert "------BEFORE SORTING------" in captured.out
@@ -692,17 +916,16 @@ class TestMenuRouter:
         assert before_section.index("Zebra") < before_section.index("Alpha")
         assert after_section.index("Alpha") < after_section.index("Zebra")
 
-    def test_sort_songs_in_each_playlist_ascendingly_raises_if_no_playlist_exists(self, capsys):
-        """Raises PlaylistNotFoundException with error message if no playlist exists."""
-        with pytest.raises(PlaylistNotFoundException) as exc_info:
+    def test_sort_songs_in_each_playlist_ascendingly_no_playlist_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException when no playlists exist instead of raising it."""
+        with patch("builtins.input", side_effect=[""]):
             self.router.sort_songs_in_each_playlist_ascendingly()
 
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
-        assert "------BEFORE SORTING------" in captured.out
+        assert "------BEFORE SORTING------" not in captured.out
         assert "------AFTER SORTING------" not in captured.out
-        assert "Currently there are not any playlists to lookup." in str(exc_info.value)
-
-
+        assert "Currently there are not any playlists to lookup." in captured.out
 
     def test_sort_songs_in_each_playlist_ascendingly_single_playlist(self, capsys):
         """Sorts songs in the only playlist and displays it before and after."""
@@ -723,14 +946,13 @@ class TestMenuRouter:
 
         assert result is None
         spy_sort.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
         assert "------BEFORE SORTING------" in captured.out
         assert "------AFTER SORTING------" in captured.out
         assert [song.song_name for song in p1.songs] == ["Alpha", "Zebra"]
 
-    
-
-    def test_sort_songs_in_each_playlist_ascendingly_empty_playlist_raises(self, capsys):
-        """Propagates SongNotFoundException when >1 playlists exist and at least one has 0 songs."""
+    def test_sort_songs_in_each_playlist_ascendingly_empty_playlist_prints_error(self, capsys):
+        """Prints SongNotFoundException when a playlist has no songs instead of raising it."""
         p1 = Playlist("EmptyPlaylist", "2023-01-01")
         p2 = Playlist("PopulatedPlaylist", "2023-01-01")
         p2.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
@@ -739,12 +961,14 @@ class TestMenuRouter:
         self.playlist_manager.add_playlist(p1)
         self.playlist_manager.add_playlist(p2)
 
-        with pytest.raises(SongNotFoundException):
+        with patch("builtins.input", side_effect=[""]):
             self.router.sort_songs_in_each_playlist_ascendingly()
 
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
         assert "------BEFORE SORTING------" in captured.out
         assert "------AFTER SORTING------" not in captured.out
+        assert "Currently this playlist has no songs" in captured.out
 
 
     def test_shuffle_songs_in_each_playlist_success(self, capsys):
@@ -761,14 +985,15 @@ class TestMenuRouter:
         self.playlist_manager.add_playlist(p2)
         with patch("builtins.input", return_value=""),\
             patch.object(
-            self.playlist_manager,
-            "suffle_songs_action",
-            wraps=self.playlist_manager.suffle_songs_action,
-        ) as spy_shuffle:
+                self.playlist_manager,
+                "suffle_songs_action",
+                wraps=self.playlist_manager.suffle_songs_action,
+            ) as spy_shuffle:
             result = self.router.shuffle_songs_in_each_playlist()
 
         assert result is None
         spy_shuffle.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
 
         captured = capsys.readouterr()
         assert "------BEFORE SHUFFLED------" in captured.out
@@ -778,75 +1003,88 @@ class TestMenuRouter:
         assert "Workout" in before_section and "Chill" in before_section
         assert "Workout" in after_section and "Chill" in after_section
 
-    def test_shuffle_songs_in_each_playlist_no_playlists_raises(self, capsys):
-        """Raises PlaylistNotFoundException on initial display_all_playlists when no playlists exist."""
-        with patch.object(self.playlist_manager, "suffle_songs_action") as mock_shuffle:
-            with pytest.raises(PlaylistNotFoundException):
-                self.router.shuffle_songs_in_each_playlist()
-
-        mock_shuffle.assert_not_called()
-        captured = capsys.readouterr()
-        assert "------BEFORE SHUFFLED------" in captured.out
-        assert "------AFTER SHUFFLED------" not in captured.out
-
-    def test_shuffle_songs_in_each_playlist_single_song_playlist(self, capsys):
-        """Prints single-song notice and displays playlists before and after when playlist has 1 song."""
-        p1 = Playlist("Roadtrip", "2023-01-01")
-        p1.add_song(Song("OnlySong", "Artist1", "Rock", 200, "2020-01-01"))
-        self.playlist_manager.add_playlist(p1)
-        with patch("builtins.input", return_value=""),\
-            patch.object(
-            self.playlist_manager,
-            "suffle_songs_action",
-            wraps=self.playlist_manager.suffle_songs_action,
-        ) as spy_shuffle:
+    def test_shuffle_songs_in_each_playlist_no_playlists_prints_notice(self, capsys):
+        """Prints the no-playlists notice and does not shuffle when no playlists exist."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "suffle_songs_action") as mock_shuffle:
             result = self.router.shuffle_songs_in_each_playlist()
 
         assert result is None
-        spy_shuffle.assert_called_once_with()
-
+        mock_shuffle.assert_not_called()
+        self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
-        assert "------BEFORE SHUFFLED------" in captured.out
-        assert "There's only one song in this playlist, nothing to shuffle" in captured.out
-        assert "------AFTER SHUFFLED------" in captured.out
+        assert "There aren't any playlists available." in captured.out
+        assert "------BEFORE SHUFFLED------" not in captured.out
+        assert "------AFTER SHUFFLED------" not in captured.out
 
-    def test_shuffle_songs_in_each_playlist_empty_playlist_raises(self, capsys):
-        """Propagates SongNotFoundException when a playlist has 0 songs."""
-        p1 = Playlist("EmptyPlaylist", "2023-01-01")
+    # Parametrize runs this test once per song_count value (0 or 1) below, covering playlists with no songs and one song.
+    @pytest.mark.parametrize("song_count", [0, 1])
+    def test_shuffle_songs_in_each_playlist_nothing_to_shuffle_prints_notice(self, song_count, capsys):
+        """Prints the nothing-to-shuffle notice when every playlist has at most one song."""
+        p1 = Playlist("Roadtrip", "2023-01-01")
+        for i in range(song_count):
+            p1.add_song(Song(f"Song{i}", "Artist1", "Rock", 200, "2020-01-01"))
         self.playlist_manager.add_playlist(p1)
 
-        with pytest.raises(SongNotFoundException, match="No songs to shuffle in this playlist"):
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "suffle_songs_action") as spy_shuffle:
+            result = self.router.shuffle_songs_in_each_playlist()
+
+        assert result is None
+        spy_shuffle.assert_not_called()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Currently there's nothing to shuffle. Every playlist has at most one song." in captured.out
+        assert "------BEFORE SHUFFLED------" not in captured.out
+        assert "------AFTER SHUFFLED------" not in captured.out
+
+    # Parametrize runs this test once per exception below, verifying shuffle_songs prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            SongNotFoundException("No songs to shuffle in this playlist"),
+            PlaylistNotFoundException("Currently there are not any playlists to lookup."),
+        ],
+    )
+    def test_shuffle_songs_in_each_playlist_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from suffle_songs_action and returns to the menu instead of raising it."""
+        p1 = Playlist("Workout", "2023-01-01")
+        p1.add_song(Song("Song1", "Artist1", "Rock", 200, "2020-01-01"))
+        p1.add_song(Song("Song2", "Artist1", "Rock", 200, "2020-01-01"))
+        self.playlist_manager.add_playlist(p1)
+
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "suffle_songs_action", side_effect=exception):
             self.router.shuffle_songs_in_each_playlist()
 
-        captured = capsys.readouterr()
-        assert "------BEFORE SHUFFLED------" in captured.out
-        assert "------AFTER SHUFFLED------" not in captured.out
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
 
 
     def test_display_all_playlists_success(self, capsys):
-        """Test that the method delegates to self.playlist_manager.display_all_playlists(), prints the playlists separated by blank lines, and returns None."""
+        """Delegates to display_all_playlists, prints the playlists separated by blank lines, and returns None."""
         summer = Playlist("Summer", "2026-09-11")
         classic = Playlist("Classic", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
         self.playlist_manager.add_playlist(classic)
         with patch("builtins.input", return_value=""),\
             patch.object(
-            self.playlist_manager,
-            "display_all_playlists",
-            wraps=self.playlist_manager.display_all_playlists,
-        ) as mock_display:
+                self.playlist_manager,
+                "display_all_playlists",
+                wraps=self.playlist_manager.display_all_playlists,
+            ) as mock_display:
             result = self.router.display_all_playlists()
 
         mock_display.assert_called_once_with()
+        self.main_menu.clear_console.assert_called_once()
         assert result is None
         captured = capsys.readouterr()
         separator = "-" * 74
         assert f"{separator}\n{summer}\n\n{classic}\n" == captured.out
 
-
     def test_display_all_playlists_single_playlist(self):
-        """Test that self.playlist_manager.display_all_playlists() returns a single playlist string without extra blank separators."""
+        """Returns a single playlist string without extra blank separators."""
         summer = Playlist("Summer", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
 
@@ -854,14 +1092,13 @@ class TestMenuRouter:
 
         assert output == str(summer)
 
-
-    def test_display_all_playlists_empty_raises(self):
-        """Test that self.playlist_manager.display_all_playlists() raises PlaylistNotFoundException when no playlists exist."""
-        with pytest.raises(
-            PlaylistNotFoundException,
-            match="Currently there are not any playlists to lookup.",
-        ):
+    def test_display_all_playlists_empty_prints_error(self, capsys):
+        """Prints PlaylistNotFoundException when no playlists exist instead of raising it."""
+        with patch("builtins.input", side_effect=[""]):
             self.router.display_all_playlists()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert "Currently there are not any playlists to lookup." in capsys.readouterr().out
 
 
 
@@ -894,41 +1131,66 @@ class TestMenuRouter:
         assert result is None
 
 
-    def test_export_playlist_and_their_songs_empty_raises(self):
-        """Test that the method raises PlaylistNotFoundException without prompting or exporting when no playlists exist."""
-        with patch("builtins.input") as mock_input, patch.object(
-            self.file, "export_playlist"
-        ) as mock_export:
-            with pytest.raises(
-                PlaylistNotFoundException,
-                match="Currently there isn't any playlist to export",
-            ):
-                self.router.export_playlist_and_their_songs()
+    def test_export_playlist_and_their_songs_empty_prints_notice(self, capsys):
+        """Prints the no-playlists notice without exporting when no playlists exist."""
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.file, "export_playlist") as mock_export:
+            self.router.export_playlist_and_their_songs()
 
-        mock_input.assert_not_called()
         mock_export.assert_not_called()
+        self.main_menu.clear_console.assert_called_once()
+        assert "Currently there isn't atleast one playlist available to export." in capsys.readouterr().out
 
-
-    @pytest.mark.parametrize(
-    ("bad_filename", "expected_exc"),
-        [
-            ("", EmptyArgumentException),
-            (None, EmptyArgumentException),
-            ("   ", ArgumentContainsWhiteSpacesException),
-            (123, InvalidTypeArgumentException),
-        ],
-    )
-
-    def test_export_playlist_and_their_songs_invalid_filename(
-        self, bad_filename, expected_exc
-    ):
-        """Test that self.file.export_playlist(filename, playlists) raises the expected exception for invalid filenames."""
+    def test_export_playlist_and_their_songs_empty_filename_reprompts(self, capsys):
+        """Re-requests the filename while it is empty before exporting."""
         summer = Playlist("Summer", "2026-09-11")
         self.playlist_manager.add_playlist(summer)
 
-        with patch("builtins.input", return_value=bad_filename):
-            with pytest.raises(expected_exc):
-                self.router.export_playlist_and_their_songs()
+        with patch("builtins.input", side_effect=["", "export.txt", ""]), \
+             patch.object(self.file, "export_playlist") as mock_export:
+            self.router.export_playlist_and_their_songs()
+
+        mock_export.assert_called_once()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Filename cannot be empty. Please try again." in captured.out
+        assert "Playlists removed from memory" in captured.out
+
+    def test_export_playlist_and_their_songs_invalid_extension_reprompts(self, capsys):
+        """Re-requests the filename until it has a supported file extension."""
+        summer = Playlist("Summer", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+
+        with patch("builtins.input", side_effect=["playlist.pdf", "playlist.txt", ""]), \
+             patch.object(self.file, "export_playlist") as mock_export:
+            self.router.export_playlist_and_their_songs()
+
+        mock_export.assert_called_once()
+        self.main_menu.clear_console.assert_called_once()
+        captured = capsys.readouterr()
+        assert "Please provide a valid file extension  (.txt, .csv, .md, .json)" in captured.out
+        assert "Playlists removed from memory" in captured.out
+
+    # Parametrize runs this test once per exception below, verifying export_playlist prints the caught error and returns to the menu.
+    @pytest.mark.parametrize(
+        "exception",
+        [
+            EmptyArgumentException("Filename cannot be empty"),
+            InvalidFileTypeException("Please provide a valid file extension"),
+            ValueError("Invalid export data"),
+        ],
+    )
+    def test_export_playlist_and_their_songs_prints_caught_exception(self, exception, capsys):
+        """Prints a caught error from file.export_playlist and returns to the menu instead of raising it."""
+        summer = Playlist("Summer", "2026-09-11")
+        self.playlist_manager.add_playlist(summer)
+
+        with patch("builtins.input", side_effect=["export.txt", ""]), \
+             patch.object(self.file, "export_playlist", side_effect=exception):
+            self.router.export_playlist_and_their_songs()
+
+        self.main_menu.clear_console.assert_called_once()
+        assert str(exception) in capsys.readouterr().out
 
 
     def test_export_then_load_round_trip(self, tmp_path, monkeypatch):
@@ -977,8 +1239,9 @@ class TestMenuRouter:
 
     def test_route_returns_to_menu_on_playlist_error(self, capsys):
         """Test that route() prints a caught exception instead of crashing the app."""
-        with patch.object(self.playlist_manager, "display_all_playlists",
-                        side_effect=PlaylistNotFoundException("No playlists")):
+        with patch("builtins.input", side_effect=[""]), \
+             patch.object(self.playlist_manager, "display_all_playlists",
+                          side_effect=PlaylistNotFoundException("No playlists")):
             self.router.route(11)  # option 11 = display_all_playlists
 
         assert "No playlists" in capsys.readouterr().out
