@@ -57,7 +57,7 @@ class File:
         if any(char.isspace() for char in filename) or filename.isspace(): 
                 raise ArgumentContainsWhiteSpacesException(f'{filename} cannot contain whitespaces')
 
-        if not Path(filename).suffix.lower() in allowed_suffix:
+        if Path(filename).suffix.lower() != allowed_suffix:
               raise InvalidFileTypeException('Please provide a valid file extension (.txt).')
 
         

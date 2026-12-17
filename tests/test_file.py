@@ -80,6 +80,7 @@ class TestFileClass:
             "playlist.exe",
             "playlist.pdf",
             "playlist.csv",
+            "playlist",
         ],
     )
     def test_validate_filename_argument_raises_invalid_file_type_exception(self, filename):
