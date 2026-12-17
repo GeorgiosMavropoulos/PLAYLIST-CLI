@@ -81,7 +81,7 @@ class MainMenu:
         print("  Option 10. Shuffle stored songs in each playlist (Load a playlist first!)")
         print("  Option 11. Display all playlists (Load playlists first!)")
         print("  Option 12. Export playlists to a text file (Load playlists first!)")
-        print("  Option 0.  Logout / Exit")
+        print("  Option 0.  Exit")
         print(f"{self.MAGENTA}====================================================\n{self.RESET}")
         input_choice = input('Choose an option: ')
 

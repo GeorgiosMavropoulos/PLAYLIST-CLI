@@ -471,7 +471,7 @@ class MenuRouter:
             playlist = self.playlist_manager.get_playlist(playlist_name)
 
             if playlist.count_songs() ==0:
-                    raise SongNotFoundException("This playlist is empty")
+                    raise EmptyPlaylistException("This playlist is empty")
                     
 
             #print playlist information
@@ -674,7 +674,7 @@ class MenuRouter:
         
         """
         try:
-            valid_file_extensions = ".txt"
+            valid_file_extension = ".txt"
             playlists:dict[str,str] = self.playlist_manager.playlists # get all playlists
 
             #only if atleast 1 playlist exists allow the operation
@@ -682,11 +682,17 @@ class MenuRouter:
                 #request from user to input file's name. validate using validator input
                 filename = self.input_helper.get_non_empty_input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): " \
                 "","Filename")
-                #force user to input a valid extension (".jpg", ".jpeg", ".png")
-                while not  filename.lower().endswith(valid_file_extensions):
-                 print("Please provide a valid file extension  (.txt)")
-                 filename = self.input_helper.get_non_empty_input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): " \
-                                 "","Filename")
+                #force user to input a valid extension (.txt)
+                while True:
+                    if not filename.lower().endswith(valid_file_extension):
+                        print("Please provide a valid file extension  (.txt)")
+                    elif any(char.isspace() for char in filename):
+                        print("The filename cannot contain spaces.")
+                    else:
+                        break
+                    filename = self.input_helper.get_non_empty_input(
+                        "Insert the filename you want to create with all the playlists (Playlists will be removed from memory): ",
+                        "Filename")
                  
                 #call the method from file class to export the playlists
                 self.file.export_playlist(filename,playlists)
