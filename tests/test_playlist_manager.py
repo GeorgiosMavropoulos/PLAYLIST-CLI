@@ -51,6 +51,9 @@ Tests:
     - load_playlist_action:
         a. test that the filename is validated, the file existence is checked, the lines are loaded
            and the playlists are parsed (File methods are mocked).
+        b. test that an empty file raises EmptyPlaylistException and leaves existing playlists unchanged.
+        c. test that a file with invalid content raises ValueError and the playlists stored before the
+           call are restored (rollback).
     - sort_songs_action:
         a. test that sort_songs_by_name_ascendingly is called once on every playlist.
         b. test that songs are actually sorted alphabetically and that a playlist with one song prints
@@ -494,6 +497,49 @@ class TestPlaylistManager:
         mock_exists.assert_called_once_with("test.txt")
         mock_load.assert_called_once_with("test.txt")
 
+    @pytest.mark.parametrize(
+    "lines",
+    [
+        # Duration missing before Release_Time
+        ["Playlist_Name: P", "Creation_Date: 2023-01-01",
+         "Song_Name: s", "Singer: a", "Genre: g", "Release_Time: 2020-01-01"],
+        # Duration not a number
+        ["Playlist_Name: P", "Creation_Date: 2023-01-01",
+         "Song_Name: s", "Singer: a", "Genre: g", "Duration: abc", "Release_Time: 2020-01-01"],
+        # Creation_Date before Playlist_Name
+        ["Creation_Date: 2023-01-01", "Playlist_Name: P"],
+        # Song without Release_Time at the end of the file
+        ["Playlist_Name: P", "Creation_Date: 2023-01-01",
+         "Song_Name: s", "Singer: a", "Genre: g", "Duration: 200"],
+    ],
+)
+    def test_parse_incomplete_or_invalid_data_raises_value_error(self, lines):
+        manager = Playlist_Manager(File())
+        with pytest.raises(ValueError):
+            manager._parse_playlist_lines(lines)
+
+    def test_song_fields_do_not_leak_into_next_song(self):
+        manager = Playlist_Manager(File())
+        lines = [
+            "Playlist_Name: P", "Creation_Date: 2023-01-01",
+            "Song_Name: s1", "Singer: a", "Genre: g", "Duration: 200", "Release_Time: 2020-01-01",
+            "Song_Name: s2", "Singer: b", "Genre: h", "Release_Time: 2020-01-01",
+        ]
+        with pytest.raises(ValueError):
+            manager._parse_playlist_lines(lines)
+
+    def test_load_with_empty_genre_rolls_back(self, tmp_path):
+        manager = Playlist_Manager(File())
+        manager.add_playlist(Playlist("Existing", "2023-01-01"))
+        p = tmp_path / "bad.txt"
+        p.write_text(
+            "Playlist_Name: New\nCreation_Date: 2023-01-01\n"
+            "Song_Name: s\nSinger: a\nGenre:\nDuration: 200\nRelease_Time: 2020-01-01\n"
+        )
+        with pytest.raises(Exception):
+            manager.load_playlist_action(str(p))
+        assert list(manager.playlists) == ["Existing"]
+
 
 
     def test_sort_songs_action_calls_playlist_sort(self, sample_manager):
@@ -574,7 +620,7 @@ class TestPlaylistManager:
 
 
 
-    def test_suffle_songs_action_multiple_playlists(self, sample_manager):
+    def test_shuffle_songs_action_multiple_playlists(self, sample_manager):
         """Test that suffle_songs_action calls shuffle_songs(k.songs) on every playlist when multiple playlists exist."""
         p1 = sample_manager.playlists["Workout"]
         p2 = sample_manager.playlists["Chill Vibes"]
@@ -592,7 +638,7 @@ class TestPlaylistManager:
             spy_p2.assert_called_once_with(p2.songs)
             spy_p3.assert_called_once_with(p3.songs)
 
-    def test_suffle_songs_action_single_playlist(self):
+    def test_shuffle_songs_action_single_playlist(self):
         """Test that suffle_songs_action calls shuffle_songs when only 1 playlist exists."""
         manager = Playlist_Manager(File())
         p1 = Playlist("Workout", "2023-01-01")
