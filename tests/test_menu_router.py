@@ -1168,7 +1168,7 @@ class TestMenuRouter:
         mock_export.assert_called_once()
         self.main_menu.clear_console.assert_called_once()
         captured = capsys.readouterr()
-        assert "Please provide a valid file extension  (.txt, .csv, .md, .json)" in captured.out
+        assert "Please provide a valid file extension  (.txt)" in captured.out
         assert "Playlists removed from memory" in captured.out
 
     # Parametrize runs this test once per exception below, verifying export_playlist prints the caught error and returns to the menu.

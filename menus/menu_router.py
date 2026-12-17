@@ -665,7 +665,7 @@ class MenuRouter:
 
             If no playlists exist, prints that there is nothing to export and stops.
             Otherwise asks for a filename, re-asking until it is not empty and ends with
-            .txt, .csv, .md or .json. Calls File.export_playlist(), which writes the file in
+            .txt. Calls File.export_playlist(), which writes the file in
             the same format the loader reads. Then empties playlist_manager.playlists and
             prints "Playlists removed from memory".
 
@@ -674,7 +674,7 @@ class MenuRouter:
         
         """
         try:
-            valid_file_extensions = (".txt", ".csv", ".md", ".json")
+            valid_file_extensions = ".txt"
             playlists:dict[str,str] = self.playlist_manager.playlists # get all playlists
 
             #only if atleast 1 playlist exists allow the operation
@@ -684,7 +684,7 @@ class MenuRouter:
                 "","Filename")
                 #force user to input a valid extension (".jpg", ".jpeg", ".png")
                 while not  filename.lower().endswith(valid_file_extensions):
-                 print("Please provide a valid file extension  (.txt, .csv, .md, .json)")
+                 print("Please provide a valid file extension  (.txt)")
                  filename = self.input_helper.get_non_empty_input("Insert the filename you want to create with all the playlists (Playlists will be removed from memory): " \
                                  "","Filename")
                  

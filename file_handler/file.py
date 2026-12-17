@@ -45,8 +45,8 @@ class File:
                       InvalidFileTypeException if file's suffix isn't .txt
 
         """
-        ##allowed file's extensions
-        allowed_suffixes = (".txt", ".csv", ".md", ".json")
+        ##allowed file's extension
+        allowed_suffix = ".txt"
 
         if filename is None or filename == '':
                 raise EmptyArgumentException(f'{filename} cannot be empty')
@@ -57,8 +57,8 @@ class File:
         if any(char.isspace() for char in filename) or filename.isspace(): 
                 raise ArgumentContainsWhiteSpacesException(f'{filename} cannot contain whitespaces')
 
-        if not Path(filename).suffix.lower() in allowed_suffixes:
-              raise InvalidFileTypeException('Please provide a valid file extension (.txt,.csv,.md,.json).')
+        if not Path(filename).suffix.lower() in allowed_suffix:
+              raise InvalidFileTypeException('Please provide a valid file extension (.txt).')
 
         
     def _file_exists(self,filename:str)->bool:
@@ -184,44 +184,6 @@ class File:
                       print("Saved here:", os.path.abspath(filename))
           except IOError as e:
                 raise IOError(f'Error, cannot write the data: {e}')
-
-
-  
-
-
-    def delete_file(self,filename:str)->None:
-          """
-             Delete the given playlist
-             Calls validate_filename_argument() to validate filename input argument
-             Calls _file_exists() to validate whther file exists or not
-
-             Returns:
-                      None
-            
-            Raises:
-                                        
-                    FileDoesNotExistException if file does not exist
-                                         
-                    EmptyArgumentException if argument is None  or it's: "" 
-                                                                                  
-                    InvalidTypeArgumentException if variable type is not string
-                                                                                  
-                    ArgumentContainsWhiteSpacesException if input contains whitespaces
-
-          """
-
-          #validate input argument
-          self.validate_filename_argument(filename)
-          
-          #search if file exists
-          self._file_exists(filename)
-
-          try:
-                os.remove(filename)
-                print('File deleted!')
-
-          except IOError as e:
-                raise IOError(f'Error, cannot delete the file')       
 
 
 
