@@ -103,9 +103,9 @@ class Playlist_Manager:
     def load_playlist_action(self, filename: str) -> None:
            """Validates the input file, loads its contents, and populates the playlist manager.
    
-               First validates the filename format and ensures the target file exists on disk.
-               Then reads the raw lines using the file handler and delegates the parsing
-               and object instantiation to the internal `_parse_playlist_lines` helper method.
+                Loads a playlist file into memory. If parsing fails, the playlists that
+                were stored before the call are restored, so a bad file never leaves
+                half of its content in memory.
    
                Args:
                    filename (str): The name or path of the file containing the playlist data.
@@ -127,26 +127,35 @@ class Playlist_Manager:
            #validate that filename is a valid string and file exists
            self.file.validate_filename_argument(filename)
            self.file._file_exists(filename)
-   
-           #load raw lines from the file and parse them into objects
-           loaded_playlist = self.file.load_playlist(filename)
 
-           #raise an error if playlist is empty
+           loaded_playlist = self.file.load_playlist(filename)
            if len(loaded_playlist) == 0:
-               raise EmptyPlaylistException('The playlist is empty')
-           self._parse_playlist_lines(loaded_playlist)
+                raise EmptyPlaylistException('The playlist is empty')
+
+           #store a dictionary's copy before parsing
+           #if any data from a playlist is corrupted the program stops parsing but reloads the correct data which was
+           #stored in the snapshot
+           snapshot = dict(self.playlists)
+           try:
+               self._parse_playlist_lines(loaded_playlist)
+
+               #
+           except Exception:
+                self.playlists.clear()
+                self.playlists.update(snapshot)
+                self.playlist_object = None
+                raise
    
    
     def _parse_playlist_lines(self, lines: list[str]) -> None:
            """
-             Parses raw text lines into `Playlist` and `Song` domain objects.
-   
-               Iterates sequentially through the provided lines, splitting each non-empty line
-               into a key-value pair at the first colon (`:`). Instantiates `Playlist` objects
-               upon reading playlist headers and registers them with add_playlist.
-               Instantiates `Song` objects once all song attributes are collected and attaches
-               them to the active playlist.
-   
+             Parses the raw lines of a playlist file into Playlist and Song objects.
+
+                Each Playlist_Name / Creation_Date pair starts a playlist. Each
+                Song_Name / Singer / Genre / Duration / Release_Time group adds one song.
+                Song fields are reset after every song, so a field from one song can never
+                leak into the next one.
+        
                Args:
                    lines (list[str]): A list of raw string lines read from a playlist  file.
    
@@ -154,11 +163,15 @@ class Playlist_Manager:
                    None
    
                Raises:
-                   ValueError: If a non-empty line is missing the `:` separator, contains an
-                       unrecognized field key, defines song attributes before a playlist header,
-                       or if the file contains no valid playlist entries.
+                   ValueError: If a line has no ':', a field is unknown, a field is out of
+                    order, a Duration is not a whole number, a song is incomplete, or
+                    the file has no playlist.
                """
-           
+           self.playlist_object = None
+           playlist_name = None
+           song_name = singer_name = genre = None
+           duration = None
+                
    
            for raw_line in lines:
                line = raw_line.strip()
@@ -182,11 +195,16 @@ class Playlist_Manager:
                 playlist_name = value
    
                elif key_lower.startswith('creation_date'):
+                   #raise an error if playlist is none. I do this because txt may not contain playlist's name.
+                   #if I do not do this validation, the data will be filled before crashing on object's creation.
+                   if playlist_name is None:
+                        raise ValueError("Invalid file format: Creation_Date found before Playlist_Name.")
                    self.playlist_object = Playlist(
                        playlist_name=playlist_name, creation_date=value
                    )
                    self.add_playlist(self.playlist_object)
-   
+                   #reset playlist_name's value to be filled from the next playlist
+                   playlist_name = None   
                #extract song metadata fields one by one
                elif key_lower.startswith('song_name'):
                    song_name = value
@@ -202,10 +220,13 @@ class Playlist_Manager:
    
                #on the final song attribute, instantiate the Song object and added it to the playlist
                elif key_lower.startswith('release_time'):
+
+                   #raise an error if playlist object is none. this means data from the txt file are missing and the program
+                   #shouldn't allow corrupted txt files to be loaded.
                    if self.playlist_object is None:
-                       raise ValueError(
-                           'Invalid file format: song data found before playlist header.'
-                       )
+                    raise ValueError('Invalid file format: song data found before playlist header.')
+                   if None in (song_name, singer_name, genre, duration):
+                        raise ValueError(f"Invalid file format: incomplete song data before Release_Time '{value}'.")
    
                    song_obj = Song(
                        song_name=song_name,
@@ -215,10 +236,18 @@ class Playlist_Manager:
                        release_time=value,
                    )
                    self.playlist_object.add_song(song_obj)
+
+                   # reset song fields so the next song starts clean
+                   song_name = singer_name = genre = None
+                   duration = None
    
                #catch any unrecognized keys
                else:
                    raise ValueError(f"Invalid file format: unrecognized field '{key}'")
+
+            # a song with no Release_Time at the end of the file would otherwise be dropped silently
+           if any(field is not None for field in (song_name, singer_name, genre, duration)):
+                raise ValueError('Invalid file format: incomplete song data at the end of the file.')
    
            #ensure the file was not empty or missing playlist definitions
            if self.playlist_object is None:
