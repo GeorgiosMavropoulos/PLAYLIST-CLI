@@ -1171,6 +1171,24 @@ class TestMenuRouter:
         assert "Please provide a valid file extension  (.txt)" in captured.out
         assert "Playlists removed from memory" in captured.out
 
+    def test_export_playlist_whitespace_error_message(self, capsys):
+        #arrange
+        playlist = Playlist("Workout","2020-10-10")
+        self.router.playlist_manager.playlists = {"Rock": playlist}
+        
+        self.router.input_helper.get_non_empty_input = MagicMock(
+            side_effect=["my playlist.txt", "valid_playlist.txt"]
+        )
+
+        #act
+        with patch.object(self.router.file, "export_playlist"), \
+         patch("builtins.input", return_value=""):
+            self.router.export_playlist_and_their_songs()
+
+        #assert
+        captured = capsys.readouterr()
+        assert "The filename cannot contain spaces." in captured.out
+
     # Parametrize runs this test once per exception below, verifying export_playlist prints the caught error and returns to the menu.
     @pytest.mark.parametrize(
         "exception",
