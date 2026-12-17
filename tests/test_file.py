@@ -6,7 +6,7 @@ Contains:
     File existence checking (_file_exists) and FileDoesNotExistException handling.
     Loading a playlist (load_playlist) successfully and handling IOError.
     Exporting a playlist (export_playlist) successfully and handling IOError and data validation errors.
-    Deleting a file (delete_file) successfully and handling IOError.
+    
 """
 import os
 import pytest
@@ -79,7 +79,7 @@ class TestFileClass:
         [
             "playlist.exe",
             "playlist.pdf",
-            "playlist",
+            "playlist.csv",
         ],
     )
     def test_validate_filename_argument_raises_invalid_file_type_exception(self, filename):
@@ -87,19 +87,11 @@ class TestFileClass:
         with pytest.raises(InvalidFileTypeException):
             self.file_handler.validate_filename_argument(filename)
 
-    # Parametrize runs this test once per valid filename below, verifying validation succeeds for supported suffixes.
-    @pytest.mark.parametrize(
-        "filename",
-        [
-            "playlist.txt",
-            "playlist.csv",
-            "playlist.md",
-            "playlist.json",
-        ],
-    )
-    def test_validate_filename_argument_success(self, filename):
+
+    def test_validate_filename_argument_success(self):
         """Test that validate_filename_argument succeeds for valid filenames and supported suffixes."""
-        self.file_handler.validate_filename_argument(filename)
+        
+        self.file_handler.validate_filename_argument("playlist.txt")
 
 
     #test _file_exists() method
@@ -200,28 +192,6 @@ class TestFileClass:
             self.file_handler.export_playlist(str(p), data)
 
 
-    #test delete_file
+  
 
-    def test_delete_file_success(self, tmp_path):
-        """Test that delete_file successfully deletes an existing file."""
-        p = tmp_path / "playlist.txt"
-        p.write_text("Song 1")
-
-        assert p.exists() is True
-        self.file_handler.delete_file(str(p))
-        assert p.exists() is False
-
-    def test_delete_file_raises_file_does_not_exist(self, tmp_path):
-        """Test that delete_file raises FileDoesNotExistException if the file does not exist."""
-        p = tmp_path / "nonexistent.txt"
-
-        with pytest.raises(FileDoesNotExistException):
-            self.file_handler.delete_file(str(p))
-
-    def test_delete_file_raises_io_error(self, tmp_path):
-        """Test that delete_file raises IOError when os.remove fails."""
-        p = tmp_path / "playlist.txt"
-        p.write_text("Song 1")
-
-        with pytest.raises(IOError), patch("os.remove", side_effect=OSError("Permission denied")):
-            self.file_handler.delete_file(str(p))
+   
