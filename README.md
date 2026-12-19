@@ -17,7 +17,19 @@ Features
 7. Comprehensive Testing Suite: Full unit and integration testing suite built with pytest covering all core system components.
 
 
+## PLAYLIST FORMAT IN .txt FILE FOR IMPORT/EXPORT
 
+`
+Playlist_Name: Workout
+Creation_Date: 2023-01-01
+Song_Name: Eye of the Tiger
+Singer: Survivor
+Genre: Rock
+Duration: 240
+Release_Time: 1982-05-01
+
+
+`
 
 System Design & Architecture
 
