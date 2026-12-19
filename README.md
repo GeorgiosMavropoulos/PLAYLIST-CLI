@@ -27,6 +27,7 @@ System Design & Architecture
 | User                 | Represents system user credentials and account state.                                   |
 | LoginMenu / MainMenu | Handles user console input, output rendering, and menu interfaces.                      |
 | MenuRouter           | Manages application control flow, menu selections, and action routing.                  |
+| Menu Input Helper    | Validation methods for menu router user inputs
 | Playlist Manager     | Manages the collection of playlists, file loading, and playlist-level operations.       |
 | Playlist             | Manages individual playlists and their collection of songs.                             |
 | Song                 | Encapsulates song details (name, singer, genre, duration, release date).                |
@@ -63,6 +64,7 @@ Setup Instructions
 5. Run the application:
    bash
    py -m main
+   or py main.py
    
    (Alternatively: python main.py or python -m main depending on your Python installation environment).
 
@@ -89,3 +91,4 @@ You can also run specific module tests independently:
 - Playlist Manager Tests: pytest tests/test_playlist_manager.py
 - Menu Router Tests: pytest tests/test_menu_router.py
 - File Handler Tests: pytest tests/test_file.py
+- Menu Input Helper Tests: pytest tests/menu_helper_methods.py
