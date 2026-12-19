@@ -138,8 +138,14 @@ class MenuRouter:
             #use the input helper to validate against empty or invalid inputs
             filename = self.input_helper.get_non_empty_input('Please provide the name of the file to load the playlist: ',"filename")
             
-           
+            #force user to input filename without whitespaces
+            while any(char.isspace() for char in filename):
+                    print("The filename cannot contain spaces.")
+                    filename = self.input_helper.get_non_empty_input('Please provide the name of the file to load the playlist: ',"filename")
+
+            #load playlist if all ok!
             self.playlist_manager.load_playlist_action(filename)
+            
             #print the playlists so user can view them
             print("--------------------------------------------------------------------------")
             print(self.playlist_manager.display_all_playlists())
