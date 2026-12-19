@@ -4,20 +4,32 @@ A console-based music playlist sorter and manager written in Python, developed f
 
 Features
 
-1. User Authentication & Security: Secure user login with a 5-minute lockout mechanism after three consecutive failed authentication attempts.
+1. User Authentication & Security: Secure user login with a 5-minute lockout mechanism (mocked via a message) after three consecutive failed authentication attempts.
 2. Playlist File Management: Load playlists and songs from text/data files and export playlists along with their songs to readable text files.
 3. Song Management: Add new songs (with name, singer, genre, duration, and ISO release date), update existing song details, and remove songs.
-4. Playlist Management: Create, rename, and delete playlists (along with all contained songs).
+4. Playlist Management: Load, rename, and delete playlists (along with all contained songs).
 5. Advanced Operations: 
    - Find songs duplicated across one or more playlists.
    - Sort playlists by name in ascending order.
    - Sort songs in each playlist by name in ascending order.
    - Shuffle songs within each playlist.
 6. Robust Menu Routing & Error Handling: Interactive console menus routed via MenuRouter with comprehensive validation and exception handling for arguments, file operations, playlists, and songs.
-7. Comprehensive Testing Suite: Full unit and integration testing suite built with pytest covering all system components.
-8. Export a playlist in a txt file.
+7. Comprehensive Testing Suite: Full unit and integration testing suite built with pytest covering all core system components.
 
 
+## PLAYLIST FORMAT IN .txt FILE FOR IMPORT/EXPORT
+
+`
+Playlist_Name: Workout
+Creation_Date: 2023-01-01
+Song_Name: Eye of the Tiger
+Singer: Survivor
+Genre: Rock
+Duration: 240
+Release_Time: 1982-05-01
+
+
+`
 
 System Design & Architecture
 
@@ -91,4 +103,4 @@ You can also run specific module tests independently:
 - Playlist Manager Tests: pytest tests/test_playlist_manager.py
 - Menu Router Tests: pytest tests/test_menu_router.py
 - File Handler Tests: pytest tests/test_file.py
-- Menu Input Helper Tests: pytest tests/menu_helper_methods.py
+- Menu Input Helper Tests: pytest tests/test_menu_helper_methods.py
